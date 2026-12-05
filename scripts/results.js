@@ -247,7 +247,8 @@
 
     const turn = {
       id: `t${++state.seq}`, query, scenarioId, resp, contextNote,
-      view: resp.presentation.recommended === "comparison_table" ? "table" : "cards",
+      // The table is the recommended view for comparisons, but on narrow screens cards stay the default.
+      view: resp.presentation.recommended === "comparison_table" && !matchMedia("(max-width: 640px)").matches ? "table" : "cards",
       sort: resp.presentation.defaultSort ? { ...resp.presentation.defaultSort } : { key: null, direction: "ascending" },
       selected: new Set(), onlySelected: false,
       selections: new Map(),   // providerId → chosen slot (only after the member picks one)
@@ -457,7 +458,7 @@
     availability: (p) => (p.availability?.length ? Date.parse(p.availability[0]) : Infinity),
     copay: (p) => p.estimatedCopay.amount,
   };
-  const SORT_LABEL = { name: "Doctor", distance: "Distance", availability: "Earliest availability", copay: "Estimated cost" };
+  const SORT_LABEL = { name: "Doctor", distance: "Distance", availability: "Earliest availability", copay: "Estimated member cost" };
   const HIGHLIGHTS = {
     soonest: { label: "Soonest available", short: "Soonest", icon: "bolt" },
     closest: { label: "Closest to you", short: "Closest", icon: "pin" },
@@ -542,7 +543,7 @@
       h("option", { value: "", text: "Recommended" }),
       h("option", { value: "availability:ascending", text: "Earliest availability" }),
       h("option", { value: "distance:ascending", text: "Nearest" }),
-      h("option", { value: "copay:ascending", text: "Lowest estimated cost" }),
+      h("option", { value: "copay:ascending", text: "Lowest estimated member cost" }),
       h("option", { value: "name:ascending", text: "Name (A–Z)" }));
     sel.value = turn.sort.key ? `${turn.sort.key}:${turn.sort.direction}` : "";
     if (![...sel.options].some((o) => o.value === sel.value)) sel.value = "";
@@ -599,15 +600,18 @@
     return p.network !== "in_network" && base && p.estimatedCopay.amount > base.amount
       ? money({ amount: p.estimatedCopay.amount - base.amount, currency: base.currency }) : null;
   }
+  // M1: one vocabulary for cost. In-network visits have a fixed copay;
+  // out-of-network visits are an estimate (coinsurance on a sample fee).
+  const costLabel = (p) => (p.network === "in_network" ? "In-network copay" : "Out-of-network estimate");
   const availabilityText = (p) => (p.availability == null ? "Couldn't be retrieved" : p.availability.length ? whenLabel(p.availability[0]) : "No openings this week");
 
   function bookButton(turn, p, { compact = false } = {}) {
     const unavailable = !p.availability?.length;
     const req = turn.requests.get(p.id);
-    const label = unavailable ? "Times unavailable" : req ? "View request" : compact ? "Book" : "Book appointment";
+    const label = unavailable ? "Times unavailable" : req ? "View request" : compact ? "Request" : "Request appointment";
     return h("button", { type: "button", class: `btn ${compact ? "btn--sm" : "btn--block"}`, "aria-disabled": String(unavailable),
       dataset: { book: p.id },
-      onclick: (e) => { if (unavailable) { announce(`No bookable times for ${p.name}.`); return; } openDrawer(turn, p.id, e.currentTarget); } },
+      onclick: (e) => { if (unavailable) { announce(`No available times for ${p.name}.`); return; } openDrawer(turn, p.id, e.currentTarget); } },
       label, vh(` with ${p.name}`));
   }
 
@@ -654,9 +658,9 @@
       openingTile(p),
       h("dl", { class: "pc-facts" },
         h("div", { class: "pc-fact" },
-          h("dt", {}, icon("wallet"), "Est. cost"),
+          h("dt", {}, icon("wallet"), costLabel(p)),
           h("dd", { class: p.network !== "in_network" ? "is-oon" : "" }, money(p.estimatedCopay),
-            extra ? h("span", { class: "pc-fact__sub", text: `${extra} more than the in-network copay` }) : null)),
+            extra ? h("span", { class: "pc-fact__sub", text: `+${extra} additional estimated cost` }) : null)),
         h("div", { class: "pc-fact" },
           h("dt", {}, icon("referral"), "Referral"),
           h("dd", { text: p.referralRequired ? "Required" : "Not required" }))),
@@ -706,21 +710,25 @@
         h("td", { class: "col-select" }, h("label", { class: "row-select", for: id }, cb, vh(`Compare ${p.name}`))),
         h("th", { scope: "row" },
           h("span", { class: "cell-doctor" }, avatar(p, "avatar--sm"),
-            h("span", {},
-              h("span", { class: "cell-doctor__name" }, p.name,
-                tags.map((t) => h("span", { class: `tag tag--${t} tag--sm` }, HIGHLIGHTS[t].short))),
-              h("span", { class: "cell-sub", text: specLabel(p) })))),
-        h("td", {}, networkBadge(p)),
+            h("span", { class: "cell-doctor__text" },
+              h("span", { class: "cell-doctor__name", text: p.name }),
+              h("span", { class: "cell-sub", text: specLabel(p) }),
+              tags.length ? h("span", { class: "cell-tags" }, tags.map((t) => h("span", { class: `tag tag--${t} tag--sm` }, HIGHLIGHTS[t].short))) : null,
+              // Compact layout only (narrow table region): the hidden columns' facts
+              h("span", { class: "cell-compact" }, networkBadge(p)),
+              h("span", { class: "cell-compact cell-sub", text: `${p.distanceKm} km · ${p.area} · Referral ${p.referralRequired ? "required" : "not required"}` })))),
+        h("td", { class: "col-network" }, networkBadge(p)),
         h("td", {},
           h("span", { class: `cell-main${p.availability == null ? " is-missing" : ""}`, text: availabilityText(p) }),
           first ? h("span", { class: "cell-sub", text: relDays(first) }) : null,
           req ? h("span", { class: "cell-sel" }, icon("check"), `Requested: ${whenLabel(req.iso)}`)
             : sel ? h("span", { class: "cell-sel" }, icon("check"), `Selected: ${whenLabel(sel)}`) : null),
-        h("td", {}, h("span", { class: "cell-main", text: `${p.distanceKm} km` }), h("span", { class: "cell-sub", text: p.area })),
-        h("td", { class: "is-numeric" },
+        h("td", { class: "col-distance" }, h("span", { class: "cell-main", text: `${p.distanceKm} km` }), h("span", { class: "cell-sub", text: p.area })),
+        h("td", { class: "is-numeric col-cost" },
           h("span", { class: `cell-main${p.network !== "in_network" ? " is-oon" : ""}`, text: money(p.estimatedCopay) }),
-          extra ? h("span", { class: "cell-sub", text: `+${extra} vs in‑network copay` }) : null),
-        h("td", { text: p.referralRequired ? "Required" : "Not required" }),
+          h("span", { class: "cell-sub", text: costLabel(p) }),
+          extra ? h("span", { class: "cell-sub cell-extra", text: `+${extra} additional` }) : null),
+        h("td", { class: "col-referral", text: p.referralRequired ? "Required" : "Not required" }),
         h("td", { class: "col-action" }, bookButton(turn, p, { compact: true })));
     };
     const total = groups.reduce((n, g) => n + g.items.length, 0);
@@ -728,15 +736,22 @@
       h("caption", { class: "visually-hidden", text: `Comparison of ${total} cardiologists${groups.length > 1 ? ", grouped by network" : ""}. Sortable columns have buttons in their headers.` }),
       h("thead", {}, h("tr", {},
         h("th", { scope: "col", class: "col-select" }, vh("Select to compare")),
-        th("Doctor", "name"), th("Network"), th("Earliest availability", "availability"),
-        th("Distance", "distance"), th("Est. cost", "copay", "is-numeric"), th("Referral"),
+        th("Doctor", "name"), th("Network", null, "col-network"), th("Earliest availability", "availability"),
+        th("Distance", "distance", "col-distance"), th("Estimated member cost", "copay", "is-numeric col-cost"), th("Referral", null, "col-referral"),
         h("th", { scope: "col", class: "col-action" }, vh("Action")))),
       groups.map((g) => h("tbody", {},
         g.title ? h("tr", { class: `group-row group-row--${g.key}` },
           h("th", { scope: "colgroup", colspan: String(COLS) }, g.title, ` (${g.items.length})`,
             g.note ? h("span", { class: "group-row__note", text: ` — ${g.note}` }) : null)) : null,
         g.items.map(row))));
-    return h("div", { class: "table-scroll", role: "region", "aria-label": "Doctor comparison table", tabindex: "0" }, table);
+    // Scroll affordance: the hint is shown only while the table overflows its region.
+    const hintId = `${turn.id}-table-hint`;
+    const hint = h("p", { class: "table-hint", id: hintId, hidden: true }, icon("chevron-right"), "Scroll sideways to see all columns");
+    const region = h("div", { class: "table-scroll", role: "region", "aria-label": "Doctor comparison table", "aria-describedby": hintId, tabindex: "0" }, table);
+    const check = () => { hint.hidden = region.scrollWidth <= region.clientWidth + 1; };
+    if ("ResizeObserver" in window) new ResizeObserver(check).observe(region);
+    requestAnimationFrame(check);
+    return h("div", { class: "table-wrap" }, hint, region);
   }
 
   function emptyState(title, text, action) {
@@ -829,7 +844,7 @@
 
   /* ---------------------------------------------------------------------
      Appointment drawer (desktop) / bottom sheet (mobile) — human in the loop
-     Book appointment → date → time → Review booking → explicit Confirm →
+     Request appointment → date → time → Review request → explicit Send request →
      simulated success. Nothing is selected or confirmed automatically.
      --------------------------------------------------------------------- */
   const D = {
@@ -851,7 +866,7 @@
     renderDrawer();
     D.el.showModal();
     focusDrawerStart();
-    announce(`Booking ${drawerProvider().name}. ${state.drawer.step === "done" ? "A simulated request was already sent." : "Choose a date and time."}`);
+    announce(`Appointment request for ${drawerProvider().name}. ${state.drawer.step === "done" ? "A simulated request was already submitted." : "Choose a date and time."}`);
   }
 
   function focusDrawerStart() {
@@ -881,7 +896,7 @@
     D.provider.replaceChildren(
       avatar(p, "avatar--lg"),
       h("div", { class: "drawer__who" },
-        h("h2", { class: "drawer__name", id: "drawer-title" }, vh("Book an appointment with "), p.name),
+        h("h2", { class: "drawer__name", id: "drawer-title" }, vh("Request an appointment with "), p.name),
         h("p", { class: "drawer__spec", text: specLabel(p) })),
       h("div", { class: "chip-row drawer__chips" }, networkBadge(p), distanceChip(p),
         tags.map((t) => h("span", { class: `tag tag--${t}` }, icon(HIGHLIGHTS[t].icon), HIGHLIGHTS[t].short))));
@@ -975,7 +990,7 @@
             d.turn.selections.set(p.id, iso);
             markSelectedDay();
             renderSelectFooter();
-            announce(`Selected ${whenLabel(iso)} ${state.data.scheduling.timeZoneLabel}. Review booking is available.`);
+            announce(`Selected ${whenLabel(iso)} ${state.data.scheduling.timeZoneLabel}. Review request is available.`);
           });
           return h("label", { class: "time-tile", for: id }, input,
             iso === earliest ? h("span", { class: "time-tile__flag", "aria-hidden": "true", text: "Earliest" }) : null,
@@ -1019,8 +1034,8 @@
             h("p", { class: "sel-summary__hint", text: p.availability?.length ? "Choose a date and time to continue." : "There are no bookable times for this doctor." })));
     D.foot.replaceChildren(summary,
       h("button", { type: "button", class: "btn btn--block", id: "drawer-review", disabled: !sel,
-        onclick: () => { if (!d.turn.selections.get(p.id)) return; d.step = "review"; renderDrawer(); $("review-title").focus(); announce("Review your booking request."); } },
-        "Review booking"));
+        onclick: () => { if (!d.turn.selections.get(p.id)) return; d.step = "review"; renderDrawer(); $("review-title").focus(); announce("Review your appointment request."); } },
+        "Review request"));
   }
 
   /* ----- Additional information (shared by select step) ----- */
@@ -1029,7 +1044,29 @@
     const inNet = p.network === "in_network";
     return h("span", { class: `kv__status ${inNet ? "is-in" : "is-out"}` }, icon(inNet ? "check" : "alert"), networkLabel(p.network));
   }
-  const costText = (p) => `${money(p.estimatedCopay)} · ${p.costBasis || "Estimated"}`;
+  // Amount, then what kind of figure it is, then (out of network) the difference.
+  function costValue(p) {
+    const extra = costExtra(p);
+    return h("span", { class: "cost-val" },
+      h("span", { class: "cost-val__amt", text: money(p.estimatedCopay) }),
+      h("span", { class: "cost-val__basis", text: costLabel(p) }),
+      extra ? h("span", { class: "cost-val__extra", text: `Additional estimated cost: +${extra} vs in-network copay` }) : null);
+  }
+  // M2: "How we estimated this" — only for estimates built from a sample fee.
+  function costHow(p) {
+    const ce = p.costEstimate;
+    if (!ce) return null;
+    const pct = `${Math.round(ce.rate * 100)}%`;
+    return h("details", { class: "cost-how" },
+      h("summary", {}, icon("info"), "How we estimated this"),
+      h("dl", { class: "kv kv--compact" },
+        kv("Sample listed fee", money(ce.listedFee)),
+        kv("Coinsurance", `${pct} (Copayment Schedule, page 4)`),
+        kv("Deductible", "Assumed already met"),
+        kv("Estimated member cost", `${money(p.estimatedCopay)} (${pct} × ${money(ce.listedFee)})`)),
+      h("p", { class: "cost-how__note" },
+        "Fictional data for this prototype. A real cost depends on the clinic's actual fee, your deductible and any other services during the visit. Check with your plan before you go."));
+  }
 
   function infoSections(p) {
     const inNet = p.network === "in_network";
@@ -1041,9 +1078,10 @@
       h("dl", { class: "kv" },
         kv("Plan", state.data.member.planShortName),
         kv("Network status", networkValue(p)),
-        kv("Estimated cost", costText(p)),
+        kv("Estimated member cost", costValue(p)),
         kv("Referral", p.referralRequired ? "Required before your first visit" : "Not required")),
-      inNet ? null : alertBox("warning", "Out of network", `${p.name} isn't in your plan's network, so your estimated cost is higher than the in-network copayment.`)));
+      costHow(p),
+      inNet ? null : alertBox("warning", "Out of network", `${p.name} isn't in your plan's network, so your estimated member cost is higher than the in-network copay.`)));
 
     const map = h("div", { class: "mini-map", "aria-hidden": "true" },
       h("span", { class: "mini-map__road" }), h("span", { class: "mini-map__you" }), h("span", { class: "mini-map__pin" }, icon("pin")));
@@ -1090,8 +1128,8 @@
     const sel = d.turn.selections.get(p.id);
     const sched = state.data.scheduling;
     D.body.replaceChildren(h("section", { class: "review", "aria-labelledby": "review-title" },
-      h("h3", { class: "review__title", id: "review-title", tabindex: "-1", text: "Review your booking request" }),
-      h("p", { class: "review__desc", text: "Check the details. Nothing is requested until you select Confirm booking request." }),
+      h("h3", { class: "review__title", id: "review-title", tabindex: "-1", text: "Review your appointment request" }),
+      h("p", { class: "review__desc", text: "Check the details. Nothing is sent until you select Send request. This is a simulated request: no appointment will be booked." }),
       h("dl", { class: "kv kv--review" },
         kv("Doctor", `${p.name} · ${specLabel(p)}`),
         kv("Clinic", `${p.clinic}, ${p.area}, ${p.city}`),
@@ -1099,14 +1137,15 @@
         kv("Time", `${timeFmt.format(new Date(sel))} ${sched.timeZoneLabel}`),
         kv("Time zone", sched.timeZoneName),
         kv("Network status", networkValue(p)),
-        kv("Estimated member cost", costText(p)),
+        kv("Estimated member cost", costValue(p)),
         kv("Referral", p.referralRequired ? "Required. Get a referral from your primary care physician before the visit." : "Not required")),
-      alertBox("info", "Simulated booking", "This is a prototype. Confirming doesn't book an appointment, contact the clinic or share any information.")));
+      costHow(p),
+      alertBox("info", "Simulated request", "This is a prototype. Sending the request doesn't book an appointment, contact the clinic or share any information.")));
     D.foot.replaceChildren(h("div", { class: "foot-actions" },
       h("button", { type: "button", class: "btn btn--secondary", id: "drawer-back",
         onclick: () => { if (d.busy) return; d.step = "select"; renderDrawer(); (D.body.querySelector('input[name="drawer-time"]:checked') || D.close).focus(); announce("Back to choosing a time. Your selection is kept."); } },
         icon("chevron-left"), "Back"),
-      h("button", { type: "button", class: "btn", id: "drawer-confirm", onclick: confirmBooking }, "Confirm booking request")));
+      h("button", { type: "button", class: "btn", id: "drawer-confirm", onclick: confirmBooking }, "Send request")));
   }
 
   async function confirmBooking(e) {
@@ -1119,7 +1158,7 @@
     btn.textContent = "Sending request…";
     $("drawer-back")?.setAttribute("aria-disabled", "true");
     renderDrawerHeader();
-    announce("Sending simulated booking request.");
+    announce("Sending simulated appointment request.");
     await sleep(reduceMotion ? 150 : 650);
     const p = drawerProvider();
     const iso = d.turn.selections.get(p.id);
@@ -1133,10 +1172,10 @@
     d.turn.body.append(h("div", { class: "alert alert--success booking-result" },
       h("span", { class: "alert__icon" }, icon("check")),
       h("div", {},
-        h("p", { class: "alert__title", text: "Simulated booking request confirmed" }),
-        h("p", { text: `${p.name} · ${p.clinic} · ${whenLabel(iso)} ${state.data.scheduling.timeZoneLabel} · ${money(p.estimatedCopay)} estimated` }),
-        h("p", { class: "booking-result__ref" }, "Reference ", h("strong", { text: ref }), ". Prototype only: no appointment was booked and no one was contacted."))));
-    announce(`Simulated booking request confirmed for ${p.name}, ${whenLabel(iso)}. No real appointment was booked.`);
+        h("p", { class: "alert__title", text: "Simulated request submitted" }),
+        h("p", { text: `${p.name} · ${p.clinic} · ${whenLabel(iso)} ${state.data.scheduling.timeZoneLabel} · ${money(p.estimatedCopay)} ${costLabel(p).toLowerCase()}` }),
+        h("p", { class: "booking-result__ref" }, "Request reference ", h("strong", { text: ref }), ". Prototype only: no appointment has been booked and no one was contacted."))));
+    announce(`Simulated request submitted for ${p.name}, ${whenLabel(iso)}. No appointment has been booked.`);
   }
 
   /* ----- Step 3: simulated success ----- */
@@ -1146,14 +1185,14 @@
     const req = d.turn.requests.get(p.id);
     D.body.replaceChildren(h("section", { class: "review review--done", "aria-labelledby": "done-title" },
       h("span", { class: "done-icon", "aria-hidden": "true" }, icon("check")),
-      h("h3", { class: "review__title", id: "done-title", tabindex: "-1", text: "Simulated booking request confirmed" }),
-      h("p", { class: "review__desc", text: "Prototype only: no appointment was booked and no one was contacted." }),
+      h("h3", { class: "review__title", id: "done-title", tabindex: "-1", text: "Simulated request submitted" }),
+      h("p", { class: "review__desc", text: "Prototype only: no appointment has been booked and no one was contacted. A real service would show how the clinic responds to your request." }),
       h("dl", { class: "kv kv--review" },
         kv("Doctor", p.name),
         kv("Clinic", `${p.clinic}, ${p.area}`),
         kv("Date and time", `${whenLabel(req.iso)} ${state.data.scheduling.timeZoneLabel}`),
-        kv("Estimated member cost", costText(p)),
-        kv("Reference", req.ref)),
+        kv("Estimated member cost", costValue(p)),
+        kv("Request reference", req.ref)),
       p.referralRequired ? alertBox("warning", "Next step: referral", "Get a referral from your primary care physician before the visit.") : null));
     D.foot.replaceChildren(h("button", { type: "button", class: "btn btn--block", onclick: closeDrawer }, "Done"));
   }
@@ -1177,9 +1216,9 @@
     state.drawer = null;
     const p = { ...state.providers.get(d.order[d.index]) };
     if (d.step === "review") {
-      d.turn.body.append(h("p", { class: "context-note" }, icon("info"), `Booking request with ${p.name} was not sent. Your selected time is kept.`));
-      announce("Booking request not sent.");
-    } else if (d.step === "select") announce("Appointment booking closed. Nothing was requested.");
+      d.turn.body.append(h("p", { class: "context-note" }, icon("info"), `Appointment request with ${p.name} was not sent. Your selected time is kept.`));
+      announce("Appointment request not sent.");
+    } else if (d.step === "select") announce("Appointment request closed. Nothing was sent.");
     renderProviders(d.turn);
     const back = d.turn.region.querySelector(`[data-book="${d.order[d.index]}"]`)
       || d.turn.region.querySelector(`[data-book="${d.trigger?.dataset?.book}"]`);
@@ -1219,8 +1258,15 @@
     runQuery(q);
   });
   els.sidebarToggle.addEventListener("click", () => setSidebar(els.body.dataset.sidebar !== "open"));
-  els.evidenceToggle.addEventListener("click", () => { state.evidenceReturnFocus = els.evidenceToggle; setEvidence(els.body.dataset.evidence !== "open"); });
-  els.evidenceClose.addEventListener("click", () => { if (!state.evidenceReturnFocus) state.evidenceReturnFocus = els.evidenceToggle; setEvidence(false); });
+  const EVIDENCE_PREF = "cc.evidencePanel";
+  const rememberEvidence = (v) => { if (!isOverlay("evidence")) try { sessionStorage.setItem(EVIDENCE_PREF, v); } catch {} };
+  els.evidenceToggle.addEventListener("click", () => {
+    state.evidenceReturnFocus = els.evidenceToggle;
+    const open = els.body.dataset.evidence !== "open";
+    rememberEvidence(open ? "open" : "closed");
+    setEvidence(open);
+  });
+  els.evidenceClose.addEventListener("click", () => { if (!state.evidenceReturnFocus) state.evidenceReturnFocus = els.evidenceToggle; rememberEvidence("closed"); setEvidence(false); });
   els.scrim.addEventListener("click", () => { if (isOverlay("evidence")) setEvidence(false); if (isOverlay("sidebar")) setSidebar(false); });
   els.newSearch.addEventListener("click", () => {
     state.turns = []; state.lastProviderTurn = null; state.latestTurn = null;
@@ -1242,7 +1288,12 @@
   async function boot() {
     // Initial panel state by viewport
     setSidebar(!matchMedia("(max-width: 959px)").matches);
-    els.body.dataset.evidence = matchMedia("(min-width: 1440px)").matches ? "open" : "closed";
+    // Evidence is docked open by default only when there's room for it beside
+    // the results (≥1600px). A choice made this session wins on docked layouts;
+    // on tablet and mobile (overlay) it always starts closed.
+    let pref = null;
+    try { pref = sessionStorage.getItem(EVIDENCE_PREF); } catch {}
+    els.body.dataset.evidence = isOverlay("evidence") ? "closed" : pref || (matchMedia("(min-width: 1600px)").matches ? "open" : "closed");
     els.evidenceToggle.setAttribute("aria-expanded", String(els.body.dataset.evidence === "open"));
     updateScrim();
 

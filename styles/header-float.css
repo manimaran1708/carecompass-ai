@@ -92,24 +92,7 @@ html { scroll-padding-top: 6.75rem; }
 }
 
 .site-header__actions { position: relative; }
-.nav-note {
-  position: absolute;
-  top: calc(100% + var(--space-3));
-  right: 0;
-  z-index: var(--z-menu);
-  width: max-content;
-  max-width: min(18rem, calc(100vw - 2rem));
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-lg);
-  color: var(--color-text);
-  font-size: 0.9375rem;
-  line-height: 1.45;
-}
-.nav-note[hidden] { display: none; }
-.nav-note strong { display: block; margin-bottom: var(--space-1); }
+/* .nav-note (Sign in / Help notes) lives in components.css: shared with Screen 02 */
 
 /* ---------- Tablet and mobile (existing hamburger breakpoint) ---------------- */
 

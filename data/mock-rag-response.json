@@ -81,7 +81,7 @@
         "amount": 500,
         "currency": "INR"
       },
-      "costBasis": "Copayment per visit",
+      "costBasis": "In-network copay",
       "referralRequired": true,
       "languages": [
         "English",
@@ -125,7 +125,7 @@
         "amount": 500,
         "currency": "INR"
       },
-      "costBasis": "Copayment per visit",
+      "costBasis": "In-network copay",
       "referralRequired": true,
       "languages": [
         "English",
@@ -172,7 +172,7 @@
         "amount": 1800,
         "currency": "INR"
       },
-      "costBasis": "Illustrative estimate: 40% coinsurance on a ₹4,500 listed fee, deductible assumed met",
+      "costBasis": "Out-of-network estimate",
       "costEstimate": {
         "method": "coinsurance",
         "rate": 0.4,
@@ -217,9 +217,9 @@
     {
       "id": "BEN-COPAY",
       "kind": "copay",
-      "label": "Estimated copayment",
+      "label": "In-network copay",
       "value": "₹500",
-      "statusLabel": "Per visit, in-network",
+      "statusLabel": "Per visit",
       "tone": "info",
       "detail": "Out-of-network visits are charged at 40% coinsurance after deductible.",
       "citationIds": [
@@ -492,7 +492,7 @@
       "steps": [
         "Book or message your primary care physician and ask for a cardiology referral.",
         "Your physician submits the referral to your plan. You'll get a reference number.",
-        "Book your cardiology visit within 90 days and bring the reference number."
+        "Arrange your cardiology visit within 90 days and bring the referral reference number."
       ],
       "blocks": [
         "steps",
@@ -612,7 +612,7 @@
         ]
       },
       "summary": {
-        "text": "Choose a doctor and select Book appointment. Pick a date and time, then review the cost and referral requirement before anything is requested. Nothing is booked until you confirm.",
+        "text": "Choose a doctor and select Request appointment. Pick a date and time, then review the cost and referral requirement before anything is sent. Nothing is sent until you select Send request, and in this prototype no appointment is ever booked.",
         "citationIds": [
           "CIT-RG-8"
         ]

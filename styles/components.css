@@ -579,7 +579,7 @@
   color: var(--color-text);
   box-shadow: var(--shadow-lg);
 }
-.dialog::backdrop { background: rgba(15, 23, 42, 0.48); }
+.dialog::backdrop { background: var(--color-scrim); }
 .dialog__title { font-size: var(--text-section-heading); font-weight: var(--weight-semibold); line-height: var(--leading-heading); }
 .dialog__actions {
   display: flex;
@@ -597,3 +597,41 @@
   .btn:active { transform: none; }
   .action-card:hover .action-card__chevron { transform: none; }
 }
+
+/* ---------- Pill button (Sign in on both screens) ---------- */
+.btn--pill { border-radius: var(--radius-pill); }
+
+/* ---------- Header notes: prototype notices and Help (Screens 01 and 02) ----------
+   A disclosure panel under its trigger. Toggled by scripts/header-notes.js. */
+.nav-note {
+  position: absolute;
+  top: calc(100% + var(--space-3));
+  right: 0;
+  z-index: var(--z-menu);
+  width: max-content;
+  max-width: min(20rem, calc(100vw - 2rem));
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text);
+  font-size: var(--text-supporting);
+  font-weight: var(--weight-regular);
+  line-height: 1.5;
+  white-space: normal;
+  text-align: left;
+  --color-focus: var(--primary-500);
+}
+.nav-note[hidden] { display: none; }
+.nav-note strong { display: block; margin-bottom: var(--space-1); }
+.nav-note p + p { margin-top: var(--space-2); }
+.nav-note__links { display: grid; gap: var(--space-1); margin: var(--space-2) 0; padding: 0; list-style: none; }
+.nav-note__links a {
+  display: flex; align-items: center; min-height: var(--target-min); padding: 0 var(--space-2);
+  margin-inline: calc(-1 * var(--space-2)); border-radius: var(--radius-sm);
+  color: var(--color-primary); font-weight: var(--weight-semibold); text-decoration: none;
+}
+.nav-note__links a:hover { background: var(--color-primary-subtle); text-decoration: underline; }
+.nav-note__muted { color: var(--color-text-secondary-strong); }

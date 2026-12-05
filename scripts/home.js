@@ -68,34 +68,15 @@
   };
   menuToggle.addEventListener("click", () => setMenu(!isOpen(menuToggle)));
 
-  /* ---------- Sign in (not available in the prototype) ---------- */
-  // A disclosure, not a link: it explains that sign-in isn't part of the
-  // prototype instead of pretending to authenticate.
-  const signIn = document.getElementById("sign-in");
-  const signInNote = signIn && document.getElementById(signIn.getAttribute("aria-controls"));
-  const setSignIn = (open) => {
-    if (!signIn) return;
-    signIn.setAttribute("aria-expanded", String(open));
-    signInNote.hidden = !open;
-  };
-  if (signIn) {
-    signIn.addEventListener("click", () => {
-      const open = !isOpen(signIn);
-      closeAllDisclosures();
-      setSignIn(open);
-    });
-  }
-  // Opening a nav dropdown closes the Sign in note
-  disclosures.forEach((b) => b.addEventListener("click", () => setSignIn(false)));
+  // Sign in and Help notes are handled by scripts/header-notes.js (shared with Screen 02).
+  // Opening one of those notes closes any open nav dropdown, so only one panel shows.
+  document.querySelectorAll("[data-note-trigger]").forEach((t) => t.addEventListener("click", () => closeAllDisclosures()));
 
   /* ---------- Dismiss: Escape and outside click ---------- */
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
     const openButton = disclosures.find(isOpen);
-    if (signIn && isOpen(signIn)) {
-      setSignIn(false);
-      signIn.focus();
-    } else if (openButton) {
+    if (openButton) {
       setDisclosure(openButton, false);
       openButton.focus();
     } else if (isOpen(menuToggle)) {
@@ -104,7 +85,6 @@
     }
   });
   document.addEventListener("click", (event) => {
-    if (signIn && !signIn.contains(event.target) && !signInNote.contains(event.target)) setSignIn(false);
     if (header.contains(event.target)) return;
     closeAllDisclosures();
     setMenu(false);

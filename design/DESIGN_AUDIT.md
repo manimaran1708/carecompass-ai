@@ -3,7 +3,7 @@
 **Scope:** Screen 01 (homepage, `index.html`) and Screen 02 (generative results, `results.html`).
 **Baseline:** commit `423a0f0` on `main` (local only, not published).
 **Date:** 5 December 2026
-**Status:** findings for approval. No UI issue in this report has been fixed.
+**Status:** audit approved (sections 1–9, kept as written for the record). The refinement pass that followed is in **sections 10–15**: approved decisions, resolved and deferred findings, test results and screenshots. Awaiting final visual approval.
 
 ---
 
@@ -32,10 +32,10 @@ The ₹1,800 out-of-network member cost for Dr. Sarah Thomas (record `PRV-003`) 
 | # | Assumption | Where it is recorded |
 |---|---|---|
 | A1 | The **listed consultation fee is ₹4,500**. This figure is synthetic and approved. | `data/mock-rag-response.json` → `PRV-003.costEstimate.listedFee`. Also quoted in the directory source `TOOL-DIR`. |
-| A2 | The **whole listed fee is the amount subject to coinsurance**. No allowed-amount reduction, balance billing or facility fee applies. | `costBasis` text |
+| A2 | The **whole listed fee is the amount subject to coinsurance**. No allowed-amount reduction, balance billing or facility fee applies. | "How we estimated this" disclosure in the drawer and review (`costHow()` in `scripts/results.js`) |
 | A3 | **Coinsurance is 40%**, as stated in the plan's Copayment Schedule. | Source `CIT-CPS-4`; `costEstimate.rate = 0.4` |
-| A4 | **The member's deductible has already been met**, so coinsurance applies from the first rupee. | `costEstimate.assumption`; `costBasis` text |
-| A5 | **One consultation only.** No tests, procedures or follow-up visits are included. | Not yet stated in the UI (see M2) |
+| A4 | **The member's deductible has already been met**, so coinsurance applies from the first rupee. | `costEstimate.assumption`; "Deductible: Assumed already met" in the disclosure |
+| A5 | **One consultation only.** No tests, procedures or follow-up visits are included. | Disclosure note: "A real cost depends on the clinic's actual fee, your deductible and any other services during the visit" |
 | A6 | The ₹1,300 difference compares the estimate with the **in-network ₹500 copayment**: ₹1,800 − ₹500. | `scripts/results.js` → `costExtra()` |
 
 Calculation: 40% × ₹4,500 = **₹1,800**. ₹1,800 − ₹500 = **₹1,300** more than the in-network copayment.
@@ -174,7 +174,7 @@ When the data loads, `validateData()` checks that rate × listed fee equals the 
 
 ---
 
-## 9. Proposed order of corrections (pending approval)
+## 9. Proposed order of corrections (as approved; superseded by section 11)
 
 1. H1, M8, M4, M5, L1–L3 records: quick consistency fixes (about half a day).
 2. H4, M1, M2: wording and cost-explanation pass (about 1 day; content only, layout unchanged).
@@ -182,3 +182,79 @@ When the data loads, `validateData()` checks that rate × listed fee equals the 
 4. H2: header alignment across screens. Needs a design decision first.
 5. M3, M6: typography and icon tokens (about half a day).
 6. L4–L7: polish, spacing tokens and repository tidy-up.
+
+---
+
+# Refinement pass (5 December 2026)
+
+## 10. Approved design decisions
+
+| Finding | Decision |
+|---|---|
+| **H1** | Screen 02 reuses the Screen 01 Sign in behaviour: a primary pill button with the user icon. It opens the same accessible note, "Sign in isn't available in this prototype." There is no authentication. |
+| **H2** | **Intentional exception.** Screen 01 is a discovery homepage with the floating marketing header. Screen 02 is a focused task workspace with a compact application header. Both share the brand symbol and wordmark (same SVG, semibold, −0.02em tracking), primary button styling, Sign in behaviour, Help access, a two-weight icon stroke system, hover and focus states, and 44×44px header targets. |
+| **H3** | The comparison table adapts to the space it actually has, not to the viewport. Narrow screens default to Cards. On phones the table scrolls sideways with a visible hint. |
+| **H4** | Request language throughout. Nothing implies that a healthcare appointment has been booked. |
+| **M1** | Cost vocabulary: **In-network copay**, **Estimated member cost**, **Out-of-network estimate**, **Additional estimated cost**. |
+| **M2** | A short estimate plus an accessible "How we estimated this" disclosure. |
+| **M7** | The evidence panel is docked open by default only when there is room (≥1600px). The member's choice is remembered for the session. Tablet and mobile start collapsed. |
+| **M8** | Help is in the Screen 02 header, reusing the existing support content. |
+| Deferred | M4 (layer-order tokens) and nonessential Low items. Intentional exceptions stay: the floating header's 26px radius and 300ms motion, and the hero overlays. |
+
+## 11. Resolved findings
+
+| ID | What changed | Files |
+|---|---|---|
+| **H1** | The Screen 02 Sign in is now `button#sign-in.btn.btn--sm.btn--pill` (primary) with a disclosure note, instead of `href="#"`. Both screens use one shared script, `scripts/header-notes.js`: `aria-expanded`/`aria-controls`, one note open at a time, Escape returns focus, outside click and Tab-out close it. The note styles moved to `components.css` (`.nav-note`) so both screens render the same component. | `results.html`, `index.html`, `scripts/header-notes.js` (new), `scripts/home.js`, `styles/components.css`, `styles/header-float.css` |
+| **H2** | Header consistency: 44px targets that never shrink (`flex-shrink: 0`). On phones the wordmark gives way to the logo; Evidence keeps its visible label. Under 900px Help is icon-only with an accessible name, so the "Simulated prototype" badge stays visible. | `styles/results.css` |
+| **H3** | The table region is a CSS container (`container: cmp / inline-size`). **Wide (>60rem):** all 8 columns; names, specialties and key values on one line; tags under the name. **Compact (≤60rem, e.g. evidence open at 1440px or tablet):** network, distance and referral move under the doctor's name; the Request action is pinned to the right edge; distance stays sortable from the Sort menu. **Narrow (≤30rem):** sideways scroll with a sticky, slimmer doctor column and a "Scroll sideways to see all columns" hint. The hint is shown only while the table overflows (ResizeObserver) and is linked to the region with `aria-describedby`. The recommended table view falls back to **Cards on screens ≤640px**. Sorting, compare selection, selected and requested states are unchanged. | `scripts/results.js` (`providerTable`, turn `view`), `styles/results.css` |
+| **H4** | Request appointment, Review request, Send request, "Simulated request submitted" and "Request reference". The review intro reads "Nothing is sent until you select Send request. This is a simulated request: no appointment will be booked." Success reads "no appointment has been booked and no one was contacted." Screen-reader announcements, the drawer's accessible title and the close button label were updated too. Screen 01: the "Book a visit" card is now "Request a visit", and the illustrations say "Send request". | `scripts/results.js`, `results.html`, `index.html`, `data/mock-rag-response.json` |
+| **M1** | Cards label the figure "In-network copay" or "Out-of-network estimate", with "+₹1,300 additional estimated cost". The table header is "Estimated member cost", with the basis and "+₹1,300 additional" under the amount. The drawer, review and success use "Estimated member cost" with the basis underneath. The benefit card is "In-network copay · Per visit". The homepage illustration is "In-network copay". | `scripts/results.js` (`costLabel`, `costValue`), `data/mock-rag-response.json`, `index.html` |
+| **M2** | Out of network: amount, then "Out-of-network estimate", then "Additional estimated cost: +₹1,300 vs in-network copay", then a native `<details>` **"How we estimated this"** listing: sample listed fee ₹4,500 · coinsurance 40% (Copayment Schedule, page 4) · deductible assumed already met · estimated member cost ₹1,800 (40% × ₹4,500) · a fictional-data note. It appears in the drawer and in the review. | `scripts/results.js` (`costHow`), `styles/results.css` |
+| **M3** | New token `--text-title` (1.25rem). Block titles, benefit values, date chips and tiles, card figures and the mobile drawer name now use tokens. Kept as justified exceptions: the brand wordmark sizes, avatar initials, hero display type, and the 17px Screen 01 nav links. | `styles/tokens.css`, `styles/results.css` |
+| **M5** | New token `--color-scrim`, used by the dialog backdrop, drawer backdrop and off-canvas scrim. This also removes the 0.40 vs 0.48 mismatch. | `styles/tokens.css`, `styles/components.css`, `styles/results.css` |
+| **M6** | Icon tokens `--icon-sm/md/lg` (16/20/24px) and a two-weight stroke rule: **1.8 for outline icons**, **2.2 for small directional and action glyphs**. The Screen 02 sprite went from four weights to two (25× 1.8, 10× 2.2). Screen 01: menu icon 24px/1.8, Sign in icon 20px, footer arrow 20px, footer info stroke 1.8. A new Help icon follows the rule. **Justified exceptions:** the hero composer search (30px) and submit (26px) icons, the 28px homepage icon tiles, illustration marks (2.4/2.6 strokes) and the brand symbol. | `results.html`, `index.html`, `styles/tokens.css` |
+| **M7** | Default: docked open at ≥1600px, closed below; overlay layouts always start closed. The choice is saved in `sessionStorage` (`cc.evidencePanel`) when the member toggles or closes the panel on a docked layout. Citations still open the panel and highlight the source. Safety and uncertainty messages stay in the conversation, not only in the panel: "No source found" badges, partial and failed-tool alerts, the out-of-network alert, the referral warning and the composer disclaimer. | `scripts/results.js` (boot, toggle) |
+| **M8** | A Help button in the Screen 02 header opens a note: sourcing intro, "How answers are sourced" (`index.html#trust`), "Requesting an appointment" (`results.html?scenario=schedule_visit`), Help centre and Contact us marked unavailable, and the 112 emergency line. No new pages. | `results.html` |
+| **L7** | Four unused drafts moved with `git mv` to `design/archive/`, with a README. Before the move, no live file referenced them. | `design/archive/` |
+
+## 12. Deferred findings
+
+| ID | Reason |
+|---|---|
+| M4 | Raw z-index values (250, 300) in results.css. Deferred by decision; layering works and was re-checked with the notes open. |
+| L1, L3 | Intentional exceptions, kept: the floating header's 26px radius, 300ms motion and fixed heights; the hero overlays. |
+| L2, L4, L5, L6 | Nonessential polish: off-scale radii, focus outline weight on script-focused headings, footer policy items, section spacing tokens. |
+| Focus halo | `rgba(43,123,230,.28)` in components.css is still a raw value (was part of M5's scope note; not an overlay). |
+
+## 13. Remaining limitations
+
+- No screen reader passes yet (NVDA, VoiceOver). Announcements were checked by reading the code and the regression results, not by listening.
+- Headless Edge can't simulate a native Escape on `<dialog>`. Closing the drawer and returning focus is verified through the close button and the existing regression path, not the Escape key itself.
+- Browser zoom was approximated with 720px and 320px viewports (about 200% and 400% of 1440/1280px). Real browser zoom, Windows forced colours and iOS safe areas are untested.
+- The "How we estimated this" disclosure appears only for the out-of-network doctor; in-network copays are fixed amounts with no estimate to explain.
+- `design/archive/home-v2.html` no longer renders as it did, because its stylesheet links point at the old location.
+- **No WCAG conformance is claimed.**
+
+## 14. Test results (refinement)
+
+| Area | Result |
+|---|---|
+| Regression: Screen 02 `assert` (1440px) | Pass. Identical to baseline: cards, evidence round trip, table, sorting, compare, follow-ups, coverage, referral, unsupported, empty, partial, missing evidence, failure and retry, new search, injected-script check. |
+| Regression: full request journey `assert2` (1440px and 600px) | Pass. Request appointment → date → time → Review request → Send request → "Simulated request submitted" → closed with focus returned → reopen → cancel keeps the time. Table selected and requested states and the partial-results disabled state are intact. |
+| Screen 01 functional | Pass. Shared Sign in note (open, Escape and focus return, outside click, dropdown closes it), dropdown Escape and layering, Start a search, no `href="#"`. |
+| Screen 02 header notes | Pass. Help opens with 2 links; Escape closes and returns focus; one note at a time; outside click and Tab-out close. |
+| Header targets and overflow (1440, 1024, 768, 390, 320px) | Pass. Every header control is ≥44×44px; no header or page overflow. |
+| Table fit | Wide 1440px: 1103px table in a 1103px region. Compact 1440px with evidence open: 703/703; 1024px: 687/687; 768px: 719/719. Phone 390px: scrolls (629/341) with the hint shown. |
+| Evidence panel | 1440px default closed; toggled open, it stays open after reload (session); 1024px closed (overlay); 1700px open. |
+| Open drawer and review targets (1440px and 390px) | No interactive target under 24×24px (WCAG 2.5.8). |
+| "How we estimated this" | A native `<details>` in the drawer and review; it opens on activation and lists the four rows plus the fictional-data note. |
+| Reflow and text spacing (720px and 320px, both screens) | No horizontal page overflow and no clipped controls, before and after a WCAG 1.4.12 text-spacing override. |
+| Contrast (new text colours) | Additional cost 5.02:1 · disclosure summary 6.09:1 · disclosure note 7.24:1 · hint and basis labels 7.58:1 · out-of-network group row 4.61:1 · Help expanded 5.92:1 · Sign in 6.38:1. |
+
+## 15. Screenshots
+
+- **Audit (before):** `design/reviews/screen-01/`, `design/reviews/screen-02/`
+- **Refinement (after):**
+  - `design/reviews/refined/screen-01/`: `d-01-hero`, `d-02-floating-sign-in`, `d-03-how-it-works`, `d-04-trust`, `m-01-hero`, `m-02-floating`
+  - `design/reviews/refined/screen-02/`: `d-01-cards`, `d-02-table`, `d-03-table-evidence-open`, `d-04-drawer-oon-how-estimated`, `d-05-review`, `d-06-success`, `d-07-help`, `d-08-sign-in`, `m-01-cards`, `m-02-table-scroll-hint`, `m-03-sheet-oon-how-estimated`, `m-04-review`, `m-05-success`, `m-06-help`, `m-07-sign-in`

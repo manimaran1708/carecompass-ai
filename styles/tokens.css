@@ -140,6 +140,7 @@
   /* Application roles (Inter) */
   --text-page-heading:    clamp(1.875rem, 1.8rem + 0.2vw, 2rem); /* 30–32px */
   --text-section-heading: 1.5rem;     /* 24px */
+  --text-title:           1.25rem;    /* 20px — block titles, key figures */
   --text-card-heading:    1.125rem;   /* 18px */
   --text-body:            1rem;       /* 16px */
   --text-supporting:      0.875rem;   /* 14px */
@@ -192,6 +193,14 @@
   --duration-slow: 360ms;
 
   /* ---------- Layers ---------- */
+  --color-scrim: rgba(15, 23, 42, 0.48);   /* modal, drawer and off-canvas backdrops */
+
+  /* Icons: 16 / 20 / 24px. Stroke 1.8 for outline icons, 2.2 for small
+     directional and action glyphs (arrows, chevrons, check, close, plus, sort). */
+  --icon-sm: 1rem;
+  --icon-md: 1.25rem;
+  --icon-lg: 1.5rem;
+
   --z-header: 100;
   --z-menu: 200;
   --z-dialog: 900;
