@@ -258,3 +258,49 @@ When the data loads, `validateData()` checks that rate × listed fee equals the 
 - **Refinement (after):**
   - `design/reviews/refined/screen-01/`: `d-01-hero`, `d-02-floating-sign-in`, `d-03-how-it-works`, `d-04-trust`, `m-01-hero`, `m-02-floating`
   - `design/reviews/refined/screen-02/`: `d-01-cards`, `d-02-table`, `d-03-table-evidence-open`, `d-04-drawer-oon-how-estimated`, `d-05-review`, `d-06-success`, `d-07-help`, `d-08-sign-in`, `m-01-cards`, `m-02-table-scroll-hint`, `m-03-sheet-oon-how-estimated`, `m-04-review`, `m-05-success`, `m-06-help`, `m-07-sign-in`
+
+## 16. Visual review corrections
+
+Scope: the corrections requested in the final visual review. The homepage, floating navigation, drawer, review step and overall direction are unchanged. No new features, dependencies, Figma sync or backend.
+
+### Corrections
+
+| # | Area | Change |
+|---|---|---|
+| 1 | Search intent: dates | One fictional reference date, **Mon 7 Dec 2026, 8:00 am IST** (`generatedAt`; tool `retrievedAt` and the directory excerpt match). "Today", "Tomorrow" and "In N days" are derived from it. A "this week" request is read as Mon–Sun around the reference date, and a range line states it: "Openings this week (Mon, 7 Dec – Sun, 13 Dec) · as of Mon, 7 Dec, 8:00 am IST". |
+| 1 | Search intent: empty range | If no doctor has an opening in the requested week, an info alert reads "No openings this week" and says the next available times are shown. Opening tiles outside the range are labelled "Next available · not this week". |
+| 1 | Search intent: insurance | The AI summary leads with the 2 in-network matches and the ₹500 copay. It describes the out-of-network doctor as an alternative that doesn't meet the "accepts my insurance" request and costs more, so it isn't presented as a match. Its group is titled "Out-of-network alternative". |
+| 2 | Desktop provider layout | The grid adapts to the count: 1 card is 1 column, and 2 cards are 2 balanced columns. Cards are capped at 26rem (416px) and don't stretch. The out-of-network alternative sits in a compact native `<details>`, collapsed by default. Its summary shows the name and the ₹1,800 estimate. It opens automatically when that doctor has a selection or request, and its state is kept on re-render. Every detail stays one activation away. |
+| 3 | Comparison table | Distance and referral appear under the doctor name only in compact layouts, where those columns are hidden. In the wide layout they appear once, in their own columns. The cause was a specificity bug: `.cell-sub` overrode `.cell-compact`. Sorting, compare, sticky columns and the container-query breakpoints are unchanged. |
+| 4 | Sorting transparency | "Recommended" is kept because its rule is explicit: doctors who accept your insurance first, then earliest opening, then shortest distance. A note under the toolbar states this rule while Recommended is active and adds "It's a sorting rule, not a medical recommendation." |
+| 5 | Mobile | Tighter card spacing at ≤640px: gap, fact padding and the actions row. The "Earliest" flag is now in line inside its time button instead of overlapping the corner. The date strip has a thin scrollbar: 6px, slate-300, still visible and scrollable by touch, wheel and keyboard. The review footer shows cost ("₹500 in-network copay") and referral ("Referral required before the visit") just above Send request. |
+
+**Files:** `data/mock-rag-response.json`, `scripts/results.js`, `styles/results.css`. Only existing tokens are used.
+
+### Test results (headless Microsoft Edge)
+
+| Area | Result |
+|---|---|
+| Regression `assert` (1440px and 600px) | Pass, 0 errors. Same coverage as section 14. |
+| Regression `assert2` (1440px and 600px) | Pass. Groups: "In your network: 2" and "Out-of-network alternative: 1". Request labels in Recommended order: Menon, Rao, Thomas. Earliest flag present. Review rows show the in-network copay and referral. The request reaches "Simulated request submitted". Cancel keeps the selected time. |
+| Date range, normal data | Range line shown, no alert, sort note shown. Labels: Menon "Today", Rao "Tomorrow", Thomas "In 4 days". |
+| Date range, one opening moved out of the week (test-only data) | Rao is labelled "Next available · not this week / In 8 days". No alert, because others are still open this week. |
+| Date range, all openings moved out of the week (test-only data) | "No openings this week" alert shown. All three are labelled "Next available · not this week". |
+| Grid | n2: 416px + 416px; n1: 416px (1440px). Single column at ≤640px. |
+| Alternative section | Present and collapsed by default; opens on activation (screenshot `d-03`). |
+| Visual check | Screenshots below were reviewed. A stray "null" text node under the range line was found and fixed: empty optional nodes are now filtered before rendering. |
+
+### Screenshots
+
+`design/reviews/visual-corrections/`:
+- Desktop: `d-01-summary`, `d-02-cards-two-matches`, `d-03-cards-alternative-expanded`, `d-04-table-wide`, `d-05-table-compact-evidence`, `d-06-review-footer`
+- Mobile: `m-01-cards`, `m-02-time-slots`, `m-03-review-footer`
+
+### Limitations
+
+- The reference date is fictional and fixed. "This week" is the only relative timeframe parsed; other phrases fall back to showing all openings without a range line.
+- The empty-range fallback was tested only with test-only data variants. The shipped mock data always has openings this week.
+- The prototype data doesn't model insurance acceptance beyond network status. "Accepts your insurance" means "in network".
+- The contrast of the new range and sort notes wasn't measured. They reuse existing tokens (`--color-text` and `--color-text-secondary-strong`).
+- Headless Edge only. No screen-reader, real-device or cross-browser testing in this pass.
+- **No WCAG conformance is claimed.**

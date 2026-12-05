@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1",
   "notice": "Synthetic, fictional data for a UX portfolio prototype. Not real providers, plans, prices or policies.",
-  "generatedAt": "2026-12-05T09:30:00+05:30",
+  "generatedAt": "2026-12-07T08:00:00+05:30",
   "member": {
     "planName": "CareCompass Silver PPO (fictional)",
     "memberIdMasked": "•••• 4821",
@@ -48,8 +48,8 @@
       "kind": "tool_result",
       "title": "Provider directory search",
       "tool": "provider_directory.search",
-      "excerpt": "3 cardiologists within 10 km of Indiranagar. Network status as listed in the directory on 5 Dec 2026. Out-of-network listed consultation fee (synthetic): Dr. Sarah Thomas ₹4,500.",
-      "retrievedAt": "2026-12-05T09:29:41+05:30"
+      "excerpt": "3 cardiologists within 10 km of Indiranagar. Network status as listed in the directory on 7 Dec 2026. Out-of-network listed consultation fee (synthetic): Dr. Sarah Thomas ₹4,500.",
+      "retrievedAt": "2026-12-07T07:59:41+05:30"
     },
     {
       "id": "TOOL-SCHED",
@@ -57,7 +57,7 @@
       "title": "Appointment availability",
       "tool": "scheduling.get_open_slots",
       "excerpt": "Open consultation slots between 7 and 11 Dec 2026 (IST). Days with no open slots are shown as full. Slots are held for 10 minutes once selected.",
-      "retrievedAt": "2026-12-05T09:29:44+05:30"
+      "retrievedAt": "2026-12-07T07:59:44+05:30"
     }
   ],
   "providers": [
@@ -262,7 +262,7 @@
         ]
       },
       "summary": {
-        "text": "I found 3 cardiologists within 10 km with open appointments this week. Two are in your network, so a consultation is estimated at ₹500. You'll need a referral from your primary care physician first.",
+        "text": "Two in-network cardiologists within 10 km have openings this week, so a consultation costs your ₹500 in-network copay. You'll need a referral from your primary care physician first. I also found one out-of-network cardiologist. It doesn't meet your request for doctors who accept your insurance, so it's listed separately as an alternative with a higher estimated cost.",
         "citationIds": [
           "CIT-MBG-12",
           "CIT-CPS-4",

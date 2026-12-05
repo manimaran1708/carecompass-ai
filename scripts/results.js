@@ -105,6 +105,17 @@
     const n = Math.round((keyUTC(dayKey(iso)) - keyUTC(dayKey(state.data.generatedAt))) / 864e5);
     return n <= 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`;
   }
+  // "This week" = Monday–Sunday containing the reference date (data.generatedAt),
+  // so relative labels and the requested range come from one fictional "now".
+  function requestedWeek(turn) {
+    if (!/this week/i.test(turn.resp.intent?.entities?.timeframe || "")) return null;
+    const ref = keyUTC(dayKey(state.data.generatedAt));
+    const dow = (new Date(ref).getUTCDay() + 6) % 7;            // Monday = 0
+    const start = ref - dow * 864e5, end = start + 6 * 864e5;
+    const key = (t) => new Date(t).toISOString().slice(0, 10);
+    return { start: key(start), end: key(end), label: `${dateFmt.format(dateAt(key(start)))} – ${dateFmt.format(dateAt(key(end)))}` };
+  }
+  const openThisWeek = (p, wk) => !wk || (p.availability || []).some((iso) => { const k = dayKey(iso); return k >= wk.start && k <= wk.end; });
   function windowDays() {
     const { windowStart, windowEnd } = state.data.scheduling;
     const out = [];
@@ -468,7 +479,11 @@
     let list = turn.resp.providerIds.map((id) => ({ ...state.providers.get(id), ...(turn.resp.providerOverrides?.[id] || {}) }));
     if (turn.onlySelected) list = list.filter((p) => turn.selected.has(p.id));
     const { key, direction } = turn.sort;
-    if (key) {
+    if (!key) {
+      // Recommended: earliest opening, then shortest distance. Network matching is
+      // applied by the grouping below. A sorting rule, not a clinical judgement.
+      list.sort((a, b) => SORTERS.availability(a) - SORTERS.availability(b) || a.distanceKm - b.distanceKm);
+    } else {
       const f = SORTERS[key];
       list.sort((a, b) => { const x = f(a), y = f(b); const c = typeof x === "string" ? x.localeCompare(y) : x - y; return direction === "ascending" ? c : -c; });
     }
@@ -484,8 +499,8 @@
     const other = list.filter((p) => p.network !== "in_network");
     return [
       { key: "match", title: "In your network", items: match },
-      { key: "other", title: "Outside your network", items: other,
-        note: "Shown separately because you asked for doctors who accept your insurance. Estimated costs are higher." },
+      { key: "other", title: "Out-of-network alternative", items: other,
+        note: "Doesn't meet your request for doctors who accept your insurance. Estimated member costs are higher." },
     ].filter((g) => g.items.length);
   }
   const orderedProviders = (turn) => providerGroups(turn).flatMap((g) => g.items);
@@ -566,7 +581,19 @@
     const groups = providerGroups(turn);
     const marks = highlightsFor(turn);
     const table = turn.view === "table" && turn.allowTable;
-    turn.region.replaceChildren(table ? providerTable(turn, groups, marks) : providerCardGroups(turn, groups, marks));
+    const wk = requestedWeek(turn);
+    const all = groups.flatMap((g) => g.items);
+    const none = wk && all.length && !all.some((p) => openThisWeek(p, wk));
+    const ref = new Date(state.data.generatedAt);
+    turn.region.replaceChildren(...[
+      wk ? h("p", { class: "range-note" }, icon("calendar"),
+        `Openings this week (${wk.label}) · as of ${dateFmt.format(ref)}, ${timeFmt.format(ref)} ${state.data.scheduling.timeZoneLabel}`) : null,
+      none ? alertBox("info", "No openings this week", "None of these doctors has an opening this week. The next available times are shown instead.") : null,
+      turn.sort.key ? null : h("p", { class: "sort-note" }, icon("info"),
+        h("span", {}, h("strong", { text: "Recommended order: " }),
+          turn.networkPreference === "in_network" ? "doctors who accept your insurance first, then earliest opening, then shortest distance. " : "earliest opening, then shortest distance. ",
+          "It's a sorting rule, not a medical recommendation.")),
+      table ? providerTable(turn, groups, marks) : providerCardGroups(turn, groups, marks)].filter(Boolean));
     turn.region.append(h("p", { class: "tool-source" }, icon("tool"), "Directory and availability from simulated tools. ",
       h("button", { type: "button", class: "link-btn", "aria-controls": "evidence", onclick: (e) => openEvidence("TOOL-DIR", e.currentTarget) }, "View tool results")));
   }
@@ -615,7 +642,7 @@
       label, vh(` with ${p.name}`));
   }
 
-  function openingTile(p) {
+  function openingTile(p, turn) {
     if (!p.availability?.length) {
       return h("div", { class: "opening opening--missing" },
         h("span", { class: "opening__icon" }, icon("alert")),
@@ -626,7 +653,7 @@
       h("span", { class: "date-chip", "aria-hidden": "true" },
         h("span", { class: "date-chip__mon", text: monFmt.format(d) }), h("span", { class: "date-chip__day", text: dayNumFmt.format(d) })),
       h("div", {},
-        h("p", { class: "opening__label", text: "Earliest opening" }),
+        h("p", { class: "opening__label", text: openThisWeek(p, requestedWeek(turn)) ? "Earliest opening" : "Next available · not this week" }),
         h("p", { class: "opening__when" }, wkFmt.format(d), vh(` ${dayNumFmt.format(d)} ${monLongFmt.format(d)}`), ` · ${timeFmt.format(d)}`),
         h("p", { class: "opening__rel", text: relDays(p.availability[0]) })));
   }
@@ -655,7 +682,7 @@
           h("p", { class: "provider-card__spec", text: specLabel(p) }))),
       h("div", { class: "chip-row" }, networkBadge(p), distanceChip(p)),
       h("p", { class: "provider-card__loc" }, icon("building"), `${p.clinic}, ${p.area}`),
-      openingTile(p),
+      openingTile(p, turn),
       h("dl", { class: "pc-facts" },
         h("div", { class: "pc-fact" },
           h("dt", {}, icon("wallet"), costLabel(p)),
@@ -671,9 +698,21 @@
   function providerCardGroups(turn, groups, marks) {
     const wrap = h("div", { class: "provider-groups" });
     for (const g of groups) {
-      const grid = h("ul", { class: "provider-grid", role: "list", "aria-labelledby": g.title ? `${turn.id}-g-${g.key}` : `${turn.id}-prov` },
+      const grid = h("ul", { class: `provider-grid provider-grid--n${Math.min(g.items.length, 3)}`, role: "list", "aria-labelledby": g.title ? `${turn.id}-g-${g.key}` : `${turn.id}-prov` },
         g.items.map((p) => providerCard(turn, p, marks)));
-      if (g.title) {
+      if (g.key === "other") {
+        // Alternatives that don't meet the insurance requirement: collapsed, one click away.
+        const det = h("details", { class: "provider-group provider-group--other provider-alt" },
+          h("summary", { class: "provider-alt__summary" },
+            h("span", { class: "provider-group__title", id: `${turn.id}-g-${g.key}` }, g.title, h("span", { class: "result-count", text: String(g.items.length) })),
+            h("span", { class: "provider-alt__meta", text: g.items.map((p) => `${p.name} · ${money(p.estimatedCopay)} ${costLabel(p).toLowerCase()}`).join("; ") }),
+            icon("chevron", "provider-alt__chev")),
+          h("p", { class: "provider-group__note" }, icon("info"), g.note),
+          grid);
+        if (turn.altOpen || g.items.some((p) => turn.selections.get(p.id) || turn.requests.get(p.id))) det.open = true;
+        det.addEventListener("toggle", () => { turn.altOpen = det.open; });
+        wrap.append(det);
+      } else if (g.title) {
         wrap.append(h("div", { class: `provider-group provider-group--${g.key}` },
           h("div", { class: "provider-group__head" },
             h("h4", { class: "provider-group__title", id: `${turn.id}-g-${g.key}` }, g.title, h("span", { class: "result-count", text: String(g.items.length) })),
@@ -1141,7 +1180,11 @@
         kv("Referral", p.referralRequired ? "Required. Get a referral from your primary care physician before the visit." : "Not required")),
       costHow(p),
       alertBox("info", "Simulated request", "This is a prototype. Sending the request doesn't book an appointment, contact the clinic or share any information.")));
-    D.foot.replaceChildren(h("div", { class: "foot-actions" },
+    D.foot.replaceChildren(
+      h("p", { class: "foot-summary" },
+        h("span", {}, icon("wallet"), h("strong", { text: money(p.estimatedCopay) }), ` ${costLabel(p).toLowerCase()}`),
+        h("span", {}, icon("referral"), p.referralRequired ? "Referral required before the visit" : "No referral needed")),
+      h("div", { class: "foot-actions" },
       h("button", { type: "button", class: "btn btn--secondary", id: "drawer-back",
         onclick: () => { if (d.busy) return; d.step = "select"; renderDrawer(); (D.body.querySelector('input[name="drawer-time"]:checked') || D.close).focus(); announce("Back to choosing a time. Your selection is kept."); } },
         icon("chevron-left"), "Back"),
