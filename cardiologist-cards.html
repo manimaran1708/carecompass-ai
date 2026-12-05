@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CareCompass – Cardiologist cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --blue-700: #0a4fb0;
+    --blue-600: #0b5cd0;
+    --blue-50: #eef4ff;
+    --blue-100: #dbe7ff;
+    --ink-900: #0f172a;
+    --ink-700: #334155;
+    --ink-500: #64748b;
+    --ink-300: #cbd5e1;
+    --line: #e6ebf2;
+    --surface: #ffffff;
+    --page: #f6f8fb;
+    --green-700: #15803d;
+    --green-50: #ecfdf3;
+    --amber-700: #b45309;
+    --amber-50: #fff7ed;
+    --amber-200: #fed7aa;
+    --radius: 18px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, .04), 0 1px 3px rgba(15, 23, 42, .06);
+    --shadow-lg: 0 12px 32px -8px rgba(15, 23, 42, .14), 0 4px 8px rgba(15, 23, 42, .04);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--page);
+    color: var(--ink-900);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 32px 40px 56px; }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 20px;
+  }
+  .title { display: flex; align-items: baseline; gap: 10px; }
+  .title h2 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
+  .count {
+    font-size: 13px; font-weight: 600; color: var(--blue-700);
+    background: var(--blue-50); padding: 3px 10px; border-radius: 999px;
+  }
+  .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .seg {
+    display: inline-flex; padding: 4px; background: #eaeef4; border-radius: 12px;
+  }
+  .seg button {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 500;
+    color: var(--ink-700); padding: 8px 14px; border-radius: 9px; cursor: pointer;
+  }
+  .seg button.on { background: #fff; color: var(--blue-700); box-shadow: var(--shadow-sm); font-weight: 600; }
+  .select {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--line); background: #fff; border-radius: 12px;
+    padding: 9px 14px; font-size: 14px; color: var(--ink-700);
+  }
+  .select b { color: var(--ink-900); font-weight: 600; }
+  .btn-compare {
+    border: 1px solid var(--blue-100); background: var(--blue-50); color: var(--blue-700);
+    font: inherit; font-size: 14px; font-weight: 600; padding: 10px 16px; border-radius: 12px; cursor: pointer;
+    transition: background .15s;
+  }
+  .btn-compare:disabled { opacity: .55; cursor: default; }
+  .btn-compare:not(:disabled):hover { background: var(--blue-100); }
+
+  /* ---------- Grid ---------- */
+  .grid {
+    display: grid; gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+  }
+
+  /* ---------- Card ---------- */
+  .card {
+    position: relative;
+    display: flex; flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    overflow: hidden;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: #d6dfeb; }
+  .card.selected { border-color: var(--blue-600); box-shadow: 0 0 0 3px var(--blue-100), var(--shadow-lg); }
+  .card.best::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 4px;
+    background: linear-gradient(90deg, #2563eb, #06b6d4);
+  }
+
+  .ribbon {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; letter-spacing: .01em;
+    padding: 5px 10px; border-radius: 999px;
+  }
+  .ribbon.blue { color: var(--blue-700); background: var(--blue-50); }
+  .ribbon.teal { color: #0e7490; background: #ecfeff; }
+  .ribbon svg { width: 14px; height: 14px; }
+
+  .card-top { padding: 22px 22px 0; }
+  .card-top .row1 { display: flex; justify-content: space-between; align-items: center; min-height: 26px; margin-bottom: 14px; }
+
+  .compare-toggle {
+    display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+    font-size: 13px; font-weight: 500; color: var(--ink-500); user-select: none;
+    padding: 4px 8px; border-radius: 8px; margin-left: auto;
+  }
+  .compare-toggle:hover { background: #f1f5f9; color: var(--ink-700); }
+  .compare-toggle input { width: 16px; height: 16px; accent-color: var(--blue-600); margin: 0; cursor: pointer; }
+
+  .doc { display: flex; gap: 14px; align-items: center; }
+  .avatar {
+    flex: none; width: 56px; height: 56px; border-radius: 16px;
+    display: grid; place-items: center; font-weight: 700; font-size: 18px; color: #fff;
+    position: relative;
+  }
+  .avatar.a1 { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+  .avatar.a2 { background: linear-gradient(135deg, #06b6d4, #0e7490); }
+  .avatar.a3 { background: linear-gradient(135deg, #a78bfa, #6d28d9); }
+  .avatar .dot {
+    position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%;
+    border: 3px solid #fff; display: grid; place-items: center;
+  }
+  .avatar .dot.ok { background: #22c55e; }
+  .avatar .dot.warn { background: #f59e0b; }
+
+  .doc h3 { margin: 0 0 3px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+  .doc .spec { font-size: 14px; color: var(--ink-500); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 500; padding: 6px 10px; border-radius: 999px;
+    background: #f1f5f9; color: var(--ink-700);
+  }
+  .chip svg { width: 14px; height: 14px; flex: none; }
+  .chip.ok { background: var(--green-50); color: var(--green-700); }
+  .chip.warn { background: var(--amber-50); color: var(--amber-700); }
+
+  .place {
+    display: flex; gap: 8px; align-items: flex-start; margin-top: 14px;
+    font-size: 14px; color: var(--ink-700); line-height: 1.45;
+  }
+  .place svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--ink-500); }
+
+  /* availability hero */
+  .slot {
+    margin: 18px 22px 0;
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px; border-radius: 14px;
+    background: linear-gradient(135deg, #f5f8ff 0%, #eef4ff 100%);
+    border: 1px solid var(--blue-100);
+  }
+  .cal {
+    flex: none; width: 52px; border-radius: 10px; overflow: hidden; text-align: center;
+    background: #fff; box-shadow: var(--shadow-sm);
+  }
+  .cal .m { background: var(--blue-600); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .08em; padding: 3px 0; }
+  .cal .d { font-size: 20px; font-weight: 700; padding: 3px 0 4px; line-height: 1.1; }
+  .slot .lbl { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--blue-700); }
+  .slot .when { font-size: 16px; font-weight: 700; margin-top: 2px; }
+  .slot .rel { font-size: 13px; color: var(--ink-500); margin-top: 1px; }
+  .slot.muted { background: #f8fafc; border-color: var(--line); }
+  .slot.muted .lbl { color: var(--ink-500); }
+  .slot.muted .cal .m { background: #94a3b8; }
+
+  /* stats */
+  .stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin: 12px 22px 0;
+  }
+  .stat {
+    border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  }
+  .stat .k { font-size: 12px; color: var(--ink-500); display: flex; align-items: center; gap: 6px; }
+  .stat .k svg { width: 14px; height: 14px; }
+  .stat .v { font-size: 18px; font-weight: 700; margin-top: 4px; letter-spacing: -.01em; }
+  .stat .v small { font-size: 12px; font-weight: 500; color: var(--ink-500); }
+  .stat.hi .v { color: var(--amber-700); }
+
+  .note {
+    margin: 12px 22px 0; padding: 10px 12px; border-radius: 10px;
+    font-size: 13px; line-height: 1.45; display: flex; gap: 8px;
+  }
+  .note svg { width: 16px; height: 16px; flex: none; margin-top: 1px; }
+  .note.info { background: #f8fafc; color: var(--ink-700); }
+  .note.warn { background: var(--amber-50); color: #92400e; border: 1px solid var(--amber-200); }
+
+  .spacer { flex: 1; min-height: 18px; }
+
+  .actions {
+    display: flex; gap: 10px; padding: 16px 22px 20px;
+    border-top: 1px solid var(--line); margin-top: 18px;
+  }
+  .btn {
+    font: inherit; font-size: 15px; font-weight: 600; border-radius: 12px;
+    padding: 12px 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background .15s, box-shadow .15s, transform .1s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn svg { width: 16px; height: 16px; }
+  .btn.ghost { background: #fff; color: var(--ink-700); border: 1px solid var(--line); }
+  .btn.ghost:hover { background: #f8fafc; border-color: var(--ink-300); }
+  .btn.primary {
+    flex: 1; border: 0; color: #fff;
+    background: linear-gradient(180deg, #1668e3, var(--blue-700));
+    box-shadow: 0 6px 14px -6px rgba(11, 92, 208, .6);
+  }
+  .btn.primary:hover { background: linear-gradient(180deg, #1a72f0, #0b55bd); }
+  .btn:focus-visible, .compare-toggle:focus-within, .seg button:focus-visible {
+    outline: 3px solid var(--blue-100); outline-offset: 2px;
+  }
+
+
+  /* ---------- Table view ---------- */
+  .table-wrap {
+    display: none; background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-sm); overflow: auto;
+  }
+  body.view-table .grid { display: none; }
+  body.view-table .table-wrap { display: block; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; min-width: 980px; }
+  thead th {
+    position: sticky; top: 0; z-index: 1;
+    background: #f8fafc; text-align: left; font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .06em; color: var(--ink-500);
+    padding: 12px 16px; border-bottom: 1px solid var(--line); white-space: nowrap;
+  }
+  thead th.sorted { color: var(--blue-700); }
+  thead th.sorted::after { content: " ↑"; }
+  tbody td { padding: 14px 16px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr { transition: background .12s; cursor: pointer; }
+  tbody tr:hover { background: #f8fbff; }
+  tbody tr.selected { background: var(--blue-50); }
+  tbody tr.active td:first-child { box-shadow: inset 3px 0 0 var(--blue-600); }
+  td.chk, th.chk { width: 44px; padding-right: 0; }
+  td.chk input { width: 16px; height: 16px; accent-color: var(--blue-600); cursor: pointer; }
+  .t-doc { display: flex; align-items: center; gap: 12px; }
+  .t-doc .avatar { width: 40px; height: 40px; border-radius: 12px; font-size: 14px; }
+  .t-doc .avatar .dot { width: 14px; height: 14px; border-width: 2px; }
+  .t-doc .nm { font-weight: 600; }
+  .t-doc .sp { font-size: 13px; color: var(--ink-500); margin-top: 1px; }
+  .t-doc .ribbon { padding: 2px 8px; font-size: 11px; margin-left: 6px; vertical-align: 1px; }
+  .t-when b { display: block; font-weight: 600; }
+  .t-when span { font-size: 13px; color: var(--ink-500); }
+  .t-when.first b { color: var(--blue-700); }
+  .num { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .num.warn { color: var(--amber-700); }
+  .num small { display: block; font-weight: 500; font-size: 12px; color: var(--amber-700); }
+  .muted-txt { color: var(--ink-500); font-size: 13px; }
+  .t-actions { display: flex; gap: 8px; justify-content: flex-end; white-space: nowrap; }
+  .btn.sm { font-size: 13px; padding: 8px 12px; border-radius: 10px; }
+  .btn.sm.primary { flex: none; }
+
+  /* ---------- Details drawer ---------- */
+  .scrim {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, .32); backdrop-filter: blur(2px);
+    opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 40;
+  }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100vw);
+    background: #fff; z-index: 50; display: flex; flex-direction: column;
+    transform: translateX(100%); visibility: hidden;
+    transition: transform .28s cubic-bezier(.2,.8,.2,1), visibility 0s .28s;
+  }
+  body.drawer-open .scrim { opacity: 1; pointer-events: auto; }
+  body.drawer-open .drawer {
+    transform: none; visibility: visible; transition: transform .28s cubic-bezier(.2,.8,.2,1);
+    box-shadow: -20px 0 40px -12px rgba(15, 23, 42, .25);
+  }
+  .d-head { padding: 20px 24px 18px; border-bottom: 1px solid var(--line); }
+  .d-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .d-bar .nav { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-500); }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: #fff;
+    display: grid; place-items: center; cursor: pointer; color: var(--ink-700);
+  }
+  .icon-btn:hover { background: #f1f5f9; }
+  .icon-btn:disabled { opacity: .4; cursor: default; }
+  .icon-btn svg { width: 16px; height: 16px; }
+  .d-head .doc .avatar { width: 64px; height: 64px; font-size: 20px; }
+  .d-head .doc h3 { font-size: 20px; }
+  .d-body { flex: 1; overflow-y: auto; padding: 6px 24px 24px; }
+  .sec { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .sec:last-child { border-bottom: 0; }
+  .sec h4 {
+    margin: 0 0 12px; font-size: 12px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .07em; color: var(--ink-500);
+  }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; font-size: 14px; margin: 0; }
+  .kv dt { color: var(--ink-500); }
+  .kv dd { margin: 0; font-weight: 600; text-align: right; }
+  .kv dd.ok { color: var(--green-700); }
+  .kv dd.warn { color: var(--amber-700); }
+  .map {
+    height: 120px; border-radius: 12px; margin-top: 12px; position: relative; overflow: hidden;
+    background:
+      linear-gradient(90deg, rgba(148,163,184,.18) 1px, transparent 1px) 0 0/24px 24px,
+      linear-gradient(rgba(148,163,184,.18) 1px, transparent 1px) 0 0/24px 24px,
+      #f1f5f9;
+  }
+  .map::before { content: ""; position: absolute; left: -10%; right: -10%; top: 58%; height: 10px; background: #fff; transform: rotate(-8deg); }
+  .map .pin {
+    position: absolute; left: 50%; top: 44%; transform: translate(-50%, -100%);
+    width: 28px; height: 28px; border-radius: 50% 50% 50% 0; rotate: -45deg; background: var(--blue-600);
+    box-shadow: 0 4px 10px rgba(11,92,208,.4);
+  }
+  .addr { font-size: 14px; line-height: 1.5; }
+  .addr b { display: block; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .d-foot {
+    padding: 16px 24px; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: center;
+    background: #fff;
+  }
+  .d-foot .compare-toggle { margin: 0; border: 1px solid var(--line); padding: 11px 14px; border-radius: 12px; }
+  .d-foot .btn.primary { flex: 1; }
+
+  /* ---------- Slot picker ---------- */
+  .sec-h { display: flex; justify-content: space-between; align-items: baseline; }
+  .sec-h .hint { font-size: 12px; color: var(--ink-500); }
+  .days { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  .day {
+    position: relative; font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 12px;
+    padding: 8px 2px 7px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px;
+    transition: border-color .12s, background .12s;
+  }
+  .day .w { font-size: 11px; color: var(--ink-500); font-weight: 500; }
+  .day .n { font-size: 17px; font-weight: 700; }
+  .day .c { font-size: 10px; color: var(--green-700); font-weight: 600; }
+  .day:hover:not(:disabled) { border-color: var(--blue-600); }
+  .day:disabled { background: #f8fafc; cursor: not-allowed; }
+  .day:disabled .n, .day:disabled .w { color: var(--ink-300); }
+  .day:disabled .c { color: var(--ink-300); font-weight: 500; }
+  .day.on { border-color: var(--blue-600); background: var(--blue-50); box-shadow: 0 0 0 1px var(--blue-600) inset; }
+  .day.on .n { color: var(--blue-700); }
+  .day .pickdot {
+    position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%;
+    background: var(--blue-600); border: 2px solid #fff;
+  }
+  .day:focus-visible, .time:focus-visible, .link:focus-visible { outline: 3px solid var(--blue-100); outline-offset: 2px; }
+  .day-title { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; margin: 18px 0 4px; }
+  .day-title svg { width: 16px; height: 16px; color: var(--blue-700); }
+  .tgroup { margin-top: 12px; }
+  .tg-label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-500); font-weight: 500; margin-bottom: 8px; }
+  .tg-label svg { width: 14px; height: 14px; }
+  .times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .time {
+    position: relative; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-900);
+    border: 1px solid var(--ink-300); background: #fff; border-radius: 10px; padding: 11px 6px;
+    text-align: center; cursor: pointer; transition: all .12s;
+  }
+  .time em {
+    position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
+    font-style: normal; font-size: 10px; font-weight: 600; white-space: nowrap;
+    background: var(--green-50); color: var(--green-700); padding: 1px 6px; border-radius: 999px; border: 1px solid #bbf7d0;
+  }
+  .time:hover { border-color: var(--blue-600); color: var(--blue-700); background: var(--blue-50); }
+  .time.on { background: var(--blue-600); border-color: var(--blue-600); color: #fff; box-shadow: 0 4px 10px -4px rgba(11,92,208,.6); }
+  .time.on::after {
+    content: "✓"; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 12px;
+  }
+
+  /* ---------- Drawer footer ---------- */
+  .d-foot { flex-direction: column; align-items: stretch; gap: 12px; }
+  .d-row { display: flex; gap: 10px; }
+  .d-row .btn.primary { flex: 1; }
+  .d-sel {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px;
+    background: #f8fafc; border: 1px dashed var(--ink-300); transition: background .2s, border-color .2s;
+  }
+  .d-sel > svg { width: 20px; height: 20px; color: var(--ink-500); flex: none; }
+  .d-sel div { flex: 1; }
+  .d-sel small { display: block; font-size: 12px; color: var(--ink-500); }
+  .d-sel b { font-size: 14px; font-weight: 600; color: var(--ink-700); }
+  .d-sel.has { background: var(--blue-50); border: 1px solid var(--blue-100); }
+  .d-sel.has > svg { color: var(--blue-700); }
+  .d-sel.has b { color: var(--ink-900); font-size: 15px; }
+  .d-sel.pulse { animation: pulse .4s ease; }
+  @keyframes pulse { 50% { transform: scale(1.02); } }
+  .link {
+    font: inherit; font-size: 13px; font-weight: 600; color: var(--blue-700); background: none; border: 0;
+    padding: 4px 6px; border-radius: 6px; cursor: pointer;
+  }
+  .link:hover { background: var(--blue-100); }
+  .btn.primary:disabled {
+    background: #e2e8f0; color: var(--ink-500); box-shadow: none; cursor: not-allowed;
+  }
+  [hidden] { display: none !important; }
+  body[data-step="review"] .d-bar .nav, body[data-step="done"] .d-bar .nav { visibility: hidden; }
+
+  /* ---------- Review / done ---------- */
+  .steps { display: flex; gap: 6px; margin-bottom: 16px; }
+  .steps span {
+    flex: 1; text-align: center; font-size: 12px; font-weight: 600; color: var(--ink-500);
+    padding: 6px 0; border-radius: 8px; background: #f1f5f9;
+  }
+  .steps .done { color: var(--green-700); background: var(--green-50); }
+  .steps .cur { color: #fff; background: var(--blue-600); }
+  .review { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .r-row { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .r-row:last-child { border-bottom: 0; }
+  .r-row > svg { width: 18px; height: 18px; color: var(--ink-500); flex: none; margin-top: 2px; }
+  .r-row div { flex: 1; }
+  .r-row small { display: block; font-size: 12px; color: var(--ink-500); }
+  .r-row b { display: block; font-size: 15px; margin-top: 1px; }
+  .r-row span { font-size: 13px; color: var(--ink-500); }
+  .r-row.big { background: var(--blue-50); }
+  .r-row.big > svg { color: var(--blue-700); }
+  .r-row.big b { font-size: 17px; }
+  .warn-t { color: var(--amber-700); }
+  .done-view { text-align: center; padding: 48px 12px; }
+  .done-view .tick {
+    width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 16px; display: grid; place-items: center;
+    background: var(--green-50); color: var(--green-700);
+  }
+  .done-view .tick svg { width: 30px; height: 30px; }
+  .done-view h3 { margin: 0 0 8px; font-size: 20px; }
+  .done-view p { margin: 0 0 8px; line-height: 1.5; color: var(--ink-700); }
+
+  /* ---------- Card "your pick" line ---------- */
+  .pick-line {
+    display: flex; align-items: center; gap: 8px; margin: 12px 22px 0; padding: 9px 12px; border-radius: 10px;
+    background: var(--blue-50); color: var(--blue-700); font-size: 13px; font-weight: 500;
+  }
+  .pick-line svg { width: 15px; height: 15px; }
+  .pick-line span { font-weight: 700; }
+
+  /* ---------- Clickable card / name ---------- */
+  .card { cursor: pointer; }
+  .doc-link {
+    font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer;
+  }
+  .doc-link:hover h3, .doc-link:focus-visible h3 { color: var(--blue-700); text-decoration: underline; text-underline-offset: 3px; }
+  .doc-link:focus-visible { outline: 3px solid var(--blue-100); outline-offset: 4px; border-radius: 8px; }
+  .actions .btn.primary { width: 100%; }
+  .drag { display: none; }
+
+  @media (hover: none) {
+    .card:hover { transform: none; box-shadow: var(--shadow-sm); }
+  }
+
+  /* ---------- Tablet ---------- */
+  @media (max-width: 1024px) {
+    .wrap { padding: 24px; }
+  }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 760px) {
+    .wrap { padding: 16px 14px 32px; }
+    .toolbar { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 14px; }
+    .title h2 { font-size: 20px; }
+    .controls { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
+    .seg button { padding: 9px 12px; min-height: 40px; }
+    .select { justify-content: space-between; min-height: 44px; font-size: 13px; }
+    .select b { margin-right: auto; }
+    .btn-compare { grid-column: 1 / -1; min-height: 44px; }
+    body:not(.has-sel) .btn-compare { display: none; }
+    .sort-lbl { display: none; }
+    .select b { white-space: nowrap; }
+
+    .grid { grid-template-columns: 1fr; gap: 14px; }
+    .card-top { padding: 18px 18px 0; }
+    .slot, .stats, .note, .pick-line { margin-left: 18px; margin-right: 18px; }
+    .actions { padding: 14px 18px 18px; margin-top: 16px; }
+    .avatar { width: 50px; height: 50px; font-size: 16px; }
+    .compare-toggle { min-height: 36px; }
+    .btn { min-height: 48px; }
+
+    /* Table → stacked list */
+    .table-wrap { border-radius: 14px; }
+    table { min-width: 0; }
+    table, tbody, tr, td { display: block; }
+    thead { display: none; }
+    tbody tr {
+      display: grid; grid-template-columns: 28px 1fr 1fr; gap: 10px 12px;
+      padding: 16px 14px; border-bottom: 1px solid var(--line);
+    }
+    tbody tr:last-child { border-bottom: 0; }
+    tbody td { padding: 0; border: 0; font-size: 14px; }
+    tbody tr.active td:first-child { box-shadow: none; }
+    tbody tr.active { box-shadow: inset 3px 0 0 var(--blue-600); }
+    td.chk { grid-column: 1; grid-row: 1; padding-top: 12px; width: auto; }
+    td.chk input { width: 20px; height: 20px; }
+    tbody td:nth-child(2) { grid-column: 2 / -1; grid-row: 1; }
+    tbody td:nth-child(3) { grid-column: 2 / -1; grid-row: 2; }
+    tbody td:nth-child(4) { grid-column: 2 / -1; grid-row: 3; }
+    tbody td:nth-child(5) { grid-column: 2; grid-row: 4; }
+    tbody td:nth-child(6) { grid-column: 3; grid-row: 4; }
+    tbody td:nth-child(7) { display: none; }
+    tbody td:nth-child(8) { grid-column: 2 / -1; grid-row: 5; }
+    tbody td[data-label]::before {
+      content: attr(data-label); display: block; font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .06em; color: var(--ink-500); margin-bottom: 2px;
+    }
+    tbody td:nth-child(4) { background: var(--blue-50); border-radius: 10px; padding: 10px 12px; }
+    .t-actions { justify-content: stretch; }
+    .t-actions .btn, .t-actions .btn.sm.primary { flex: 1; min-height: 46px; font-size: 15px; }
+    .controls > * { min-width: 0; }
+    .select b { overflow: hidden; text-overflow: ellipsis; }
+    html, body { overflow-x: hidden; }
+
+    /* Drawer → bottom sheet */
+    .drawer {
+      top: auto; left: 0; width: 100%; height: 92vh; height: 92dvh;
+      border-radius: 20px 20px 0 0; transform: translateY(100%);
+    }
+    body.drawer-open .drawer { box-shadow: 0 -12px 32px -8px rgba(15, 23, 42, .3); }
+    .drag { display: block; width: 40px; height: 5px; border-radius: 99px; background: var(--ink-300); margin: 0 auto 10px; }
+    .d-head { padding: 10px 18px 14px; }
+    .d-bar { margin-bottom: 10px; }
+    .icon-btn { width: 40px; height: 40px; }
+    .d-head .doc .avatar { width: 52px; height: 52px; font-size: 17px; }
+    .d-head .doc h3 { font-size: 18px; }
+    .d-body { padding: 0 18px 18px; }
+    .d-foot { padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); }
+    .days {
+      display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 18px; gap: 8px;
+      margin: 0 -18px; padding: 4px 18px 6px; scrollbar-width: none;
+    }
+    .days::-webkit-scrollbar { display: none; }
+    .day { flex: 0 0 58px; scroll-snap-align: start; padding: 9px 2px; }
+    .time { padding: 13px 6px; min-height: 46px; }
+    .steps span { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="toolbar">
+    <div class="title">
+      <h2>Cardiologists</h2>
+      <span class="count">3 results</span>
+    </div>
+    <div class="controls">
+      <div class="seg" role="tablist">
+        <button class="on" role="tab" aria-selected="true" data-view="cards">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          Cards
+        </button>
+        <button role="tab" aria-selected="false" data-view="table">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>
+          Table
+        </button>
+      </div>
+      <div class="select"><span class="sort-lbl">Sort:</span> <b>Earliest availability</b>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+      <button class="btn-compare" id="compareBtn" disabled>Compare (0)</button>
+    </div>
+  </div>
+
+  <div class="grid">
+
+    <!-- Card 1 -->
+    <article data-id="0" class="card best">
+      <div class="card-top">
+        <div class="row1">
+          <span class="ribbon blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            Soonest available
+          </span>
+          <label class="compare-toggle"><input type="checkbox" /> Compare</label>
+        </div>
+        <div class="doc">
+          <div class="avatar a1">VM<span class="dot ok"></span></div>
+          <button class="doc-link js-details" aria-label="View profile of Dr. Vikram Menon">
+            <h3>Dr. Vikram Menon</h3>
+            <div class="spec">Cardiology · Heart rhythm</div>
+          </button>
+        </div>
+        <div class="chips">
+          <span class="chip ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7"/></svg>In network</span>
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>3.4 km</span>
+        </div>
+        <div class="place">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg>
+          Northside Cardiac Centre, Domlur
+        </div>
+      </div>
+
+      <div class="slot">
+        <div class="cal"><div class="m">DEC</div><div class="d">7</div></div>
+        <div>
+          <div class="lbl">Earliest opening</div>
+          <div class="when">Mon · 9:00 am</div>
+          <div class="rel">In 2 days</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/></svg>Est. copay</div>
+          <div class="v">₹500</div>
+        </div>
+        <div class="stat">
+          <div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Referral</div>
+          <div class="v">Required</div>
+        </div>
+      </div>
+
+
+      <div class="pick-line" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7"/></svg>Selected time: <span></span></div>
+      <div class="spacer"></div>
+      <div class="actions">
+        <button class="btn primary js-times">Book appointment</button>
+      </div>
+    </article>
+
+    <!-- Card 2 -->
+    <article data-id="1" class="card">
+      <div class="card-top">
+        <div class="row1">
+          <span class="ribbon teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            Closest to you
+          </span>
+          <label class="compare-toggle"><input type="checkbox" /> Compare</label>
+        </div>
+        <div class="doc">
+          <div class="avatar a2">AR<span class="dot ok"></span></div>
+          <button class="doc-link js-details" aria-label="View profile of Dr. Ananya Rao">
+            <h3>Dr. Ananya Rao</h3>
+            <div class="spec">Cardiology · General</div>
+          </button>
+        </div>
+        <div class="chips">
+          <span class="chip ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7"/></svg>In network</span>
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>1.8 km</span>
+        </div>
+        <div class="place">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg>
+          Lakeview Heart Clinic, Indiranagar
+        </div>
+      </div>
+
+      <div class="slot">
+        <div class="cal"><div class="m">DEC</div><div class="d">8</div></div>
+        <div>
+          <div class="lbl">Earliest opening</div>
+          <div class="when">Tue · 10:30 am</div>
+          <div class="rel">In 3 days</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/></svg>Est. copay</div>
+          <div class="v">₹500</div>
+        </div>
+        <div class="stat">
+          <div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Referral</div>
+          <div class="v">Required</div>
+        </div>
+      </div>
+
+
+      <div class="pick-line" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7"/></svg>Selected time: <span></span></div>
+      <div class="spacer"></div>
+      <div class="actions">
+        <button class="btn primary js-times">Book appointment</button>
+      </div>
+    </article>
+
+    <!-- Card 3 -->
+    <article data-id="2" class="card">
+      <div class="card-top">
+        <div class="row1">
+          <label class="compare-toggle"><input type="checkbox" /> Compare</label>
+        </div>
+        <div class="doc">
+          <div class="avatar a3">ST<span class="dot warn"></span></div>
+          <button class="doc-link js-details" aria-label="View profile of Dr. Sarah Thomas">
+            <h3>Dr. Sarah Thomas</h3>
+            <div class="spec">Cardiology · General</div>
+          </button>
+        </div>
+        <div class="chips">
+          <span class="chip warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Out of network</span>
+          <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>9.6 km</span>
+        </div>
+        <div class="place">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg>
+          Brookfield Medical Pavilion, Whitefield
+        </div>
+      </div>
+
+      <div class="slot muted">
+        <div class="cal"><div class="m">DEC</div><div class="d">11</div></div>
+        <div>
+          <div class="lbl">Earliest opening</div>
+          <div class="when">Fri · 12:00 pm</div>
+          <div class="rel">In 6 days</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat hi">
+          <div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/></svg>Est. copay</div>
+          <div class="v">₹1,800 <small>+₹1,300</small></div>
+        </div>
+        <div class="stat">
+          <div class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>Referral</div>
+          <div class="v">Required</div>
+        </div>
+      </div>
+
+
+      <div class="pick-line" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7"/></svg>Selected time: <span></span></div>
+      <div class="spacer"></div>
+      <div class="actions">
+        <button class="btn primary js-times">Book appointment</button>
+      </div>
+    </article>
+
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="chk"></th>
+          <th>Doctor</th>
+          <th>Network</th>
+          <th class="sorted">Earliest availability</th>
+          <th>Distance</th>
+          <th>Est. copay</th>
+          <th>Referral</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dName" aria-hidden="true">
+  <div class="d-head">
+    <div class="drag" aria-hidden="true"></div>
+    <div class="d-bar">
+      <div class="nav">
+        <button class="icon-btn" id="dPrev" aria-label="Previous doctor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button class="icon-btn" id="dNext" aria-label="Next doctor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg></button>
+        <span id="dPos"></span>
+      </div>
+      <button class="icon-btn" id="dClose" aria-label="Close details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="doc" id="dDoc"></div>
+    <div class="chips" id="dChips"></div>
+  </div>
+  <div class="d-body" id="dBody"></div>
+  <div class="d-foot">
+    <div class="d-sel" id="dSel" aria-live="polite"></div>
+    <div class="d-row">
+      <button class="btn ghost" id="dBack" hidden>Back</button>
+      <button class="btn primary" id="dBook" disabled>Select a time</button>
+    </div>
+  </div>
+</aside>
+
+<script>
+  const ICON = {
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 5 5L20 7"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    sunset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 18a5 5 0 0 0-10 0M12 9V2M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1M8 6l4-4 4 4"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+    card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>',
+    building: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M10 21v-4h4v4"/></svg>'
+  };
+
+  // Calendar strip: Mon 7 Dec – Mon 14 Dec (today is Sat 5 Dec)
+  const DAYS = [
+    { n: 7, w: 'Mon' }, { n: 8, w: 'Tue' }, { n: 9, w: 'Wed' }, { n: 10, w: 'Thu' },
+    { n: 11, w: 'Fri' }, { n: 12, w: 'Sat' }, { n: 13, w: 'Sun' }, { n: 14, w: 'Mon' }
+  ];
+
+  // Fictional prototype data
+  const DOCS = [
+    { init: 'VM', av: 'a1', name: 'Dr. Vikram Menon', spec: 'Cardiology · Heart rhythm', inNet: true,
+      ribbon: ['blue', 'Soonest'], clinic: 'Northside Cardiac Centre', area: 'Domlur, Bengaluru', km: '3.4 km',
+      day: 'Mon, 7 Dec', time: '9:00 am', rel: 'In 2 days', copay: '₹500', referral: 'Required',
+      focus: ['Arrhythmia', 'Palpitations', 'ECG review'],
+      avail: { 7: ['9:00 am', '11:30 am', '4:15 pm'], 8: ['2:00 pm'], 9: ['9:30 am', '4:00 pm', '6:00 pm'], 10: ['10:00 am'], 12: ['10:00 am'], 14: ['9:00 am', '3:00 pm'] } },
+    { init: 'AR', av: 'a2', name: 'Dr. Ananya Rao', spec: 'Cardiology · General', inNet: true,
+      ribbon: ['teal', 'Closest'], clinic: 'Lakeview Heart Clinic', area: 'Indiranagar, Bengaluru', km: '1.8 km',
+      day: 'Tue, 8 Dec', time: '10:30 am', rel: 'In 3 days', copay: '₹500', referral: 'Required',
+      focus: ['General cardiology', 'Blood pressure', 'Preventive care'],
+      avail: { 8: ['10:30 am', '3:00 pm'], 9: ['12:00 pm'], 10: ['9:00 am', '5:30 pm'], 11: ['11:00 am', '5:30 pm'], 14: ['10:00 am'] } },
+    { init: 'ST', av: 'a3', name: 'Dr. Sarah Thomas', spec: 'Cardiology · General', inNet: false,
+      ribbon: null, clinic: 'Brookfield Medical Pavilion', area: 'Whitefield, Bengaluru', km: '9.6 km',
+      day: 'Fri, 11 Dec', time: '12:00 pm', rel: 'In 6 days', copay: '₹1,800', extra: '+₹1,300 vs in-network', referral: 'Required',
+      focus: ['General cardiology', 'Cholesterol', 'Second opinions'],
+      avail: { 11: ['12:00 pm', '3:30 pm'], 14: ['10:00 am'] } }
+  ];
+
+  const selected = new Set();       // compare
+  const picks = {};                 // doctor index -> { day, time } chosen by the user
+  const viewDay = {};               // doctor index -> day being browsed
+  let current = -1, step = 'pick';
+  const $ = (q, el = document) => el.querySelector(q);
+  const $$ = (q, el = document) => [...el.querySelectorAll(q)];
+
+  const netChip = d => d.inNet
+    ? `<span class="chip ok">${ICON.check}In network</span>`
+    : `<span class="chip warn">${ICON.warn}Out of network</span>`;
+  const avatar = d => `<div class="avatar ${d.av}">${d.init}<span class="dot ${d.inNet ? 'ok' : 'warn'}"></span></div>`;
+  const dayObj = n => DAYS.find(x => x.n === n);
+  const longDate = n => `${dayObj(n).w}, ${n} Dec`;
+  const firstDay = d => DAYS.find(x => d.avail[x.n])?.n;
+  const toMin = t => { const [hm, ap] = t.split(' '); let [h, m] = hm.split(':').map(Number); if (ap === 'pm' && h !== 12) h += 12; return h * 60 + m; };
+
+  /* ---------- Table ---------- */
+  $('#tbody').innerHTML = DOCS.map((d, i) => `
+    <tr data-id="${i}">
+      <td class="chk"><input type="checkbox" aria-label="Compare ${d.name}" /></td>
+      <td><div class="t-doc">${avatar(d)}<div>
+        <div class="nm">${d.name}${d.ribbon ? `<span class="ribbon ${d.ribbon[0]}">${d.ribbon[1]}</span>` : ''}</div>
+        <div class="sp">${d.spec}</div></div></div></td>
+      <td>${netChip(d)}</td>
+      <td data-label="Earliest opening"><div class="t-when ${i === 0 ? 'first' : ''}"><b>${d.day} · ${d.time}</b><span>${d.rel}</span></div></td>
+      <td data-label="Distance"><div class="num">${d.km}</div><div class="muted-txt">${d.area.split(',')[0]}</div></td>
+      <td data-label="Est. copay"><div class="num ${d.inNet ? '' : 'warn'}">${d.copay}${d.extra ? `<small>${d.extra.replace(' vs in-network', '')}</small>` : ''}</div></td>
+      <td class="muted-txt">${d.referral}</td>
+      <td><div class="t-actions">
+        <button class="btn primary sm js-times">Book</button>
+      </div></td>
+    </tr>`).join('');
+
+  /* ---------- Compare sync ---------- */
+  function setCompare(i, on) {
+    on ? selected.add(i) : selected.delete(i);
+    const card = $(`.card[data-id="${i}"]`), row = $(`tr[data-id="${i}"]`);
+    card.classList.toggle('selected', on); $('.compare-toggle input', card).checked = on;
+    row.classList.toggle('selected', on); $('input', row).checked = on;
+    const btn = $('#compareBtn');
+    btn.textContent = `Compare (${selected.size})`;
+    btn.disabled = selected.size < 2;
+    document.body.classList.toggle('has-sel', selected.size > 0);
+    if (selected.size === 1) btn.textContent = 'Select 1 more to compare';
+  }
+  $$('.card').forEach(c => $('.compare-toggle input', c).addEventListener('change', e => setCompare(+c.dataset.id, e.target.checked)));
+  $$('tbody tr').forEach(r => {
+    const i = +r.dataset.id;
+    $('input', r).addEventListener('click', e => { e.stopPropagation(); setCompare(i, e.target.checked); });
+    r.addEventListener('click', e => { if (!e.target.closest('button')) openDrawer(i); });
+  });
+
+  /* ---------- Card / row "your pick" indicator ---------- */
+  function syncPickBadges(i) {
+    const p = picks[i];
+    const card = $(`.card[data-id="${i}"]`);
+    const pb = $('.pick-line', card);
+    pb.hidden = !p;
+    if (p) $('span', pb).textContent = `${longDate(p.day)} · ${p.time}`;
+  }
+
+  /* ---------- Drawer: pick step ---------- */
+  function renderPick(i, focusPicker) {
+    const d = DOCS[i];
+    current = i; step = 'pick';
+    document.body.dataset.step = 'pick';
+    if (!viewDay[i]) viewDay[i] = picks[i]?.day ?? firstDay(d);
+    $('#dPos').textContent = `${i + 1} of ${DOCS.length}`;
+    $('#dPrev').disabled = i === 0; $('#dNext').disabled = i === DOCS.length - 1;
+    $('#dDoc').innerHTML = `${avatar(d)}<div><h3 id="dName">${d.name}</h3><div class="spec">${d.spec}</div></div>`;
+    $('#dChips').innerHTML = netChip(d) + `<span class="chip">${ICON.pin}${d.km}</span>` +
+      (d.ribbon ? `<span class="ribbon ${d.ribbon[0]}">${ICON.bolt}${d.ribbon[1]}</span>` : '');
+    $('#dBody').innerHTML = `
+      <div class="sec" id="pickerSec">
+        <div class="sec-h">
+          <h4>Choose a time</h4>
+          <span class="hint">Times shown in IST</span>
+        </div>
+        <div class="days" role="tablist" aria-label="Choose a day">${DAYS.map(x => {
+          const n = (d.avail[x.n] || []).length;
+          return `<button class="day" role="tab" data-n="${x.n}" ${n ? '' : 'disabled'} aria-selected="false">
+            <span class="w">${x.w}</span><span class="n">${x.n}</span>
+            <span class="c">${n ? `${n} slot${n > 1 ? 's' : ''}` : 'Full'}</span>
+            ${picks[i]?.day === x.n ? '<i class="pickdot" aria-label="your pick"></i>' : ''}
+          </button>`;
+        }).join('')}</div>
+        <div id="timesBox" aria-live="polite"></div>
+      </div>
+      <div class="sec">
+        <h4>Cost &amp; coverage</h4>
+        <dl class="kv">
+          <dt>Plan</dt><dd>Silver PPO</dd>
+          <dt>Network status</dt><dd class="${d.inNet ? 'ok' : 'warn'}">${d.inNet ? 'In network' : 'Out of network'}</dd>
+          <dt>Estimated copay</dt><dd class="${d.inNet ? '' : 'warn'}">${d.copay}</dd>
+          <dt>Referral</dt><dd>${d.referral}</dd>
+        </dl>
+        ${d.inNet ? '' : `<div class="note warn" style="margin:14px 0 0">${ICON.warn}You'd pay about ₹1,300 more than an in-network visit.</div>`}
+      </div>
+      <div class="sec">
+        <h4>Location</h4>
+        <div class="addr"><b>${d.clinic}</b>${d.area} · ${d.km} away</div>
+        <div class="map" aria-hidden="true"><div class="pin"></div></div>
+      </div>
+      <div class="sec">
+        <h4>Focus areas</h4>
+        <div class="tags">${d.focus.map(f => `<span class="chip">${f}</span>`).join('')}</div>
+      </div>`;
+    $$('.day', $('#dBody')).forEach(b => b.addEventListener('click', () => { viewDay[i] = +b.dataset.n; renderTimes(); }));
+    renderTimes();
+    $$('tbody tr').forEach(r => r.classList.toggle('active', +r.dataset.id === i));
+    updateFoot();
+    $('#dBody').scrollTop = 0;
+    if (focusPicker) requestAnimationFrame(() => {
+      $('#pickerSec').scrollIntoView({ block: 'start' });
+      $('.day[aria-selected="true"]').focus({ preventScroll: true });
+    });
+  }
+
+  function renderTimes() {
+    const i = current, d = DOCS[i], n = viewDay[i];
+    $$('.day').forEach(b => {
+      const on = +b.dataset.n === n;
+      b.classList.toggle('on', on); b.setAttribute('aria-selected', on);
+    });
+    const slots = d.avail[n] || [];
+    const earliestDay = firstDay(d);
+    const groups = [
+      ['Morning', ICON.sun, t => toMin(t) < 720],
+      ['Afternoon', ICON.sunset, t => toMin(t) >= 720 && toMin(t) < 1020],
+      ['Evening', ICON.moon, t => toMin(t) >= 1020]
+    ];
+    $('#timesBox').innerHTML = `<div class="day-title">${ICON.cal}${longDate(n)}</div>` + groups.map(([label, icon, fn]) => {
+      const ts = slots.filter(fn);
+      if (!ts.length) return '';
+      return `<div class="tgroup"><div class="tg-label">${icon}${label}</div><div class="times" role="radiogroup" aria-label="${label} times">${ts.map(t => {
+        const isPick = picks[i]?.day === n && picks[i]?.time === t;
+        const isEarliest = n === earliestDay && t === d.avail[n][0];
+        return `<button class="time ${isPick ? 'on' : ''}" role="radio" aria-checked="${isPick}" data-t="${t}">
+          ${t}${isEarliest ? '<em>Earliest</em>' : ''}</button>`;
+      }).join('')}</div></div>`;
+    }).join('');
+    $$('.time', $('#timesBox')).forEach(b => b.addEventListener('click', () => {
+      const t = b.dataset.t, same = picks[i]?.day === n && picks[i]?.time === t;
+      if (same) delete picks[i]; else picks[i] = { day: n, time: t };   // tap again to unselect
+      $$('.day .pickdot').forEach(x => x.remove());
+      if (picks[i]) $(`.day[data-n="${picks[i].day}"]`).insertAdjacentHTML('beforeend', '<i class="pickdot" aria-label="your pick"></i>');
+      renderTimes(); updateFoot(); syncPickBadges(i);
+      if (picks[i]) $('#dSel').classList.add('pulse'), setTimeout(() => $('#dSel').classList.remove('pulse'), 400);
+    }));
+  }
+
+  function updateFoot() {
+    const p = picks[current];
+    const sel = $('#dSel');
+    if (step === 'pick') {
+      sel.hidden = !p;
+      sel.className = 'd-sel has';
+      sel.innerHTML = p
+        ? `${ICON.clock}<div><small>Your selected time</small><b>${longDate(p.day)} · ${p.time}</b></div><button class="link" id="dClear">Clear</button>`
+        : '';
+      if (p) $('#dClear').addEventListener('click', () => { delete picks[current]; $$('.day .pickdot').forEach(x => x.remove()); renderTimes(); updateFoot(); syncPickBadges(current); });
+      $('#dBack').hidden = true;
+      const b = $('#dBook');
+      b.disabled = !p;
+      b.textContent = p ? 'Review booking' : 'Select a time';
+    }
+  }
+
+  /* ---------- Drawer: review + done steps ---------- */
+  function renderReview() {
+    const i = current, d = DOCS[i], p = picks[i];
+    step = 'review'; document.body.dataset.step = 'review';
+    $('#dBody').innerHTML = `
+      <div class="sec">
+        <div class="steps"><span class="done">1 · Time</span><span class="cur">2 · Review</span><span>3 · Done</span></div>
+        <div class="review">
+          <div class="r-row big">${ICON.cal}<div><small>Appointment</small><b>${longDate(p.day)} · ${p.time}</b></div>
+            <button class="link" id="rChange">Change</button></div>
+          <div class="r-row">${ICON.building}<div><small>Clinic</small><b>${d.clinic}</b><span>${d.area} · ${d.km}</span></div></div>
+          <div class="r-row">${ICON.card}<div><small>Estimated copay</small><b class="${d.inNet ? '' : 'warn-t'}">${d.copay}</b><span>Silver PPO · ${d.inNet ? 'in network' : 'out of network'}</span></div></div>
+          <div class="r-row">${ICON.doc}<div><small>Referral</small><b>${d.referral}</b><span>Ask your primary care doctor before the visit</span></div></div>
+        </div>
+        ${d.inNet ? '' : `<div class="note warn" style="margin:14px 0 0">${ICON.warn}This doctor is out of network. You'd pay about ₹1,300 more.</div>`}
+        <div class="note info" style="margin:14px 0 0">${ICON.clock}Arrive 15 minutes early. You can cancel or reschedule up to 24 hours before.</div>
+      </div>`;
+    $('#dSel').hidden = true;
+    $('#dBack').hidden = false;
+    const b = $('#dBook'); b.disabled = false; b.textContent = 'Confirm booking';
+    $('#rChange').addEventListener('click', () => renderPick(i, true));
+    $('#dBody').scrollTop = 0;
+    b.focus();
+  }
+
+  function renderDone() {
+    const i = current, d = DOCS[i], p = picks[i];
+    step = 'done'; document.body.dataset.step = 'done';
+    $('#dBody').innerHTML = `
+      <div class="done-view">
+        <div class="tick">${ICON.check}</div>
+        <h3>Booking request sent</h3>
+        <p>${d.name} · ${longDate(p.day)} at ${p.time}<br>${d.clinic}, ${d.area.split(',')[0]}</p>
+        <p class="muted-txt">Simulated prototype. No real appointment was made.</p>
+      </div>`;
+    $('#dBack').hidden = true;
+    const b = $('#dBook'); b.textContent = 'Close';
+    b.focus();
+  }
+
+  $('#dBook').addEventListener('click', () => {
+    if (step === 'pick' && picks[current]) renderReview();
+    else if (step === 'review') renderDone();
+    else if (step === 'done') { delete picks[current]; syncPickBadges(current); closeDrawer(); }
+  });
+  $('#dBack').addEventListener('click', () => renderPick(current, true));
+
+  /* ---------- Open / close ---------- */
+  let lastFocus = null;
+  function openDrawer(i, focusPicker) {
+    lastFocus = document.activeElement;
+    renderPick(i, focusPicker);
+    document.body.classList.add('drawer-open');
+    $('#drawer').setAttribute('aria-hidden', 'false');
+    if (!focusPicker) $('#dClose').focus();
+  }
+  function closeDrawer() {
+    document.body.classList.remove('drawer-open');
+    $('#drawer').setAttribute('aria-hidden', 'true');
+    $$('tbody tr').forEach(r => r.classList.remove('active'));
+    current = -1;
+    if (lastFocus) lastFocus.focus();
+  }
+  $$('.card').forEach(c => c.addEventListener('click', e => {
+    if (e.target.closest('button, label, input')) return;
+    openDrawer(+c.dataset.id, false);
+  }));
+  $$('.js-details').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openDrawer(+b.closest('[data-id]').dataset.id, false); }));
+  $$('.js-times').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openDrawer(+b.closest('[data-id]').dataset.id, true); }));
+  $('#dClose').addEventListener('click', closeDrawer);
+  $('#scrim').addEventListener('click', closeDrawer);
+  $('#dPrev').addEventListener('click', () => renderPick(current - 1));
+  $('#dNext').addEventListener('click', () => renderPick(current + 1));
+  document.addEventListener('keydown', e => {
+    if (document.body.classList.contains('drawer-open') && e.key === 'Escape') closeDrawer();
+  });
+
+  /* ---------- View toggle ---------- */
+  $$('.seg button').forEach(b => b.addEventListener('click', () => {
+    $$('.seg button').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-selected', 'false'); });
+    b.classList.add('on'); b.setAttribute('aria-selected', 'true');
+    document.body.classList.toggle('view-table', b.dataset.view === 'table');
+  }));
+</script>
+</body>
+</html>

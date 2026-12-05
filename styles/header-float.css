@@ -1,0 +1,149 @@
+/* ==========================================================================
+   Floating header (home)
+   State A (top of page): the transparent header over the hero, unchanged.
+   State B (.is-scrolled, after ~48px): the bar stays fixed and becomes a
+   centred white card with dark text and a primary Sign in button.
+   The hero already reserves the header's height (--home-header-h in
+   home.css), so fixing the header never shifts the layout.
+   State is toggled by scripts/header-float.js. Loaded after home.css.
+   ========================================================================== */
+
+/* Anchor jumps and focus scrolling clear the floating card (12px + 78px + air) */
+html { scroll-padding-top: 6.75rem; }
+
+.home-top__header {
+  --nav-motion: 300ms;
+  --float-w: clamp(min(66rem, 100vw - 3rem), 78vw, 92.5rem);   /* ~78%, max ~1480px */
+  position: fixed;                    /* top/left/right come from home.css */
+  z-index: var(--z-header);
+  padding-top: env(safe-area-inset-top, 0px);
+  pointer-events: none;               /* only the bar catches clicks: no invisible strip */
+}
+.home-top__header .site-header__bar {
+  position: relative;
+  pointer-events: auto;
+  margin-top: 0;
+  border-radius: 0;
+  background-color: rgba(255, 255, 255, 0);
+  box-shadow: 0 0 0 0 rgba(10, 58, 134, 0);
+  transition:
+    max-width var(--nav-motion) var(--ease-out),
+    min-height var(--nav-motion) var(--ease-out),
+    margin-top var(--nav-motion) var(--ease-out),
+    padding var(--nav-motion) var(--ease-out),
+    border-radius var(--nav-motion) var(--ease-out),
+    background-color var(--nav-motion) var(--ease-out),
+    box-shadow var(--nav-motion) var(--ease-out);
+}
+.home-top__header .brand,
+.home-top__header .site-nav__link,
+.home-top__header .btn--pill-light,
+.home-top__header .menu-toggle {
+  transition:
+    color var(--nav-motion) var(--ease-out),
+    background-color var(--nav-motion) var(--ease-out),
+    border-color var(--nav-motion) var(--ease-out),
+    box-shadow var(--nav-motion) var(--ease-out);
+}
+/* First frames after load (incl. refresh mid-page): jump straight to the right state */
+.home-top__header.is-settling .site-header__bar,
+.home-top__header.is-settling .site-header__bar * { transition: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .home-top__header { --nav-motion: 0ms; }
+}
+
+/* ---------- State B: floating card ---------------------------------------- */
+
+.home-top .site-header.is-scrolled { --color-focus: var(--primary-500); }  /* ring was white on the hero */
+.home-top .site-header.is-scrolled .site-header__bar {
+  max-width: var(--float-w);
+  min-height: 4.875rem;                 /* ~78px */
+  margin-top: var(--space-3);           /* 12px */
+  padding-inline: var(--space-8);
+  border-radius: 1.625rem;              /* ~26px, between radius-xl and the reference */
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+.home-top .site-header.is-scrolled .brand,
+.home-top .site-header.is-scrolled .site-nav__link { color: var(--color-text); }
+.home-top .site-header.is-scrolled .site-nav__link::after { background: var(--color-primary); }
+
+/* Sign in: white pill on the hero → primary button on the card */
+.home-top .site-header.is-scrolled .btn--pill-light {
+  --btn-bg: var(--color-primary);
+  --btn-fg: var(--color-text-on-brand);
+  --btn-bg-hover: var(--color-primary-hover);
+  --btn-bg-active: var(--color-primary-active);
+  box-shadow: none;
+}
+
+/* ---------- Prototype notes: unavailable menu items and Sign in --------------- */
+
+.site-nav__menu .menu-na {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  color: var(--color-text-secondary-strong);
+  white-space: nowrap;
+}
+
+.site-header__actions { position: relative; }
+.nav-note {
+  position: absolute;
+  top: calc(100% + var(--space-3));
+  right: 0;
+  z-index: var(--z-menu);
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 2rem));
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  color: var(--color-text);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.nav-note[hidden] { display: none; }
+.nav-note strong { display: block; margin-bottom: var(--space-1); }
+
+/* ---------- Tablet and mobile (existing hamburger breakpoint) ---------------- */
+
+@media (max-width: 1090px) {
+  .home-top .site-header.is-scrolled .site-header__bar {
+    max-width: calc(100% - 2 * var(--space-3) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    min-height: 4.25rem;
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-xl);
+  }
+  /* Menu button: translucent white → neutral on the card */
+  .home-top .site-header.is-scrolled .menu-toggle {
+    border-color: var(--color-border-strong);
+    background: var(--slate-50);
+    color: var(--color-text);
+    --btn-bg-hover: var(--slate-100);
+    --btn-bg-active: var(--slate-200);
+  }
+  /* Opened menu lines up with the card edges */
+  .home-top .site-header.is-scrolled .site-nav {
+    left: 0;
+    right: 0;
+    top: calc(100% + var(--space-2));
+  }
+  .site-nav__menu .menu-na { padding-inline: var(--space-3); }
+}
+@media (max-width: 560px) {
+  .home-top .site-header.is-scrolled .site-header__bar { padding-inline: var(--space-3); }
+  .home-top .site-header.is-scrolled .brand { font-size: 1.125rem; }
+}
+/* Narrow phones: keep brand, Sign in and Menu inside the card (44px targets) */
+@media (max-width: 400px) {
+  .home-top .site-header.is-scrolled .site-header__bar { gap: var(--space-2); }
+  .home-top .site-header.is-scrolled .brand { font-size: 1rem; }
+  .home-top .site-header.is-scrolled .btn--pill-light,
+  .home-top .site-header.is-scrolled .menu-toggle { width: 2.75rem; min-height: 2.75rem; }
+}

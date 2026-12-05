@@ -1,0 +1,41 @@
+# --- Secrets and local configuration ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+secrets*.json
+.claude/settings.local.json
+
+# --- OS and editor files ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# --- Temporary and generated files ---
+*.log
+*.tmp
+tmp/
+temp/
+scratch/
+*.bak
+.cache/
+
+# --- Future Python backend (RAG / LangGraph) ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- Future JavaScript tooling ---
+node_modules/
+dist/
+build/
+coverage/
