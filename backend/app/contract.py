@@ -29,6 +29,10 @@ FOLLOW_UPS = {  # existing scenario keys, so the current UI can run them
                  ("Find the earliest cardiology appointment", "earlier_appointments")],
     "policy": [("Find a cardiologist", "find_cardiologist"), ("Explain my referral requirement", "explain_referral")],
     "clarify": [("Find a cardiologist", "find_cardiologist"), ("Does my insurance cover cardiology?", "coverage_check")],
+    # Phase 4: only offered when the conversation remembers the doctors just shown (live sessions)
+    "provider_context": [("Compare these doctors", "compare_providers"),
+                         ("Which of them has the earliest appointment?", "earlier_appointments"),
+                         ("Explain my referral requirement", "explain_referral")],
 }
 PRESENTATIONS = ["provider_cards", "comparison_table", "benefit_summary", "clarification"]
 STATUSES = ["complete", "partial", "no_results", "clarification", "error"]

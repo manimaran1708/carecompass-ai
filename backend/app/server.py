@@ -35,6 +35,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import pipeline, rag
+from .graph import Deps, run_turn
+from .sessions import Sessions
 from .config import ROOT, groq_settings
 from .llm import GroqLLM
 
@@ -73,6 +75,13 @@ CACHEABLE_MODES = {"live", "emergency"}  # degraded and offline answers are retr
 class AnswerRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     query: str = Field(min_length=1, max_length=MAX_QUERY_CHARS)
+    # Phase 4: a server-issued conversation id (see sessions.py); absent = a single question
+    sessionId: str | None = Field(default=None, max_length=64)
+
+
+class SessionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    sessionId: str | None = Field(default=None, max_length=64)
 
 
 class RateLimiter:
@@ -193,7 +202,8 @@ class _CallCounter:
 
 def create_app(llm: Callable | None = None, *, rate_limit: int = 12, cache_size: int = 64,
                retriever: Callable | None = None, warm_index: bool = True,
-               llm_call_limit: int | None = None) -> FastAPI:
+               llm_call_limit: int | None = None, session_ttl: float = 1800,
+               max_sessions: int = 500, session_rate_limit: int = 20) -> FastAPI:
     """`llm`/`retriever` are injectable for tests; by default Groq and the ChromaDB index are used."""
     state = {"index": "unknown"}
 
@@ -210,6 +220,10 @@ def create_app(llm: Callable | None = None, *, rate_limit: int = 12, cache_size:
 
     app = FastAPI(title="CareCompass AI", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     limiter, cache = RateLimiter(rate_limit), AnswerCache(cache_size)
+    sessions = Sessions(ttl=session_ttl, max_sessions=max_sessions)
+    # Separate from the answer limit (page loads and New search use it): a flood of new sessions
+    # would otherwise push other visitors' conversations out of the bounded store.
+    session_limiter = RateLimiter(session_rate_limit)
     runs = threading.BoundedSemaphore(2)
     files = {p: (ROOT / p, _TYPES[p[p.rfind("."):]]) for p in PUBLIC_FILES}
     get_llm = (lambda: llm) if llm is not None else _default_llm()
@@ -253,7 +267,24 @@ def create_app(llm: Callable | None = None, *, rate_limit: int = 12, cache_size:
     def health():
         s = groq_settings()
         return {"status": "ok", "llm": "configured" if (llm is not None or s.configured) else "not_configured",
-                "model": getattr(llm, "model", None) or s.model, "index": state["index"]}
+                "model": getattr(llm, "model", None) or s.model, "index": state["index"],
+                "conversation": "in_memory"}
+
+    @app.post("/api/session")
+    def new_session(body: SessionRequest, request: Request):
+        """Start a conversation. Ends the given one first (New search), then issues a fresh id."""
+        wait = session_limiter.check(request.client.host if request.client else "unknown")
+        if wait is not None:
+            return JSONResponse({"error": "rate_limited", "retryAfter": round(wait)}, status_code=429,
+                                headers={"Retry-After": str(round(wait))})
+        sessions.end(body.sessionId)
+        sid, _ = sessions.resolve(None)
+        return {"sessionId": sid, "ttlSeconds": int(session_ttl)}
+
+    @app.post("/api/session/end")
+    def end_session(body: SessionRequest):
+        sessions.end(body.sessionId)
+        return Response(status_code=204)
 
     @app.post("/api/answer")
     def answer(body: AnswerRequest, request: Request):
@@ -261,7 +292,8 @@ def create_app(llm: Callable | None = None, *, rate_limit: int = 12, cache_size:
         if not query:
             return JSONResponse({"error": "invalid_request", "fields": ["query"],
                                  "maxQueryChars": MAX_QUERY_CHARS}, status_code=422)
-        cached = cache.get(query)
+        conversational = body.sessionId is not None
+        cached = None if conversational else cache.get(query)   # conversation turns are never cached
         if cached is not None:
             # The cache key ignores case and spacing; the reply still carries this request's own
             # wording and a fresh id, never another visitor's text.
@@ -272,16 +304,27 @@ def create_app(llm: Callable | None = None, *, rate_limit: int = 12, cache_size:
             return JSONResponse({"error": "rate_limited", "retryAfter": round(wait)}, status_code=429,
                                 headers={"Retry-After": str(round(wait))})
         started = time.perf_counter()
+        session_log = ""
         with runs:
             kwargs = {"retriever": retriever} if retriever is not None else {}
             counter = _CallCounter(get_llm(), budget)
-            res = pipeline.answer(query, llm=counter, **kwargs)
+            if conversational:
+                sid, is_new = sessions.resolve(body.sessionId)
+                deps = Deps(llm=counter, memory=True, **kwargs)
+                res, path = run_turn(sessions.app, query, deps, sessions.config(sid))
+                contextual = bool((res.get("response") or {}).get("context"))
+                session_log = (f" session={'new' if is_new else 'continued'} contextual={str(contextual).lower()}"
+                               f" route={path['nodes'][-3] if len(path['nodes']) >= 3 else '-'}")
+            else:
+                res = pipeline.answer(query, llm=counter, **kwargs)
         out = _public_result(res)
-        if res["mode"] in CACHEABLE_MODES:
+        if conversational:
+            out["session"] = {"id": sid, "new": is_new}
+        elif res["mode"] in CACHEABLE_MODES:
             cache.put(query, out)
-        log.info("answer mode=%s status=%s model_calls=%d total_model_calls=%d %.1fs %s", res["mode"],
+        log.info("answer mode=%s status=%s model_calls=%d total_model_calls=%d %.1fs%s %s", res["mode"],
                  (res.get("response") or {}).get("status"), counter.calls, budget["used"],
-                 time.perf_counter() - started, _diagnostics(res))
+                 time.perf_counter() - started, session_log, _diagnostics(res))
         return out
 
     # ---- Frontend (explicit allowlist) ------------------------------------

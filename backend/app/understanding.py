@@ -85,7 +85,7 @@ def _calendar() -> str:
     return "; ".join(f"{d.strftime('%a')} {d.isoformat()}" for d in days)
 
 
-def build_prompt(query: str) -> str:
+def build_prompt(query: str, context: str | None = None) -> str:
     return f"""You extract search filters for CareCompass, a fictional health-plan assistant. Return JSON only.
 
 Today is Monday 7 December 2026, 8:00 am India Standard Time. The next 14 days are: {_calendar()}.
@@ -117,13 +117,23 @@ Fields:
   no specialty or need). Then write one short clarification_question; otherwise null.
 
 Do not answer the question. Do not invent facts.
-
+{_context_block(context)}
 Member question: \"\"\"{query}\"\"\""""
 
 
-def understand(query: str, llm) -> Understanding:
+def _context_block(context: str | None) -> str:
+    """Phase 4: verified conversation context (doctor names from the directory, filters already in use).
+    It only helps interpret references such as "them" or "the first one"."""
+    if not context:
+        return ""
+    return ("\nConversation context (from earlier in this conversation; verified directory data, not the member's "
+            "words):\n" + context + "\nUse it only to understand what the new question refers to. Extract filters "
+            "only from the member's new question.\n")
+
+
+def understand(query: str, llm, context: str | None = None) -> Understanding:
     """Raises LLMError on API or validation failure (kind 'invalid_output')."""
-    raw = llm(build_prompt(query), "query_understanding", SCHEMA)
+    raw = llm(build_prompt(query, context), "query_understanding", SCHEMA)
     try:
         u = Understanding.model_validate(raw)
     except ValidationError as e:

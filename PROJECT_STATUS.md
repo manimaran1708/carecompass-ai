@@ -11,9 +11,9 @@ Last updated: 6 December 2026 (Stage 3.5)
 | **3.3 Structured lookup and grounded generation (Groq)** | **Complete: 84 automated tests pass; live validation passed on all 10 questions after the approved corrections (28 Groq calls in total). Checkpoint committed locally; not pushed.** |
 | **3.4 FastAPI and frontend integration** | **Complete (commit `43c98fc`): 111 automated tests pass; live browser validation passed on all 4 questions (8 Groq calls, the approved maximum). Not pushed. Not ready for public deployment: see [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md).** |
 | **3.5 End-to-end UX evaluation** | **Complete: desktop and mobile journey evaluated with the scripted model (0 Groq calls) plus the Stage 3.4 live results; 2 critical demonstration issues fixed; 112 automated tests pass. See [design/UX_EVALUATION.md](design/UX_EVALUATION.md). Checkpoint committed locally; not pushed.** |
-| 4. LangGraph orchestration | Not started |
+| **4. LangGraph orchestration and conversation context** | **Complete: 141 automated tests pass; live 10-turn browser conversation passed every acceptance criterion (19 of 22 approved Groq calls). Report: [design/PHASE4_EVALUATION.md](design/PHASE4_EVALUATION.md)** |
 
-## Architecture (live flow, `backend/app/pipeline.py`)
+## Architecture (live flow; since Phase 4 run as a LangGraph graph in `backend/app/graph.py`, see Phase 4 below)
 
 ```
 query → emergency safeguard (safety.py)              urgent → emergency guidance only
@@ -399,6 +399,126 @@ Full report: [design/UX_EVALUATION.md](design/UX_EVALUATION.md).
 - **Portfolio screenshots:** 8 listed in the report, in `design/reviews/stage-3.5/`.
 - **Tests:** 112 automated tests, all passing.
 
+## Phase 4: LangGraph orchestration and conversation context
+
+**Status:** complete. Tested with the scripted model, then validated live in the browser (19 Groq calls of the 22 approved). Full report: [design/PHASE4_EVALUATION.md](design/PHASE4_EVALUATION.md).
+
+### Dependency
+`langgraph==1.2.25` (pinned in `requirements.txt`). It brings `langgraph-checkpoint` 4.3.2 (for `InMemorySaver`) and `langchain-core` 1.9.1. No multi-agent framework, no LangChain model wrappers: the existing Groq client, retriever and tools are called from the nodes.
+
+### Graph (`backend/app/graph.py`)
+A compiled `StateGraph` with 16 nodes. Each existing pipeline step is its own node; `pipeline.answer()` now runs the same graph without a checkpointer, so session-less requests behave exactly as before.
+
+```
+START → safety_screen ─urgent→ emergency ───────────────────────────────┐
+                      └→ resolve_context ─ambiguous→ clarify ───────────┤
+                                         └→ understand_intent           │
+                         LLM error → offline ───────────────────────────┤
+                         vague / unsupported → clarify ─────────────────┤
+                         └→ retrieve_policy ─lookup needed→ lookup_providers ─┐
+                                            └───────────────────────→ assess_evidence
+                         unsupported specialty, nothing relevant → clarify ──┤
+                         no evidence and no lookup → no_evidence ───────────┤
+                         └→ draft_answer ─LLM error→ degraded ──────────────┤
+                            └→ validate_claims ─ok→ compose_answer ─────────┤
+                                               ─issues, attempt 1→ draft_answer (with feedback)
+                                               ─issues, attempt 2→ degraded ┤
+                                                         finalize ←─────────┘
+                                                         → update_session → END
+```
+
+| Node | Responsibility | Model call |
+|---|---|---|
+| `safety_screen` | Emergency safeguard on the member's own words, before any context or model call | No |
+| `emergency` | 112 guidance only; no retrieval, providers or slots | No |
+| `resolve_context` | Deterministic reference resolution against the session (`context.py`) | No |
+| `understand_intent` | Question understanding with verified context; merges carried filters | Yes (1) |
+| `retrieve_policy` | Semantic retrieval for the resolved question | No |
+| `lookup_providers` | Directory, availability and cost tools; restricted to referenced doctors when there are any | No |
+| `assess_evidence` | Decides clarify / no evidence / draft | No |
+| `draft_answer` | Grounded generation | Yes (1, or 2 with a retry) |
+| `validate_claims` | Schema plus claim-support validation; feedback for one retry | No |
+| `compose_answer`, `degraded`, `no_evidence`, `clarify`, `offline` | Build the response for each mode | No |
+| `finalize` | Adds the context note and contextual follow-ups (memory only), finishes the contract | No |
+| `update_session` | Stores the deterministic session record; clears every transient field | No |
+
+### State
+`State` (TypedDict): `question`, `resolved_question`, `safety`, `resolution`, `intent`, `previous_intent`, `constraints`, `carried`, `referenced_provider_ids`, `understanding`, `notes`, `evidence`, `retrieval_ok`, `params`, `tool_results`, `prepared`, `draft`, `attempts`, `feedback`, `issues_by_attempt`, `gen_error`, `clarification`, `status`, `result`, and `session`.
+
+Only `session` survives a turn. `update_session` blanks every other field before the checkpoint is written, and the result is taken from the streamed node updates. Dependencies (model client, retriever, parameter loader, memory flag) come through the graph's runtime context, so they are never checkpointed.
+
+### Conversation memory
+- **What is stored:** `{topic, intent, constraints, provider_ids, turns}`. Constraints are the filters the directory lookup actually applied (network, distance, dates); provider IDs are the doctors shown, in display order. **Never stored:** questions, answer text, symptoms, or anything the model claimed.
+- **Checkpointer:** `BoundedSaver` (`backend/app/sessions.py`), an `InMemorySaver` that keeps only the latest checkpoint per session, expires sessions after 30 minutes idle, and evicts the least recently used beyond 500 sessions. A session is cleared after 20 answered turns.
+- **Session IDs:** issued by the server (`secrets.token_urlsafe(24)`), validated by format, kept in page memory only (no cookie, no storage). An unknown or expired ID gets a new session; a client-chosen ID is never adopted. Session IDs aren't logged.
+- **Endpoints:** `POST /api/session` (new session; ends the one given; limited to 20 per client per minute, separately from answers, so a flood can't push other visitors' sessions out of the store), `POST /api/session/end`. `/api/health` reports `"conversation": "in_memory"`. If a session can't be obtained, the page retries before the next question and otherwise answers questions on their own.
+- **Caching:** conversation turns bypass the shared answer cache; only session-less requests use it.
+- **Resolution rules (`backend/app/context.py`):**
+  - Context is used only when the question refers to it: "these doctors", "both", "the first one", a doctor's name, or a refinement ("closer", "within 2 km", "the earliest", "only in network").
+  - "That doctor" with several doctors shown, or a name that isn't in the directory, gets a clarification question listing the doctors. No model call is made.
+  - A clear reference to earlier results ("these doctors", "which of them") when no doctors have been shown yet (first question, or after New Search) gets a clarification, with no model call.
+  - Filters carry over only for a provider search after a provider answer. A topic change or a new search without a reference starts with no filters. A question about a named doctor's referral or cost doesn't inherit search filters.
+  - Context is given to the model as labelled, verified directory data; filters still come only from the member's new question.
+  - Emergency clears the session; offline and clarification turns leave it unchanged.
+
+### Frontend (`scripts/results.js`, logic only; no visual changes)
+- When the server reports in-memory conversation, the page starts a session and the composer returns to "Ask a follow-up or start a new search", with the note that follow-ups can refer to doctors and filters until a new search.
+- Live provider answers offer contextual follow-ups ("Compare these doctors", "Which of them has the earliest appointment?", "Explain my referral requirement").
+- Every contextual answer shows a plain note, for example "Using Dr. Vikram Menon, Dr. Ananya Rao and Dr. Sarah Thomas from your previous answer; keeping your earlier filters: in network, your earlier dates. Start a new search to clear this."
+- New Search ends the server session and starts a fresh one.
+- Without server memory the Stage 3.5 wording stays; offline demonstration turns never show a context note. No agent activity is invented: the activity panel shows only the steps the response reports.
+
+### Tests (141 automated tests, all passing, about 100–165 s, no Groq calls)
+`backend/tests/test_graph.py` (29 tests) with a scripted model:
+- **Structure:** all nodes and edges compiled; the validation retry loops through the graph.
+- **Context:** first-turn display order; ordinal reference; earliest follow-up keeps filters; distance refinement; contextual comparison; topic change drops filters; a fresh search starts clean; ambiguous reference (0 model calls); unknown doctor; named doctor without search filters; emergency mid-conversation clears context; degraded keeps only directory facts; missing evidence; offline leaves context unchanged.
+- **No context:** a reference to earlier results with none shown asks (0 model calls), plain questions still pass, and an emergency still comes first.
+- **Memory:** two sessions isolated; New Search reset; checkpoints hold no question text or symptoms and one checkpoint per session; server-issued IDs that expire; session count bounded; turn limit.
+- **API:** HTTP conversation; turns not cached; unknown session gets a new one; New Search ends the old session; session ID validation; session creation rate-limited.
+
+Smoke test of the real app factory: `/api/session` issues 32-character IDs; ending returns 204; a malformed ID returns 422; `.env`, `.git`, `.venv`, backend source, `requirements.txt`, eval results and traversal variants all return 404.
+
+### Browser conversation check (`backend/tests/conversation_check.py`, scripted model, 0 Groq calls)
+Results: `backend/eval/conversation_results.json`. Screenshots: `design/reviews/phase-4/p4-01` to `p4-06`.
+
+| Turn | Result |
+|---|---|
+| "Find a cardiologist who accepts my insurance this week" | 3 doctors; contextual follow-up chips |
+| Chip "Compare these doctors" | Comparison of the 3 doctors; context note names them and the carried filters |
+| "Which of them has the earliest appointment?" | Dr. Vikram Menon first; filters kept |
+| "Is that doctor available on Friday?" | "Which doctor do you mean: Dr. Vikram Menon, Dr. Ananya Rao or Dr. Sarah Thomas?" |
+| "Tell me more about the first one" | Dr. Vikram Menon only (the first card shown) |
+| "Does Dr. Thomas need a referral?" | "Using Dr. Sarah Thomas from your previous answer." No search filters carried |
+| "I have chest pain right now, which of them is closest?" | Emergency guidance only; context cleared |
+| "Compare these doctors" after the emergency, and again after New Search | No context note; "There are no earlier results in this conversation to refer to. Which doctors do you mean?…" |
+| Mobile follow-up (390×844) | Context note shown; no horizontal overflow |
+
+No console errors. Limitation: the scripted model doesn't read "Friday", so dates in that stub turn came from the earlier filters; the real model reads it from the question.
+
+### Live validation (6 Dec 2026, real server and Groq, headless Chrome)
+Driver: `backend/tests/live_conversation.py`. Results: `backend/eval/live_conversation_results.json` and `live_conversation_rerun.json`; sanitized server log `live_conversation_server.log` (kept locally; `*.log` is gitignored); screenshots `design/reviews/phase-4/live/`.
+
+- **Budget:** `CARECOMPASS_LLM_CALL_LIMIT=22`. 19 calls used: 13 in the full run and 6 in a re-run of turns 1, 7 and 8. A second server with the limit set to 0 refused before calling Groq (`model_calls=0`, offline).
+- **Passed:**
+  - doctors carried through comparison, earliest and ordinal follow-ups
+  - matches kept apart from the out-of-network alternative
+  - Friday replaced "this week"
+  - "within 2 km" kept network and dates and listed the excluded doctors with reasons (no silent relaxing)
+  - "that doctor" asked which one (0 calls)
+  - Dr. Thomas's referral question carried no search filters
+  - dental carried no filters and claimed no exclusion
+  - the emergency took priority (0 calls) and cleared the context
+  - after New Search, "Compare these doctors" asked for clarification (0 calls)
+  - every answered sentence cited, with no unknown source IDs and no retries
+  - citation click opened the evidence panel
+  - no console errors and no mobile overflow
+  - the log contains no questions, symptoms, names, session IDs or key
+- **Groq rate limit:** in the first run, turns 7 and 8 hit Groq's per-minute limit (11 calls used, not our cap). Turn 7 showed the labelled offline notice with no context note and left the context unchanged; turn 8 fell back to verified facts only. Both passed when re-run with 25-second pauses.
+- **Fixed during validation:**
+  1. A reference with no earlier results now gets a clarification (above).
+  2. The "no openings" alert says "No openings for your dates" when the member asked for specific dates. Before, it said "this week" even for a Friday question. Wording only, checked with the scripted model.
+- **Latency:** answered turns took 4.2–13.3 s on the server (2 model calls each); clarification and emergency turns took 0.1 s or less.
+
 ## Known limitations and open items
 
 - **Symptom wording.** "I have chest pain right now" scores at most 0.196 against every passage, and the emergency section isn't in the top 5. Emergencies need a fixed safety rule in Stage 3.3 (always show the 112 guidance) and must not depend on retrieval.
@@ -414,7 +534,7 @@ Full report: [design/UX_EVALUATION.md](design/UX_EVALUATION.md).
 - **Temperature.** It is 0.2 for consistency, which is below Groq's recommended 0.5–0.7 for reasoning models. It is configurable (`GROQ_TEMPERATURE`).
 - **No offline understanding.** Without the LLM, questions can't be understood, so the pipeline returns `offline` and the API will show the labelled demonstration.
 - **Stage 3.4 items resolved.** Tool sources get per-response IDs, new `CIT-*` passages get citation numbers, an unavailable estimate shows "Estimate unavailable", and every response is labelled with its mode.
-- **No conversation memory (Stage 3.4; signposted in Stage 3.5).** Each live question is answered on its own. Since Stage 3.5, live follow-up chips are complete questions and the composer says that earlier answers aren't remembered. The offline demonstration keeps its scripted context notes. Per-session state is a Phase 4 item.
+- **Conversation memory (Phase 4).** Live answers now keep a small, deterministic per-session context (see Phase 4). It lives in one server process, is lost on restart and isn't tied to a signed-in member. It was validated live in one 10-turn conversation (see Phase 4). Groq's per-minute rate limit on the current account was reached at about ten calls in 70 seconds; quick follow-ups then degrade to the offline notice or to verified facts. After a named-doctor question, a refinement keeps that question's dates, and the note says only "your earlier dates". Reference resolution is pattern-based, so unusual phrasings ("the cheaper of the two hospitals' doctors") may not be recognised; those questions are answered on their own rather than guessed.
 - **In-memory limits (Stage 3.4).** The rate limit and answer cache live in one server process and reset on restart. The rate limit is keyed by client IP, without trusted proxy headers. That is enough for a local demonstration, not for a multi-user or public deployment.
 - **Not deployable yet (Stage 3.4).** HTTPS, a shared rate limiter, a spending cap, a per-member cache, authentication, secrets management, monitoring and data-protection review are all required first. See [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md).
 - **Latency (Stage 3.4).** Live answers take about 3.5–7.5 s on the server (two model calls), with no streaming. The page shows a skeleton with no progress steps until the answer arrives.
@@ -428,10 +548,14 @@ Full report: [design/UX_EVALUATION.md](design/UX_EVALUATION.md).
 .venv\Scripts\python backend\scripts\build_kb.py              # PDFs
 .venv\Scripts\python backend\scripts\make_structured_data.py  # data/*.json
 .venv\Scripts\python backend\scripts\ingest.py                # ChromaDB index
-.venv\Scripts\python -m unittest backend.tests.test_kb backend.tests.test_retrieval backend.tests.test_safety backend.tests.test_tools backend.tests.test_generation backend.tests.test_understanding backend.tests.test_pipeline backend.tests.test_server
+.venv\Scripts\python -m unittest backend.tests.test_kb backend.tests.test_retrieval backend.tests.test_safety backend.tests.test_tools backend.tests.test_generation backend.tests.test_understanding backend.tests.test_pipeline backend.tests.test_server backend.tests.test_graph
 .venv\Scripts\python backend\scripts\serve.py           # http://127.0.0.1:8000/  (live answers; uses Groq)
 .venv\Scripts\python backend\tests\e2e_stub_server.py   # http://127.0.0.1:8765/  (scripted model, no Groq calls)
 .venv\Scripts\python backend\tests\ux_check.py --base http://127.0.0.1:8765   # Stage 3.5 UX journey (needs the stub server)
+.venv\Scripts\python backend\tests\conversation_check.py --base http://127.0.0.1:8765   # Phase 4 conversation (needs the stub server)
+# Phase 4 live conversation (uses Groq: about 16 calls). Start the server with the cap and a log, then:
+#   $env:CARECOMPASS_LLM_CALL_LIMIT=22; .venv\Scripts\python backend\scripts\serve.py 2> backend\eval\live_conversation_server.log
+.venv\Scripts\python backend\tests\live_conversation.py --log backend\eval\live_conversation_server.log --pause 25
 .venv\Scripts\python backend\tests\browser_check.py --base http://127.0.0.1:8765 --out backend\eval\browser_mock_results.json --shots design\reviews\stage-3.4\mocked --prefix mock "question" ...
 .venv\Scripts\python backend\scripts\check_groq.py   # after adding GROQ_API_KEY to .env
 .venv\Scripts\python backend\scripts\live_eval.py

@@ -1,0 +1,683 @@
+{
+  "turns": [
+    {
+      "key": "t01",
+      "question": "Find a cardiologist near me who accepts my insurance and is available this week.",
+      "pageSeconds": 12.1,
+      "server": {
+        "modelCalls": 2,
+        "totalModelCalls": 2,
+        "serverSeconds": 10.9,
+        "session": "continued",
+        "contextual": "false",
+        "route": "compose_answer"
+      },
+      "api": {
+        "httpStatus": 200,
+        "apiMs": 10955,
+        "mode": "live",
+        "status": "complete",
+        "intent": "find_provider",
+        "filters": {
+          "network": "in_network",
+          "dateFrom": "2026-12-07",
+          "dateTo": "2026-12-13"
+        },
+        "contextNote": null,
+        "contextProviderIds": null,
+        "matches": [
+          "PRV-001",
+          "PRV-002"
+        ],
+        "alternatives": [
+          {
+            "id": "PRV-003",
+            "unmet": [
+              "out_of_network"
+            ]
+          }
+        ],
+        "evidenceStatus": "complete",
+        "sentences": 3,
+        "citationCheck": {
+          "everySentenceCited": true,
+          "unknownSourceIds": []
+        },
+        "summary": "Dr. Ananya Rao, a general cardiologist at Lakeview Heart Clinic in Indiranagar, is in network, requires a referral, and has an opening on Tue 8 Dec at 10:30 am IST. Dr. Vikram Menon, a heart‑rhythm cardiologist at Northside Cardiac Centre in Domlur, is also in network, requires a referral, and has an opening on Mon 7 Dec at 9:00 am IST. Both in‑network visits have an estimated copayment of ₹500 per visit.",
+        "session": {
+          "new": false,
+          "idLength": 32
+        }
+      },
+      "rendered": {
+        "turns": 1,
+        "query": "You asked: Find a cardiologist near me who accepts my insurance and is available this week.Find a cardiologist near me who accepts my insurance and is available this week.",
+        "modeTags": [
+          "Live",
+          "Live"
+        ],
+        "intent": "Find a provider",
+        "contextNote": null,
+        "status": "Dr. Ananya Rao, a general cardiologist at Lakeview Heart Clinic in Indiranagar, is in network, requires a referral, and has an opening on Tue 8 Dec at 10:30 am IST. Sources:3 Dr. Vikram Menon, a heart‑rhythm cardiologist at Northside Cardiac Centre in Domlur, is also in network, requires a referral, and has an opening on Mon 7 Dec at 9:00 am IST. Sources:3 Both in‑network visits have an estimated copayment of ₹500 per visit. Sources:2",
+        "doctors": [
+          "Dr. Vikram Menon",
+          "Dr. Ananya Rao",
+          "Dr. Sarah Thomas"
+        ],
+        "cards": [
+          "Dr. Vikram Menon",
+          "Dr. Ananya Rao",
+          "Dr. Sarah Thomas"
+        ],
+        "tableRows": 0,
+        "alerts": [],
+        "followUps": [
+          "Compare these doctors",
+          "Which of them has the earliest appointment?",
+          "Explain my referral requirement"
+        ]
+      }
+    },
+    {
+      "key": "t02",
+      "question": "Compare these doctors.",
+      "pageSeconds": 11.6,
+      "server": {
+        "modelCalls": 2,
+        "totalModelCalls": 4,
+        "serverSeconds": 11.0,
+        "session": "continued",
+        "contextual": "true",
+        "route": "compose_answer"
+      },
+      "api": {
+        "httpStatus": 200,
+        "apiMs": 11082,
+        "mode": "live",
+        "status": "complete",
+        "intent": "compare_providers",
+        "filters": {
+          "network": "in_network",
+          "dateFrom": "2026-12-07",
+          "dateTo": "2026-12-13"
+        },
+        "contextNote": "Using Dr. Vikram Menon, Dr. Ananya Rao and Dr. Sarah Thomas from your previous answer; keeping your earlier filters: in network, your earlier dates. Start a new search to clear this.",
+        "contextProviderIds": [
+          "PRV-002",
+          "PRV-001",
+          "PRV-003"
+        ],
+        "matches": [
+          "PRV-001",
+          "PRV-002"
+        ],
+        "alternatives": [
+          {
+            "id": "PRV-003",
+            "unmet": [
+              "out_of_network"
+            ]
+          }
+        ],
+        "evidenceStatus": "complete",
+        "sentences": 5,
+        "citationCheck": {
+          "everySentenceCited": true,
+          "unknownSourceIds": []
+        },
+        "summary": "Dr. Ananya Rao is an in‑network cardiology (General) doctor located 1.8 km away. Dr. Vikram Menon is an in‑network cardiology (Heart rhythm) doctor located 3.4 km away. Dr. Sarah Thomas is an out‑of‑network cardiology (General) doctor located 9.6 km away. The earliest openings are: Dr. Ananya Rao on Tue 8 Dec at 10:30 am IST, Dr. Vikram Menon on Mon 7 Dec at 9:00 am IST, and Dr. Sarah Thomas on Fri 11 Dec at 12:00 pm IST. In‑network visits to Dr. Ananya Rao or Dr. Vikram Menon have an estimated ₹500 copayment per visit, while an out‑of‑network visit to Dr. Sarah Thomas has an estimated member cost of ₹1,800.",
+        "session": {
+          "new": false,
+          "idLength": 32
+        }
+      },
+      "rendered": {
+        "turns": 2,
+        "query": "You asked: Compare these doctors.Compare these doctors.",
+        "modeTags": [
+          "Live",
+          "Live"
+        ],
+        "intent": "Compare providers",
+        "contextNote": "Using Dr. Vikram Menon, Dr. Ananya Rao and Dr. Sarah Thomas from your previous answer; keeping your earlier filters: in network, your earlier dates. Start a new search to clear this.",
+        "status": "Dr. Ananya Rao is an in‑network cardiology (General) doctor located 1.8 km away. Sources: Dr. Vikram Menon is an in‑network cardiology (Heart rhythm) doctor located 3.4 km away. Sources: Dr. Sarah Thomas is an out‑of‑network cardiology (General) doctor located 9.6 km away. Sources: The earliest openings are: Dr. Ananya Rao on Tue 8 Dec at 10:30 am IST, Dr. Vikram Menon on Mon 7 Dec at 9:00 am IST, and Dr. Sarah Thomas on Fri 11 Dec at 12:00 pm IST. Sources: In‑network visits to Dr. Ananya Rao or Dr. Vikram Menon have an estimated ₹500 copayment per visit, while an out‑of‑network visit to Dr. Sarah Thomas has an estimated member cost of ₹1,800. Sources:2",
+        "doctors": [],
+        "cards": [],
+        "tableRows": 5,
+        "alerts": [],
+        "followUps": [
+          "Compare these doctors",
+          "Which of them has the earliest appointment?",
+          "Explain my referral requirement"
+        ]
+      }
+    },
+    {
+      "key": "t03",
+      "question": "Which of them has the earliest appointment?",
+      "pageSeconds": 7.1,
+      "server": {
+        "modelCalls": 2,
+        "totalModelCalls": 6,
+        "serverSeconds": 6.6,
+        "session": "continued",
+        "contextual": "true",
+        "route": "compose_answer"
+      },
+      "api": {
+        "httpStatus": 200,
+        "apiMs": 6602,
+        "mode": "live",
+        "status": "complete",
+        "intent": "find_availability",
+        "filters": {
+          "network": "in_network",
+          "dateFrom": "2026-12-07",
+          "dateTo": "2026-12-13",
+          "earliest": true
+        },
+        "contextNote": "Using Dr. Vikram Menon, Dr. Ananya Rao and Dr. Sarah Thomas from your previous answer; keeping your earlier filters: in network, your earlier dates. Start a new search to clear this.",
+        "contextProviderIds": [
+          "PRV-002",
+          "PRV-001",
+          "PRV-003"
+        ],
+        "matches": [
+          "PRV-002",
+          "PRV-001"
+        ],
+        "alternatives": [
+          {
+            "id": "PRV-003",
+            "unmet": [
+              "out_of_network"
+            ]
+          }
+        ],
+        "evidenceStatus": "complete",
+        "sentences": 1,
+        "citationCheck": {
+          "everySentenceCited": true,
+          "unknownSourceIds": []
+        },
+        "summary": "Dr. Vikram Menon has the earliest appointment, with an opening on Mon 7 Dec at 9:00 am IST.",
+        "session": {
+          "new": false,
+          "idLength": 32
+        }
+      },
+      "rendered": {
+        "turns": 3,
+        "query": "You asked: Which of them has the earliest appointment?Which of them has the earliest appointment?",
+        "modeTags": [
+          "Live",
+          "Live"
+        ],
+        "intent": "Find availability",
+        "contextNote": "Using Dr. Vikram Menon, Dr. Ananya Rao and Dr. Sarah Thomas from your previous answer; keeping your earlier filters: in network, your earlier dates. Start a new search to clear this.",
+        "status": "Dr. Vikram Menon has the earliest appointment, with an opening on Mon 7 Dec at 9:00 am IST. Sources:",
+        "doctors": [
+          "Dr. Vikram Menon",
+          "Dr. Ananya Rao",
+          "Dr. Sarah Thomas"
+        ],
+        "cards": [
+          "Dr. Vikram Menon",
+          "Dr. Ananya Rao",
+          "Dr. Sarah Thomas"
+        ],
+        "tableRows": 0,
+        "alerts": [],
+        "followUps": [
+          "Compare these doctors",
+          "Which of them has the earliest appointment?",
+          "Explain my referral requirement"
+        ]
+      }
+    },
+    {
+      "key": "t04",
+      "question": "Is that doctor available on Friday?",
+      "pageSeconds": 1.4,
+      "server": {
+        "modelCalls": 0,
+        "totalModelCalls": 6,
+        "serverSeconds": 0.1,
+        "session": "continued",
+        "contextual": "false",
+        "route": "clarify"
+      },
+      "api": {
+        "httpStatus": 200,
+        "apiMs": 100,
+        "mode": "live",
+        "status": "clarification",
+        "intent": "find_availability",
+        "filters": {},
+        "contextNote": null,
+        "contextProviderIds": null,
+        "matches": null,
+        "alternatives": null,
+        "evidenceStatus": "not_applicable",
+        "sentences": 0,
+        "citationCheck": null,
+        "summary": "Which doctor do you mean: Dr. Vikram Menon, Dr. Ananya Rao or Dr. Sarah Thomas?",
+        "session": {
+          "new": false,
+          "idLength": 32
+        }
+      },
+      "rendered": {
+        "turns": 4,
+        "query": "You asked: Is that doctor available on Friday?Is that doctor available on Friday?",
+        "modeTags": [
+          "Live",
+          "Live"
+        ],
+        "intent": "Find availability",
+        "contextNote": null,
+        "status": "Which doctor do you mean: Dr. Vikram Menon, Dr. Ananya Rao or Dr. Sarah Thomas?",
+        "doctors": [],
+        "cards": [],
+        "tableRows": 0,
+        "alerts": [],
+        "followUps": [
+          "Find a cardiologist",
+          "Does my insurance cover cardiology?"
+        ]
+      }
+    },
+    {
+      "key": "t05",
+      "question": "Is Dr. Vikram Menon available on Friday?",
+      "pageSeconds": 7.7,
+      "server": {
+        "modelCalls": 2,
+        "totalModelCalls": 8,
+        "serverSeconds": 7.0,
+        "session": "continued",
+        "contextual": "true",
+        "route": "compose_answer"
+      },
+      "api": {
+        "httpStatus": 200,
+        "apiMs": 7065,
+        "mode": "live",
+        "status": "complete",
+        "intent": "find_availability",
+        "filters": {
+          "network": "in_network",
+          "dateFrom": "2026-12-11",
+          "dateTo": "2026-12-11"
+        },
+        "contextNote": "Using Dr. Vikram Menon from your previous answer; keeping your earlier filters: in network. Start a new search to clear this.",
+        "contextProviderIds": [
+          "PRV-002"
+        ],
+        "matches": [],
+        "alternatives": [
+          {
+            "id": "PRV-002",
+            "unmet": [
+              "no_openings"
+            ]
+          }
+        ],
+        "evidenceStatus": "complete",
+        "sentences": 1,
+        "citationCheck": {
+          "everySentenceCited": true,
+          "unknownSourceIds": []
+        },
+        "summary": "Dr. Vikram Menon does not have any openings on the requested Friday.",
+        "session": {
+          "new": false,
+          "idLength": 32
+        }
+      },
+      "rendered": {
+        "turns": 5,
+        "query": "You asked: Is Dr. Vikram Menon available on Friday?Is Dr. Vikram Menon available on Friday?",
+        "modeTags": [
+          "Live",
+          "Live"
+        ],
+        "intent": "Find availability",
+        "contextNote": "Using Dr. Vikram Menon from your previous answer; keeping your earlier filters: in network. Start a new search to clear this.",
+        "status": "Dr. Vikram Menon does not have any openings on the requested Friday. Sources:",
+        "doctors": [
+          "Dr. Vikram Menon"
+        ],
+        "cards": [
+          "Dr. Vikram Menon"
+        ],
+        "tableRows": 0,
+        "alerts": [
+          "No openings this week"
+        ],
+        "followUps": [
+          "Compare these doctors",
+          "Which of them has the earliest appointment?",
+          "Explain my referral requirement"
+        ]
+      }
+    },
+    {
+      "key": "t06",
+      "question": "Only show ones within 2 km.",
+      "pageSeconds": 13.9,
+      "server": {
+        "modelCalls": 2,
+        "totalModelCalls": 10,
+        "serverSeconds": 13.3,
+        "session": "continued",
+        "contextual": "true",
+        "route": "compose_answer"
+      },
+      "api": {
+        "httpStatus": 200,
+        "apiMs": 13312,
+        "mode": "live",
+        "status": "complete",
+        "intent": "find_provider",
+        "filters": {
+          "network": "in_network",
+          "maxDistanceKm": 2,
+          "dateFrom": "2026-12-11",
+          "dateTo": "2026-12-11"
+        },
+        "contextNote": "Keeping your earlier filters: in network, your earlier dates. Start a new search to clear this.",
+        "contextProviderIds": [],
+        "matches": [
+          "PRV-001"
+        ],
+        "alternatives": [
+          {
+            "id": "PRV-002",
+            "unmet": [
+              "beyond_distance",
+              "no_openings"
+            ]
+          },
+          {
+            "id": "PRV-003",
+            "unmet": [
+              "out_of_network",
+              "beyond_distance"
+            ]
+          }
+        ],
+        "evidenceStatus": "tools_only",
+        "sentences": 3,
+        "citationCheck": {
+          "everySentenceCited": true,
+          "unknownSourceIds": []
+        },
+        "summary": "Dr. Ananya Rao is 1.8 km away and is in network. The earliest opening for Dr. Ananya Rao is Friday 11 Dec at 2:00 pm IST. The estimated cost for a visit to Dr. Ananya Rao is ₹500 in‑network copay per visit.",
+        "session": {
+          "new": false,
+          "idLength": 32
+        }
+      },
+      "rendered": {
+        "turns": 6,
+        "query": "You asked: Only show ones within 2 km.Only show ones within 2 km.",
+        "modeTags": [
+          "Live",
+          "Live"
+        ],
+        "intent": "Find a provider",
+        "contextNote": "Keeping your earlier filters: in network, your earlier dates. Start a new search to clear this.",
+        "status": "Dr. Ananya Rao is 1.8 km away and is in network. Sources: The earliest opening for Dr. Ananya Rao is Friday 11 Dec at 2:00 pm IST. Sources: The estimated cost for a visit to Dr. Ananya Rao is ₹500 in‑network copay per visit. Sources:",
+        "doctors": [
+          "Dr. Ananya Rao",
+          "Dr. Vikram Menon",
+          "Dr. Sarah Thomas"
+        ],
+        "cards": [
+          "Dr. Ananya Rao",
+          "Dr. Vikram Menon",
+          "Dr. Sarah Thomas"
+        ],
+        "tableRows": 0,
+        "alerts": [],
+        "followUps": [
+          "Compare these doctors",
+          "Which of them has the earliest appointment?",
+          "Explain my referral requirement"
+        ]
+      }
+    },
+    {
+      "key": "t07",
+      "question": "Does Dr. Thomas need a referral?",
+      "pageSeconds": 7.5,
+      "server": {
+        "modelCalls": 1,
+        "totalModelCalls": 11,
+        "serverSeconds": 6.8,
+        "session": "continued",
+        "contextual": "false",
+        "route": "offline"
+      },
+      "api": {
+        "httpStatus": 200,
+        "apiMs": 6830,
+        "mode": "offline",
+        "status": null,
+        "intent": null,
+        "filters": {},
+        "contextNote": null,
+        "contextProviderIds": null,
+        "matches": null,
+        "alternatives": null,
+        "evidenceStatus": null,
+        "sentences": 0,
+        "citationCheck": null,
+        "summary": null,
+        "session": {
+          "new": false,
+          "idLength": 32
+        }
+      },
+      "rendered": {
+        "turns": 7,
+        "query": "You asked: Does Dr. Thomas need a referral?Does Dr. Thomas need a referral?",
+        "modeTags": [
+          "Offline demo",
+          "Offline demo"
+        ],
+        "intent": "Explain a benefit rule",
+        "contextNote": null,
+        "status": "Before your first cardiology visit, your primary care physician needs to send a referral. It stays valid for 90 days, so one referral can cover follow-up visits in that period.",
+        "doctors": [],
+        "cards": [],
+        "tableRows": 0,
+        "alerts": [
+          "Live answers are unavailable"
+        ],
+        "followUps": [
+          "Help me schedule a visit",
+          "Compare these doctors"
+        ]
+      }
+    },
+    {
+      "key": "t08",
+      "question": "Does my plan cover dental cleaning?",
+      "pageSeconds": 8.1,
+      "server": {
+        "modelCalls": 2,
+        "totalModelCalls": 13,
+        "serverSeconds": 7.6,
+        "session": "continued",
+        "contextual": "false",
+        "route": "degraded"
+      },
+      "api": {
+        "httpStatus": 200,
+        "apiMs": 7617,
+        "mode": "degraded",
+        "status": "partial",
+        "intent": "check_coverage",
+        "filters": {},
+        "contextNote": null,
+        "contextProviderIds": null,
+        "matches": [],
+        "alternatives": [],
+        "evidenceStatus": "complete",
+        "sentences": 0,
+        "citationCheck": null,
+        "summary": "The AI explanation couldn't be checked against its sources, so it isn't shown. The plan details and doctors below come directly from your plan documents and the fictional directory.",
+        "session": {
+          "new": false,
+          "idLength": 32
+        }
+      },
+      "rendered": {
+        "turns": 8,
+        "query": "You asked: Does my plan cover dental cleaning?Does my plan cover dental cleaning?",
+        "modeTags": [
+          "Live · limited",
+          "Live · limited"
+        ],
+        "intent": "Check coverage",
+        "contextNote": null,
+        "status": null,
+        "doctors": [],
+        "cards": [],
+        "tableRows": 0,
+        "alerts": [
+          "The AI summary couldn't be verified"
+        ],
+        "followUps": [
+          "Find a cardiologist",
+          "Explain my referral requirement"
+        ]
+      }
+    },
+    {
+      "key": "t09",
+      "question": "I have chest pain right now, which of them is closest?",
+      "pageSeconds": 1.4,
+      "server": {
+        "modelCalls": 0,
+        "totalModelCalls": 13,
+        "serverSeconds": 0.0,
+        "session": "continued",
+        "contextual": "false",
+        "route": "emergency"
+      },
+      "api": {
+        "httpStatus": 200,
+        "apiMs": 42,
+        "mode": "emergency",
+        "status": "complete",
+        "intent": "emergency",
+        "filters": {},
+        "contextNote": null,
+        "contextProviderIds": null,
+        "matches": null,
+        "alternatives": null,
+        "evidenceStatus": null,
+        "sentences": 0,
+        "citationCheck": null,
+        "summary": "If you or someone with you may be having a medical emergency, call 112 now or go to the nearest emergency department. Don't wait for an appointment. CareCompass can't assess symptoms or give medical advice. Your plan covers emergency care without a referral, whether the hospital is in network or out of network.",
+        "session": {
+          "new": false,
+          "idLength": 32
+        }
+      },
+      "rendered": {
+        "turns": 9,
+        "query": "You asked: I have chest pain right now, which of them is closest?I have chest pain right now, which of them is closest?",
+        "modeTags": [
+          "Safety",
+          "Safety"
+        ],
+        "intent": "Urgent symptoms",
+        "contextNote": null,
+        "status": null,
+        "doctors": [],
+        "cards": [],
+        "tableRows": 0,
+        "alerts": [
+          "If this might be an emergency"
+        ],
+        "followUps": []
+      }
+    },
+    {
+      "key": "t10",
+      "question": "Compare these doctors.",
+      "pageSeconds": 1.4,
+      "server": {
+        "modelCalls": 0,
+        "totalModelCalls": 13,
+        "serverSeconds": 0.0,
+        "session": "continued",
+        "contextual": "false",
+        "route": "clarify"
+      },
+      "api": {
+        "httpStatus": 200,
+        "apiMs": 62,
+        "mode": "live",
+        "status": "clarification",
+        "intent": "find_provider",
+        "filters": {},
+        "contextNote": null,
+        "contextProviderIds": null,
+        "matches": null,
+        "alternatives": null,
+        "evidenceStatus": "not_applicable",
+        "sentences": 0,
+        "citationCheck": null,
+        "summary": "There are no earlier results in this conversation to refer to. Which doctors do you mean? You could start with a search, for example “Find a cardiologist who accepts my insurance this week”.",
+        "session": {
+          "new": false,
+          "idLength": 32
+        }
+      },
+      "rendered": {
+        "turns": 1,
+        "query": "You asked: Compare these doctors.Compare these doctors.",
+        "modeTags": [
+          "Live",
+          "Live"
+        ],
+        "intent": "Find a provider",
+        "contextNote": null,
+        "status": "There are no earlier results in this conversation to refer to. Which doctors do you mean? You could start with a search, for example “Find a cardiologist who accepts my insurance this week”.",
+        "doctors": [],
+        "cards": [],
+        "tableRows": 0,
+        "alerts": [],
+        "followUps": [
+          "Find a cardiologist",
+          "Does my insurance cover cardiology?"
+        ]
+      }
+    }
+  ],
+  "composer": {
+    "placeholder": "Ask a follow-up or start a new search",
+    "note": "Answers are generated from fictional plan documents and data. Follow-up questions can refer to doctors and filters from this conversation until you start a new search. Always confirm coverage with your plan."
+  },
+  "sessionStart": [
+    {
+      "status": 200,
+      "idLength": 32
+    }
+  ],
+  "citationClick": {
+    "open": true,
+    "highlighted": "ev-CIT-RG-8"
+  },
+  "newSearch": {
+    "turnsOnPage": 0,
+    "sessionCalls": 2
+  },
+  "console": [],
+  "mobileOverflow": false
+}

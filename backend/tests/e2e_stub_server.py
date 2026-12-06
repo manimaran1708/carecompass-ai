@@ -40,8 +40,17 @@ def understanding(q: str) -> dict:
     elif "cost" in t or "cover" in t:
         u.update(intent="estimate_cost", network_preference="any", provider_lookup_needed=False,
                  policy_topics=["copay", "coinsurance"])
+    if "compare" in t and u["intent"] == "find_provider":
+        u["intent"] = "compare_providers"
+    if "earliest" in t or "soonest" in t:
+        u.update(earliest_requested=True, intent="find_availability" if u["intent"] == "find_provider" else u["intent"])
     if "insurance" in t or "in-network" in t:
         u["network_preference"] = "in_network"
+    if "friday" in t:                                  # Phase 4: an explicit day replaces earlier dates
+        u.update(date_from="2026-12-11", date_to="2026-12-11",
+                 intent="find_availability" if u["intent"] == "find_provider" else u["intent"])
+    if m := re.search(r"within (\d+) ?km", t):
+        u["max_distance_km"] = float(m[1])
     if "this week" in t:
         u.update(date_from="2026-12-07", date_to="2026-12-13")
     if "tamil" in t:

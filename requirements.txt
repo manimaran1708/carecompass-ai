@@ -5,3 +5,4 @@ pymupdf==2.2
 chromadb==1.5.9   # includes the ONNX all-MiniLM-L6-v2 embedding model (no PyTorch)
 groq==1.7.0
 python-dotenv==1.2.4
+langgraph==1.2.25   # Phase 4 orchestration; brings langgraph-checkpoint 4.3.2 (InMemorySaver) and langchain-core 1.9.1

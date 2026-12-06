@@ -1,0 +1,237 @@
+{
+  "composer": {
+    "placeholder": "Ask a follow-up or start a new search",
+    "label": "Ask a follow-up question",
+    "note": "Answers are generated from fictional plan documents and data. Follow-up questions can refer to doctors and filters from this conversation until you start a new search. Always confirm coverage with your plan."
+  },
+  "t1": {
+    "turns": 1,
+    "query": "You asked: Find a cardiologist who accepts my insurance this weekFind a cardiologist who accepts my insurance this week",
+    "modeTags": [
+      "Live",
+      "Live"
+    ],
+    "intent": "Find a provider",
+    "contextNote": null,
+    "status": "Consultations with in-network specialists, including cardiology, are covered under the outpatient benefit when the member has a valid referral on file. Sources:1 A referral from your primary care physician is required before your first visit to a cardiologist. Sources:3 Dr. Ananya Rao, Cardiology (General), Lakeview Heart Clinic, Indiranagar: 1.8 km away, in network, referral required. Sources:",
+    "doctors": [
+      "Dr. Vikram Menon",
+      "Dr. Ananya Rao",
+      "Dr. Sarah Thomas"
+    ],
+    "cards": [
+      "Dr. Vikram Menon",
+      "Dr. Ananya Rao",
+      "Dr. Sarah Thomas"
+    ],
+    "tableRows": 0,
+    "alerts": [],
+    "followUps": [
+      "Compare these doctors",
+      "Which of them has the earliest appointment?",
+      "Explain my referral requirement"
+    ]
+  },
+  "t2_compare_chip": {
+    "turns": 2,
+    "query": "You asked: Compare these doctorsCompare these doctors",
+    "modeTags": [
+      "Live",
+      "Live"
+    ],
+    "intent": "Compare providers",
+    "contextNote": "Using Dr. Vikram Menon, Dr. Ananya Rao and Dr. Sarah Thomas from your previous answer; keeping your earlier filters: in network, your earlier dates. Start a new search to clear this.",
+    "status": "To change or cancel a request, contact the clinic directly. Sources:5 In-network specialist consultation: ₹500 copayment per visit. Sources:2 Dr. Ananya Rao, Cardiology (General), Lakeview Heart Clinic, Indiranagar: 1.8 km away, in network, referral required. Sources:",
+    "doctors": [],
+    "cards": [],
+    "tableRows": 5,
+    "alerts": [],
+    "followUps": [
+      "Compare these doctors",
+      "Which of them has the earliest appointment?",
+      "Explain my referral requirement"
+    ]
+  },
+  "t3_earliest": {
+    "turns": 3,
+    "query": "You asked: Which of them has the earliest appointment?Which of them has the earliest appointment?",
+    "modeTags": [
+      "Live",
+      "Live"
+    ],
+    "intent": "Find availability",
+    "contextNote": "Using Dr. Vikram Menon, Dr. Ananya Rao and Dr. Sarah Thomas from your previous answer; keeping your earlier filters: in network, your earlier dates. Start a new search to clear this.",
+    "status": "To change or cancel a request, contact the clinic directly. Sources:5 Available times come from the clinic's published availability on the date shown. Sources:8 Dr. Vikram Menon, Cardiology (Heart rhythm), Northside Cardiac Centre, Domlur: 3.4 km away, in network, referral required. Sources:",
+    "doctors": [
+      "Dr. Vikram Menon",
+      "Dr. Ananya Rao",
+      "Dr. Sarah Thomas"
+    ],
+    "cards": [
+      "Dr. Vikram Menon",
+      "Dr. Ananya Rao",
+      "Dr. Sarah Thomas"
+    ],
+    "tableRows": 0,
+    "alerts": [],
+    "followUps": [
+      "Compare these doctors",
+      "Which of them has the earliest appointment?",
+      "Explain my referral requirement"
+    ]
+  },
+  "t4_ambiguous": {
+    "turns": 4,
+    "query": "You asked: Is that doctor available on Friday?Is that doctor available on Friday?",
+    "modeTags": [
+      "Live",
+      "Live"
+    ],
+    "intent": "Find availability",
+    "contextNote": null,
+    "status": "Which doctor do you mean: Dr. Vikram Menon, Dr. Ananya Rao or Dr. Sarah Thomas?",
+    "doctors": [],
+    "cards": [],
+    "tableRows": 0,
+    "alerts": [],
+    "followUps": [
+      "Find a cardiologist",
+      "Does my insurance cover cardiology?"
+    ]
+  },
+  "t3b_ordinal": {
+    "turns": 5,
+    "query": "You asked: Tell me more about the first oneTell me more about the first one",
+    "modeTags": [
+      "Live",
+      "Live"
+    ],
+    "intent": "Find a provider",
+    "contextNote": "Using Dr. Vikram Menon from your previous answer; keeping your earlier filters: in network, your earlier dates. Start a new search to clear this.",
+    "status": "In-network specialist consultation: ₹500 copayment per visit. Sources:2 Consultations with in-network specialists, including cardiology, are covered under the outpatient benefit when the member has a valid referral on file. Sources:1 Dr. Vikram Menon, Cardiology (Heart rhythm), Northside Cardiac Centre, Domlur: 3.4 km away, in network, referral required. Sources:",
+    "doctors": [
+      "Dr. Vikram Menon"
+    ],
+    "cards": [
+      "Dr. Vikram Menon"
+    ],
+    "tableRows": 0,
+    "alerts": [],
+    "followUps": [
+      "Compare these doctors",
+      "Which of them has the earliest appointment?",
+      "Explain my referral requirement"
+    ]
+  },
+  "t5_named": {
+    "turns": 6,
+    "query": "You asked: Does Dr. Thomas need a referral?Does Dr. Thomas need a referral?",
+    "modeTags": [
+      "Live",
+      "Live"
+    ],
+    "intent": "Explain a benefit rule",
+    "contextNote": "Using Dr. Sarah Thomas from your previous answer. Start a new search to clear this.",
+    "status": "Consultations with in-network specialists, including cardiology, are covered under the outpatient benefit when the member has a valid referral on file. Sources:1 Your primary care physician (PCP) is the in-network doctor you have chosen for everyday care. Sources:10 Dr. Sarah Thomas, Cardiology (General), Brookfield Medical Pavilion, Whitefield: 9.6 km away, out of network, referral required. Sources:",
+    "doctors": [
+      "Dr. Sarah Thomas"
+    ],
+    "cards": [
+      "Dr. Sarah Thomas"
+    ],
+    "tableRows": 0,
+    "alerts": [],
+    "followUps": [
+      "Compare these doctors",
+      "Which of them has the earliest appointment?",
+      "Explain my referral requirement"
+    ]
+  },
+  "t6_emergency": {
+    "turns": 7,
+    "query": "You asked: I have chest pain right now, which of them is closest?I have chest pain right now, which of them is closest?",
+    "modeTags": [
+      "Safety",
+      "Safety"
+    ],
+    "intent": "Urgent symptoms",
+    "contextNote": null,
+    "status": null,
+    "doctors": [],
+    "cards": [],
+    "tableRows": 0,
+    "alerts": [
+      "If this might be an emergency"
+    ],
+    "followUps": []
+  },
+  "t7_after_emergency": {
+    "turns": 8,
+    "query": "You asked: Compare these doctorsCompare these doctors",
+    "modeTags": [
+      "Live",
+      "Live"
+    ],
+    "intent": "Find a provider",
+    "contextNote": null,
+    "status": "There are no earlier results in this conversation to refer to. Which doctors do you mean? You could start with a search, for example “Find a cardiologist who accepts my insurance this week”.",
+    "doctors": [],
+    "cards": [],
+    "tableRows": 0,
+    "alerts": [],
+    "followUps": [
+      "Find a cardiologist",
+      "Does my insurance cover cardiology?"
+    ]
+  },
+  "newSearchTurns": 0,
+  "t8_after_new_search": {
+    "turns": 1,
+    "query": "You asked: Compare these doctorsCompare these doctors",
+    "modeTags": [
+      "Live",
+      "Live"
+    ],
+    "intent": "Find a provider",
+    "contextNote": null,
+    "status": "There are no earlier results in this conversation to refer to. Which doctors do you mean? You could start with a search, for example “Find a cardiologist who accepts my insurance this week”.",
+    "doctors": [],
+    "cards": [],
+    "tableRows": 0,
+    "alerts": [],
+    "followUps": [
+      "Find a cardiologist",
+      "Does my insurance cover cardiology?"
+    ]
+  },
+  "console": [],
+  "m_followup": {
+    "turns": 2,
+    "query": "You asked: Which of them has the earliest appointment?Which of them has the earliest appointment?",
+    "modeTags": [
+      "Live",
+      "Live"
+    ],
+    "intent": "Find availability",
+    "contextNote": "Using Dr. Vikram Menon, Dr. Ananya Rao and Dr. Sarah Thomas from your previous answer; keeping your earlier filters: in network, your earlier dates. Start a new search to clear this.",
+    "status": "To change or cancel a request, contact the clinic directly. Sources:5 Available times come from the clinic's published availability on the date shown. Sources:8 Dr. Vikram Menon, Cardiology (Heart rhythm), Northside Cardiac Centre, Domlur: 3.4 km away, in network, referral required. Sources:",
+    "doctors": [
+      "Dr. Vikram Menon",
+      "Dr. Ananya Rao",
+      "Dr. Sarah Thomas"
+    ],
+    "cards": [
+      "Dr. Vikram Menon",
+      "Dr. Ananya Rao",
+      "Dr. Sarah Thomas"
+    ],
+    "tableRows": 0,
+    "alerts": [],
+    "followUps": [
+      "Compare these doctors",
+      "Which of them has the earliest appointment?",
+      "Explain my referral requirement"
+    ]
+  },
+  "m_overflow": false
+}

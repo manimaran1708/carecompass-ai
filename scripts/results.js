@@ -20,7 +20,7 @@
   "use strict";
 
   const DATA_URL = "data/mock-rag-response.json";
-  const API = { health: "api/health", answer: "api/answer" };
+  const API = { health: "api/health", answer: "api/answer", session: "api/session" };
   const API_TIMEOUT_MS = 60000;
   const MODE_TAG = { live: "Live", degraded: "Live · limited", emergency: "Safety", offline: "Offline demo", simulated: "Simulated" };
   const UNMET_TEXT = { out_of_network: "not in your plan's network", beyond_distance: "farther than your maximum distance", no_openings: "no openings in the requested dates" };
@@ -344,6 +344,8 @@
     } else if (["compare_providers", "earlier_appointments", "schedule_visit"].includes(scenarioId) && ctx) {
       contextNote = "Using the cardiologists from your previous search near Indiranagar.";
     }
+    // An offline fallback during a live conversation must not look like live conversation memory.
+    if (turnMode === "offline") contextNote = null;
 
     const fields = {
       scenarioId, resp, contextNote, mode: turnMode, offlineReason: reason, live: false, apiError: null,
@@ -410,8 +412,11 @@
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), API_TIMEOUT_MS);
     try {
+      // A conversation id (server-issued, kept in page memory only) lets follow-ups use earlier answers.
+      if (state.api.memory && !state.api.sessionId) await startSession(false);   // e.g. New search was rate-limited
+      const payload = state.api.memory && state.api.sessionId ? { query, sessionId: state.api.sessionId } : { query };
       const res = await fetch(API.answer, { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query }), cache: "no-store", signal: ctl.signal });
+        body: JSON.stringify(payload), cache: "no-store", signal: ctl.signal });
       let body = null;
       try { body = await res.json(); } catch {}
       if (res.status === 429) return { kind: "error", title: "Too many questions in a short time", retry: true,
@@ -419,6 +424,7 @@
       if (res.status === 422 || res.status === 413) return { kind: "error", title: "Question not accepted",
         text: `Please ask a question of up to ${Number(body?.maxQueryChars) || 500} characters.` };
       if (!res.ok || !body) return { kind: "offline", reason: res.status >= 500 ? "server_error" : "unreachable" };
+      if (body.session?.id) state.api.sessionId = body.session.id;   // a new id if the old one expired
       if (body.mode === "offline") return { kind: "offline", reason: body.reason };
       return { kind: "live", result: body };
     } catch {
@@ -451,6 +457,8 @@
       providers: new Map(res.providers.map((p) => [p.id, { ...p, sourceIds: mapIds(p.sourceIds) }])),
       benefits: new Map(res.benefits.map((b) => [b.id, b])),
       networkPreference: r.intent?.entities?.network === "in_network" ? "in_network" : null,
+      // What the server carried over from the conversation, shown with the answer (existing note style)
+      contextNote: typeof r.context?.note === "string" ? r.context.note : null,
     });
     setView(turn);
   }
@@ -877,7 +885,9 @@
     turn.region.replaceChildren(...[
       wk ? h("p", { class: "range-note" }, icon("calendar"),
         `${wk.requested ? "Openings for your dates" : "Openings this week"} (${wk.label}) · as of ${dateFmt.format(ref)}, ${timeFmt.format(ref)} ${state.data.scheduling.timeZoneLabel}`) : null,
-      none ? alertBox("info", "No openings this week", "None of these doctors has an opening this week. The next available times are shown instead.") : null,
+      none ? (wk?.requested
+        ? alertBox("info", "No openings for your dates", "None of these doctors has an opening on the dates you asked about. The next available times are shown instead.")
+        : alertBox("info", "No openings this week", "None of these doctors has an opening this week. The next available times are shown instead.")) : null,
       turn.sort.key ? null : h("p", { class: "sort-note" }, icon("info"),
         h("span", {}, h("strong", { text: "Recommended order: " }),
           groups.some((g) => g.title === "Other options") ? "doctors who match your request first, then earliest opening, then shortest distance. "
@@ -1619,6 +1629,7 @@
   els.scrim.addEventListener("click", () => { if (isOverlay("evidence")) setEvidence(false); if (isOverlay("sidebar")) setSidebar(false); });
   els.newSearch.addEventListener("click", () => {
     state.turns = []; state.lastProviderTurn = null; state.latestTurn = null;
+    if (state.api.memory) startSession(true);   // the server forgets the old conversation
     welcome(); renderEvidence();
     if (isOverlay("sidebar")) setSidebar(false);
     els.input.focus();
@@ -1636,6 +1647,19 @@
      --------------------------------------------------------------------- */
   // Live answers are used only when the CareCompass server answers and has an AI model
   // configured. Opened from a plain static server, the page stays a labelled simulation.
+  // A new conversation: the server ends the previous one (if any) and issues a fresh id.
+  // The id lives only in this page's memory, so it isn't shared with other tabs or sessions.
+  async function startSession(endPrevious) {
+    const previous = endPrevious ? state.api.sessionId : null;
+    state.api.sessionId = null;
+    try {
+      const res = await fetch(API.session, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(previous ? { sessionId: previous } : {}), cache: "no-store" });
+      const body = res.ok ? await res.json() : null;
+      if (typeof body?.sessionId === "string") state.api.sessionId = body.sessionId;
+    } catch {}
+  }
+
   async function checkApi() {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 5000);
@@ -1643,6 +1667,7 @@
       const res = await fetch(API.health, { cache: "no-store", signal: ctl.signal });
       const body = res.ok ? await res.json() : null;
       state.api = { checked: true, live: body?.status === "ok" && body.llm === "configured" };
+      state.api.memory = state.api.live && body.conversation === "in_memory";
     } catch {
       state.api = { checked: true, live: false };
     } finally {
@@ -1653,11 +1678,21 @@
     const badge = document.querySelector(".app-header__proto");
     if (badge?.lastChild?.nodeType === Node.TEXT_NODE) badge.lastChild.textContent = " Prototype · fictional data ";
     const note = document.querySelector(".composer__note");
-    if (note) note.textContent = "Answers are generated from fictional plan documents and data. Each question is answered on its own; earlier answers aren't remembered. Always confirm coverage with your plan.";
-    // No conversation memory: don't invite follow-ups that depend on an earlier answer.
-    els.input.placeholder = "Ask a new question";
     const inputLabel = document.querySelector('label[for="composer-input"]');
-    if (inputLabel) inputLabel.textContent = "Ask a new question";
+    if (state.api.memory) {
+      await startSession(false);
+      if (!state.api.sessionId) state.api.memory = false;   // no conversation: answer questions on their own
+    }
+    if (state.api.memory) {
+      // Conversation memory: follow-ups can refer to the doctors and filters of this conversation.
+      // The original "Ask a follow-up" wording in the page applies.
+      if (note) note.textContent = "Answers are generated from fictional plan documents and data. Follow-up questions can refer to doctors and filters from this conversation until you start a new search. Always confirm coverage with your plan.";
+    } else {
+      if (note) note.textContent = "Answers are generated from fictional plan documents and data. Each question is answered on its own; earlier answers aren't remembered. Always confirm coverage with your plan.";
+      // No conversation memory: don't invite follow-ups that depend on an earlier answer.
+      els.input.placeholder = "Ask a new question";
+      if (inputLabel) inputLabel.textContent = "Ask a new question";
+    }
     const simNote = document.querySelector(".sim-controls__note");
     if (simNote) simNote.textContent = "“Successful results” sends your question to the live assistant. The other options show prepared demonstration states from fictional data.";
   }

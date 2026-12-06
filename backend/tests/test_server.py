@@ -89,7 +89,7 @@ class Api(unittest.TestCase):
         r = client().get("/api/health")
         self.assertEqual(r.status_code, 200)
         body = r.json()
-        self.assertEqual(set(body), {"status", "llm", "model", "index"})
+        self.assertEqual(set(body), {"status", "llm", "model", "index", "conversation"})
         self.assertNotIn("gsk_", r.text)
 
     def test_live_answer(self):
@@ -105,6 +105,8 @@ class Api(unittest.TestCase):
         # Live answers have no conversation memory, so no follow-up may lean on the previous answer.
         from backend.app import contract
         for kind, items in contract.FOLLOW_UPS.items():
+            if kind == "provider_context":
+                continue   # offered only when the conversation remembers the doctors (Phase 4)
             for label, _ in items:
                 self.assertNotRegex(label.lower(), r"\b(these|this|those|them|earlier|more|again)\b", (kind, label))
 

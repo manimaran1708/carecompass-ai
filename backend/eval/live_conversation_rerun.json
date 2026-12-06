@@ -1,0 +1,217 @@
+{
+  "turns": [
+    {
+      "key": "t01",
+      "question": "Find a cardiologist near me who accepts my insurance and is available this week.",
+      "pageSeconds": 7.4,
+      "server": {
+        "modelCalls": 2,
+        "totalModelCalls": 15,
+        "serverSeconds": 6.2,
+        "session": "continued",
+        "contextual": "false",
+        "route": "compose_answer"
+      },
+      "api": {
+        "httpStatus": 200,
+        "apiMs": 6273,
+        "mode": "live",
+        "status": "complete",
+        "intent": "find_provider",
+        "filters": {
+          "network": "in_network",
+          "dateFrom": "2026-12-07",
+          "dateTo": "2026-12-13"
+        },
+        "contextNote": null,
+        "contextProviderIds": null,
+        "matches": [
+          "PRV-001",
+          "PRV-002"
+        ],
+        "alternatives": [
+          {
+            "id": "PRV-003",
+            "unmet": [
+              "out_of_network"
+            ]
+          }
+        ],
+        "evidenceStatus": "complete",
+        "sentences": 3,
+        "citationCheck": {
+          "everySentenceCited": true,
+          "unknownSourceIds": []
+        },
+        "summary": "Dr. Ananya Rao, a general cardiologist at Lakeview Heart Clinic in Indiranagar, is in network, requires a referral, and has an opening on Tue 8 Dec at 10:30 am IST. Dr. Vikram Menon, a heart‑rhythm cardiologist at Northside Cardiac Centre in Domlur, is also in network, requires a referral, and has an opening on Mon 7 Dec at 9:00 am IST. Both in‑network visits have an estimated copayment of ₹500 per visit.",
+        "session": {
+          "new": false,
+          "idLength": 32
+        }
+      },
+      "rendered": {
+        "turns": 1,
+        "query": "You asked: Find a cardiologist near me who accepts my insurance and is available this week.Find a cardiologist near me who accepts my insurance and is available this week.",
+        "modeTags": [
+          "Live",
+          "Live"
+        ],
+        "intent": "Find a provider",
+        "contextNote": null,
+        "status": "Dr. Ananya Rao, a general cardiologist at Lakeview Heart Clinic in Indiranagar, is in network, requires a referral, and has an opening on Tue 8 Dec at 10:30 am IST. Sources:3 Dr. Vikram Menon, a heart‑rhythm cardiologist at Northside Cardiac Centre in Domlur, is also in network, requires a referral, and has an opening on Mon 7 Dec at 9:00 am IST. Sources:3 Both in‑network visits have an estimated copayment of ₹500 per visit. Sources:2",
+        "doctors": [
+          "Dr. Vikram Menon",
+          "Dr. Ananya Rao",
+          "Dr. Sarah Thomas"
+        ],
+        "cards": [
+          "Dr. Vikram Menon",
+          "Dr. Ananya Rao",
+          "Dr. Sarah Thomas"
+        ],
+        "tableRows": 0,
+        "alerts": [],
+        "followUps": [
+          "Compare these doctors",
+          "Which of them has the earliest appointment?",
+          "Explain my referral requirement"
+        ]
+      }
+    },
+    {
+      "key": "t07",
+      "question": "Does Dr. Thomas need a referral?",
+      "pageSeconds": 4.9,
+      "server": {
+        "modelCalls": 2,
+        "totalModelCalls": 17,
+        "serverSeconds": 4.2,
+        "session": "continued",
+        "contextual": "true",
+        "route": "compose_answer"
+      },
+      "api": {
+        "httpStatus": 200,
+        "apiMs": 4234,
+        "mode": "live",
+        "status": "complete",
+        "intent": "explain_referral",
+        "filters": {},
+        "contextNote": "Using Dr. Sarah Thomas from your previous answer. Start a new search to clear this.",
+        "contextProviderIds": [
+          "PRV-003"
+        ],
+        "matches": [
+          "PRV-003"
+        ],
+        "alternatives": [],
+        "evidenceStatus": "complete",
+        "sentences": 1,
+        "citationCheck": {
+          "everySentenceCited": true,
+          "unknownSourceIds": []
+        },
+        "summary": "Yes, a referral from your primary care physician is required before your first visit to Dr. Sarah Thomas, a cardiologist.",
+        "session": {
+          "new": false,
+          "idLength": 32
+        }
+      },
+      "rendered": {
+        "turns": 2,
+        "query": "You asked: Does Dr. Thomas need a referral?Does Dr. Thomas need a referral?",
+        "modeTags": [
+          "Live",
+          "Live"
+        ],
+        "intent": "Explain a benefit rule",
+        "contextNote": "Using Dr. Sarah Thomas from your previous answer. Start a new search to clear this.",
+        "status": "Yes, a referral from your primary care physician is required before your first visit to Dr. Sarah Thomas, a cardiologist. Sources:3",
+        "doctors": [
+          "Dr. Sarah Thomas"
+        ],
+        "cards": [
+          "Dr. Sarah Thomas"
+        ],
+        "tableRows": 0,
+        "alerts": [],
+        "followUps": [
+          "Compare these doctors",
+          "Which of them has the earliest appointment?",
+          "Explain my referral requirement"
+        ]
+      }
+    },
+    {
+      "key": "t08",
+      "question": "Does my plan cover dental cleaning?",
+      "pageSeconds": 4.8,
+      "server": {
+        "modelCalls": 2,
+        "totalModelCalls": 19,
+        "serverSeconds": 4.2,
+        "session": "continued",
+        "contextual": "false",
+        "route": "compose_answer"
+      },
+      "api": {
+        "httpStatus": 200,
+        "apiMs": 4182,
+        "mode": "live",
+        "status": "complete",
+        "intent": "check_coverage",
+        "filters": {},
+        "contextNote": null,
+        "contextProviderIds": null,
+        "matches": [],
+        "alternatives": [],
+        "evidenceStatus": "complete",
+        "sentences": 1,
+        "citationCheck": {
+          "everySentenceCited": true,
+          "unknownSourceIds": []
+        },
+        "summary": "Your plan’s guide does not describe dental care, so coverage details for a dental cleaning are not available.",
+        "session": {
+          "new": false,
+          "idLength": 32
+        }
+      },
+      "rendered": {
+        "turns": 3,
+        "query": "You asked: Does my plan cover dental cleaning?Does my plan cover dental cleaning?",
+        "modeTags": [
+          "Live",
+          "Live"
+        ],
+        "intent": "Check coverage",
+        "contextNote": null,
+        "status": "Your plan’s guide does not describe dental care, so coverage details for a dental cleaning are not available. Sources:12",
+        "doctors": [],
+        "cards": [],
+        "tableRows": 0,
+        "alerts": [],
+        "followUps": [
+          "Find a cardiologist",
+          "Explain my referral requirement"
+        ]
+      }
+    }
+  ],
+  "composer": {
+    "placeholder": "Ask a follow-up or start a new search",
+    "note": "Answers are generated from fictional plan documents and data. Follow-up questions can refer to doctors and filters from this conversation until you start a new search. Always confirm coverage with your plan."
+  },
+  "sessionStart": [
+    {
+      "status": 200,
+      "idLength": 32
+    }
+  ],
+  "citationClick": {
+    "open": true,
+    "highlighted": "ev-CIT-RG-8"
+  },
+  "console": [],
+  "mobileOverflow": false
+}

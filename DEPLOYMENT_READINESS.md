@@ -78,9 +78,15 @@ The Stage 3.4 server is built for a local demonstration on `127.0.0.1` with fict
 12. **Clinical and content review.**
     - The emergency rule and the claim checks are heuristics; see the PROJECT_STATUS limitations.
     - Get a qualified review of the safety wording and of the answer quality, on a larger evaluation set, before real members rely on it.
+13. **Conversation sessions (Phase 4).**
+    - Session context lives in one process (`InMemorySaver`), so it is lost on restart and doesn't work across several workers. A shared store (for example Redis or Postgres via a LangGraph checkpointer) with encryption, expiry and deletion is needed first.
+    - A session ID is a bearer value, not tied to a signed-in member: anyone holding it can continue that conversation. With real members, bind sessions to the authenticated account and check ownership on every turn.
+    - The 30-minute idle expiry, 500-session cap, 20-turn limit and the 20-per-minute limit on new sessions are per process and keyed by client IP. Many clients together (or spoofed addresses behind a proxy) could still fill the store and evict other visitors' sessions; a shared store with per-account limits is needed.
+    - The stored record holds only doctor IDs and filters. With real members, filters such as location and dates are still personal data and need the retention and deletion rules in item 9.
 
 ## Not deployment blockers, but known gaps
 
-- No conversation memory: each question is answered on its own.
+- Conversation context is resolved by fixed patterns, not by the model; unusual references aren't recognised and are answered as new questions. It was validated live in one 10-turn conversation (design/PHASE4_EVALUATION.md).
+- Groq's per-minute rate limit on the current account was reached at about ten calls in 70 seconds. Answers then degrade safely, but real use needs a higher tier or a back-off on Groq's 429.
 - The claim checks are lexical, not semantic entailment, so a weakly supported sentence can pass.
 - WCAG conformance has not been audited.
