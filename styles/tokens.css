@@ -1,0 +1,216 @@
+/* ==========================================================================
+   CareCompass AI — Design tokens
+   Layer 1: primitives (raw values). Layer 2: semantic tokens.
+   Components reference semantic tokens; primitives appear in components only
+   for tints that have no semantic meaning (hover washes, tile backgrounds).
+   Contrast notes are measured against #FFFFFF unless stated.
+   ========================================================================== */
+
+:root {
+  /* ---------- Primitives: brand blue ---------- */
+  --blue-800: #0b4fb3;
+  --blue-600: #1565d8;
+  --blue-500: #2b7be6;
+  --blue-300: #93c0f4;
+  --blue-200: #c6ddf8;
+  --blue-100: #e4effc;
+  --blue-50:  #f2f7fe;
+
+  --primary-700: #003d7a;   /* pressed */
+  --primary-600: #004c96;   /* hover   */
+  --primary-500: #005eb8;   /* primary — 6.4:1 on white */
+
+  /* ---------- Primitives: category tones (approved icon tiles) ---------- */
+  --teal-600:   #0e8a74;
+  --teal-100:   #ddf4ee;
+  --purple-600: #6d3fd9;
+  --purple-100: #ece6fd;
+
+  /* ---------- Primitives: status ---------- */
+  --green-700: #0f766e;     /* success — 5.5:1 */
+  --green-50:  #e8f6f4;
+  --amber-700: #b45309;     /* warning — 5.0:1 */
+  --amber-50:  #fef4e6;
+  --red-700:   #b91c1c;     /* error   — 6.5:1 */
+  --red-50:    #fdeded;
+
+  /* ---------- Primitives: slate ---------- */
+  --slate-900: #0f172a;     /* primary text   — 17.9:1 */
+  --slate-800: #1e293b;
+  --slate-600: #475569;
+  --slate-500: #64748b;     /* secondary text — 4.76:1 white, 4.55:1 on #F8FAFC */
+  --slate-300: #cbd5e1;     /* non-text only */
+  --slate-200: #e2e8f0;
+  --slate-100: #f1f5f9;
+  --slate-50:  #f8fafc;
+  --white:     #ffffff;
+
+  /* ---------- Semantic: text ---------- */
+  --color-text:                  var(--slate-900);
+  --color-text-secondary:        var(--slate-500);
+  --color-text-secondary-strong: var(--slate-600); /* secondary text on tinted surfaces */
+  --color-text-on-brand:         var(--white);
+  --color-text-on-brand-soft:    rgba(255, 255, 255, 0.92);
+  --color-text-disabled:         var(--slate-500);
+  --color-link:                  var(--primary-500);
+  --color-link-hover:            var(--primary-600);
+
+  /* ---------- Semantic: surfaces ---------- */
+  --color-bg:             var(--slate-50);
+  --color-surface:        var(--white);
+  --color-surface-subtle: var(--slate-50);
+  --color-surface-sunken: var(--slate-100);
+  --color-border:         var(--slate-200);
+  --color-border-strong:  var(--slate-300);
+
+  /* ---------- Semantic: actions ---------- */
+  --color-primary:         var(--primary-500);
+  --color-primary-hover:   var(--primary-600);
+  --color-primary-active:  var(--primary-700);
+  --color-primary-subtle:  var(--blue-50);
+  --color-primary-tint:    var(--blue-100);
+  --color-action-disabled: var(--slate-300);
+
+  /* ---------- Focus ---------- */
+  --color-focus:       var(--primary-500);  /* 6.4:1 vs white; .on-dark flips to white */
+  --focus-ring-width:  3px;
+  --focus-ring-offset: 3px;
+
+  /* ---------- Category tones (icon tiles, CTA cards) ---------- */
+  --tone-doctor-fg:   var(--blue-600);
+  --tone-doctor-bg:   var(--blue-100);
+  --tone-coverage-fg: var(--teal-600);
+  --tone-coverage-bg: var(--teal-100);
+  --tone-visit-fg:    var(--purple-600);
+  --tone-visit-bg:    var(--purple-100);
+
+  /* ---------- Status ---------- */
+  --color-success-fg: var(--green-700);
+  --color-success-bg: var(--green-50);
+  --color-warning-fg: var(--amber-700);
+  --color-warning-bg: var(--amber-50);
+  --color-error-fg:   var(--red-700);
+  --color-error-bg:   var(--red-50);
+  --color-info-fg:    var(--primary-500);
+  --color-info-bg:    var(--blue-50);
+
+  /* Coverage language (benefit cards, comparison tables) */
+  --color-in-network:     var(--color-success-fg);
+  --color-in-network-bg:  var(--color-success-bg);
+  --color-out-network:    var(--color-warning-fg);
+  --color-out-network-bg: var(--color-warning-bg);
+
+  /* Evidence + citations (RAG answers) */
+  --color-citation-fg:     var(--primary-500);
+  --color-citation-bg:     var(--blue-50);
+  --color-citation-border: var(--blue-200);
+  --color-evidence-rule:   var(--blue-300);
+
+  /* Agent activity */
+  --color-agent-working: var(--color-primary);
+  --color-agent-done:    var(--color-success-fg);
+  --color-agent-waiting: var(--color-warning-fg);
+  --color-agent-error:   var(--color-error-fg);
+
+  /* Loading */
+  --color-skeleton:       var(--slate-100);
+  --color-skeleton-sheen: var(--slate-50);
+
+  /* ---------- Hero gradient (approved v2 — do not change) ---------- */
+  --hero-sky-top:   #0a55c9;
+  --hero-sky-upper: #1263d6;
+  --hero-sky-mid:   #1868d9;
+  --hero-sky-light: #6fa8ee;
+  --hero-sky-mist:  #d4e5f9;
+  --hero-sky-floor: #f4f8fd;
+
+  /* ---------- Typography ---------- */
+  --font-display: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif; /* hero only */
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Editorial — approved hero */
+  --text-display-xl: clamp(2.375rem, 1.2rem + 4.1vw, 5.5rem);
+  --text-lead:       clamp(1.125rem, 0.9rem + 0.75vw, 1.75rem);
+
+  /* Application roles (Inter) */
+  --text-page-heading:    clamp(1.875rem, 1.8rem + 0.2vw, 2rem); /* 30–32px */
+  --text-section-heading: 1.5rem;     /* 24px */
+  --text-title:           1.25rem;    /* 20px — block titles, key figures */
+  --text-card-heading:    1.125rem;   /* 18px */
+  --text-body:            1rem;       /* 16px */
+  --text-supporting:      0.875rem;   /* 14px */
+  --text-citation:        0.8125rem;  /* 13px — citation metadata */
+  --text-label:           0.75rem;    /* 12px — badges, overlines; semibold only */
+  --text-input:           1rem;       /* never below 16px: prevents iOS focus zoom */
+
+  --leading-tight:   1.08;
+  --leading-heading: 1.25;
+  --leading-snug:    1.35;
+  --leading-normal:  1.5;
+  --tracking-display: -0.008em;
+  --tracking-heading: -0.015em;
+  --tracking-ui:      -0.006em;
+
+  /* ---------- Spacing (4px base; the only permitted steps) ---------- */
+  --space-1:  0.25rem;  /*  4 */
+  --space-2:  0.5rem;   /*  8 */
+  --space-3:  0.75rem;  /* 12 */
+  --space-4:  1rem;     /* 16 */
+  --space-6:  1.5rem;   /* 24 */
+  --space-8:  2rem;     /* 32 */
+  --space-12: 3rem;     /* 48 */
+  --space-16: 4rem;     /* 64 */
+
+  --page-gutter: clamp(1rem, 5.3vw, 5.5rem);
+  --page-max: 110rem;
+
+  /* ---------- Interaction ---------- */
+  --target-min: 2.75rem; /* 44px */
+
+  /* ---------- Shape ---------- */
+  --radius-xs: 6px;    /* chips, citations */
+  --radius-sm: 10px;   /* buttons, menu items */
+  --radius-md: 14px;   /* tiles, submit */
+  --radius-lg: 18px;   /* cards, composer */
+  --radius-xl: 24px;   /* media, dialogs */
+  --radius-pill: 999px;
+
+  /* ---------- Elevation ---------- */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px -2px rgba(10, 58, 134, 0.10);
+  --shadow-md: 0 2px 4px rgba(15, 23, 42, 0.05), 0 12px 28px -6px rgba(10, 58, 134, 0.18);
+  --shadow-lg: 0 4px 8px rgba(15, 23, 42, 0.05), 0 24px 48px -12px rgba(10, 58, 134, 0.26);
+
+  /* ---------- Motion ---------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 360ms;
+
+  /* ---------- Layers ---------- */
+  --color-scrim: rgba(15, 23, 42, 0.48);   /* modal, drawer and off-canvas backdrops */
+
+  /* Icons: 16 / 20 / 24px. Stroke 1.8 for outline icons, 2.2 for small
+     directional and action glyphs (arrows, chevrons, check, close, plus, sort). */
+  --icon-sm: 1rem;
+  --icon-md: 1.25rem;
+  --icon-lg: 1.5rem;
+
+  --z-header: 100;
+  --z-menu: 200;
+  --z-dialog: 900;
+  --z-overlay: 1000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

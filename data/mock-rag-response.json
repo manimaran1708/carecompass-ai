@@ -1,0 +1,706 @@
+{
+  "schemaVersion": "1.1",
+  "notice": "Synthetic, fictional data for a UX portfolio prototype. Not real providers, plans, prices or policies.",
+  "generatedAt": "2026-12-07T08:00:00+05:30",
+  "member": {
+    "planName": "CareCompass Silver PPO (fictional)",
+    "memberIdMasked": "•••• 4821",
+    "searchArea": "Indiranagar, Bengaluru",
+    "planShortName": "Silver PPO",
+    "inNetworkCopay": {
+      "amount": 500,
+      "currency": "INR"
+    }
+  },
+  "sources": [
+    {
+      "id": "CIT-MBG-12",
+      "kind": "policy_document",
+      "title": "Member Benefits Guide",
+      "page": 12,
+      "section": "4.2 Specialist consultations",
+      "excerpt": "Consultations with in-network specialists, including cardiology, are covered under the outpatient benefit when the member has a valid referral on file.",
+      "documentId": "DOC-MBG-2026",
+      "effectiveDate": "2026-01-01"
+    },
+    {
+      "id": "CIT-CPS-4",
+      "kind": "policy_document",
+      "title": "Copayment Schedule",
+      "page": 4,
+      "section": "Table 2 — Outpatient specialist visits",
+      "excerpt": "In-network specialist consultation: ₹500 copayment per visit. Out-of-network specialist consultation: 40% coinsurance after deductible.",
+      "documentId": "DOC-CPS-2026",
+      "effectiveDate": "2026-01-01"
+    },
+    {
+      "id": "CIT-RG-8",
+      "kind": "policy_document",
+      "title": "Referral Guidelines",
+      "page": 8,
+      "section": "2.1 When a referral is required",
+      "excerpt": "A referral from your primary care physician is required before your first visit to a cardiologist. Referrals remain valid for 90 days.",
+      "documentId": "DOC-RG-2026",
+      "effectiveDate": "2026-01-01"
+    },
+    {
+      "id": "TOOL-DIR",
+      "kind": "tool_result",
+      "title": "Provider directory search",
+      "tool": "provider_directory.search",
+      "excerpt": "3 cardiologists within 10 km of Indiranagar. Network status as listed in the directory on 7 Dec 2026. Out-of-network listed consultation fee (synthetic): Dr. Sarah Thomas ₹4,500.",
+      "retrievedAt": "2026-12-07T07:59:41+05:30"
+    },
+    {
+      "id": "TOOL-SCHED",
+      "kind": "tool_result",
+      "title": "Appointment availability",
+      "tool": "scheduling.get_open_slots",
+      "excerpt": "Open consultation slots between 7 and 11 Dec 2026 (IST). Days with no open slots are shown as full. Selecting a time does not reserve an appointment. All appointment requests in this demonstration are simulated and are not confirmed bookings.",
+      "retrievedAt": "2026-12-07T07:59:44+05:30"
+    }
+  ],
+  "providers": [
+    {
+      "id": "PRV-001",
+      "name": "Dr. Ananya Rao",
+      "initials": "AR",
+      "avatarTone": "coverage",
+      "specialty": "Cardiology",
+      "subspecialty": "General",
+      "clinic": "Lakeview Heart Clinic",
+      "area": "Indiranagar",
+      "city": "Bengaluru",
+      "mapPosition": {
+        "x": 38,
+        "y": 44
+      },
+      "distanceKm": 1.8,
+      "network": "in_network",
+      "estimatedCopay": {
+        "amount": 500,
+        "currency": "INR"
+      },
+      "costBasis": "In-network copay",
+      "referralRequired": true,
+      "languages": [
+        "English",
+        "Kannada",
+        "Hindi"
+      ],
+      "focusAreas": [
+        "Preventive cardiology",
+        "Blood pressure",
+        "Cholesterol management"
+      ],
+      "availability": [
+        "2026-12-08T10:30:00+05:30",
+        "2026-12-08T15:00:00+05:30",
+        "2026-12-10T09:30:00+05:30",
+        "2026-12-10T11:00:00+05:30",
+        "2026-12-11T14:00:00+05:30"
+      ],
+      "sourceIds": [
+        "TOOL-DIR",
+        "TOOL-SCHED"
+      ]
+    },
+    {
+      "id": "PRV-002",
+      "name": "Dr. Vikram Menon",
+      "initials": "VM",
+      "avatarTone": "doctor",
+      "specialty": "Cardiology",
+      "subspecialty": "Heart rhythm",
+      "clinic": "Northside Cardiac Centre",
+      "area": "Domlur",
+      "city": "Bengaluru",
+      "mapPosition": {
+        "x": 58,
+        "y": 62
+      },
+      "distanceKm": 3.4,
+      "network": "in_network",
+      "estimatedCopay": {
+        "amount": 500,
+        "currency": "INR"
+      },
+      "costBasis": "In-network copay",
+      "referralRequired": true,
+      "languages": [
+        "English",
+        "Malayalam",
+        "Tamil"
+      ],
+      "focusAreas": [
+        "Arrhythmia",
+        "Palpitations",
+        "ECG review"
+      ],
+      "availability": [
+        "2026-12-07T09:00:00+05:30",
+        "2026-12-07T11:30:00+05:30",
+        "2026-12-07T16:15:00+05:30",
+        "2026-12-08T14:00:00+05:30",
+        "2026-12-09T09:30:00+05:30",
+        "2026-12-09T12:00:00+05:30",
+        "2026-12-09T16:30:00+05:30",
+        "2026-12-10T10:00:00+05:30"
+      ],
+      "sourceIds": [
+        "TOOL-DIR",
+        "TOOL-SCHED"
+      ]
+    },
+    {
+      "id": "PRV-003",
+      "name": "Dr. Sarah Thomas",
+      "initials": "ST",
+      "avatarTone": "visit",
+      "specialty": "Cardiology",
+      "subspecialty": "General",
+      "clinic": "Brookfield Medical Pavilion",
+      "area": "Whitefield",
+      "city": "Bengaluru",
+      "mapPosition": {
+        "x": 80,
+        "y": 30
+      },
+      "distanceKm": 9.6,
+      "network": "out_of_network",
+      "estimatedCopay": {
+        "amount": 1800,
+        "currency": "INR"
+      },
+      "costBasis": "Out-of-network estimate",
+      "costEstimate": {
+        "method": "coinsurance",
+        "rate": 0.4,
+        "listedFee": {
+          "amount": 4500,
+          "currency": "INR"
+        },
+        "assumption": "Deductible already met"
+      },
+      "referralRequired": true,
+      "languages": [
+        "English",
+        "Hindi"
+      ],
+      "focusAreas": [
+        "Heart failure",
+        "Echocardiography review"
+      ],
+      "availability": [
+        "2026-12-11T12:00:00+05:30",
+        "2026-12-11T18:00:00+05:30"
+      ],
+      "sourceIds": [
+        "TOOL-DIR",
+        "TOOL-SCHED"
+      ]
+    }
+  ],
+  "benefits": [
+    {
+      "id": "BEN-COVERAGE",
+      "kind": "coverage",
+      "label": "Coverage",
+      "value": "Eligible for in-network consultation",
+      "statusLabel": "Covered",
+      "tone": "success",
+      "detail": "Cardiology consultations are covered with in-network specialists.",
+      "citationIds": [
+        "CIT-MBG-12"
+      ]
+    },
+    {
+      "id": "BEN-COPAY",
+      "kind": "copay",
+      "label": "In-network copay",
+      "value": "₹500",
+      "statusLabel": "Per visit",
+      "tone": "info",
+      "detail": "Out-of-network visits are charged at 40% coinsurance after deductible.",
+      "citationIds": [
+        "CIT-CPS-4"
+      ]
+    },
+    {
+      "id": "BEN-REFERRAL",
+      "kind": "referral",
+      "label": "Referral",
+      "value": "Required",
+      "statusLabel": "Action needed",
+      "tone": "warning",
+      "detail": "Ask your primary care physician for a referral before your first cardiology visit.",
+      "citationIds": [
+        "CIT-RG-8"
+      ]
+    }
+  ],
+  "responses": {
+    "find_cardiologist": {
+      "responseId": "RSP-1001",
+      "query": "Find a cardiologist near me who accepts my insurance and is available this week",
+      "intent": {
+        "name": "find_provider",
+        "label": "Find a provider",
+        "entities": {
+          "specialty": "Cardiology",
+          "area": "Indiranagar",
+          "timeframe": "This week",
+          "network": "Accepts my plan"
+        }
+      },
+      "status": "complete",
+      "presentation": {
+        "recommended": "provider_cards",
+        "allowed": [
+          "provider_cards",
+          "comparison_table"
+        ]
+      },
+      "summary": {
+        "text": "Two in-network cardiologists within 10 km have openings this week, so a consultation costs your ₹500 in-network copay. You'll need a referral from your primary care physician first. I also found one out-of-network cardiologist. It doesn't meet your request for doctors who accept your insurance, so it's listed separately as an alternative with a higher estimated cost.",
+        "citationIds": [
+          "CIT-MBG-12",
+          "CIT-CPS-4",
+          "CIT-RG-8"
+        ]
+      },
+      "blocks": [
+        "benefits",
+        "providers"
+      ],
+      "benefitIds": [
+        "BEN-COVERAGE",
+        "BEN-COPAY",
+        "BEN-REFERRAL"
+      ],
+      "providerIds": [
+        "PRV-001",
+        "PRV-002",
+        "PRV-003"
+      ],
+      "toolRuns": [
+        {
+          "id": "understand",
+          "label": "Understanding request",
+          "status": "completed"
+        },
+        {
+          "id": "coverage",
+          "label": "Checking coverage",
+          "status": "completed"
+        },
+        {
+          "id": "directory",
+          "label": "Searching provider directory",
+          "status": "completed"
+        },
+        {
+          "id": "availability",
+          "label": "Checking appointment availability",
+          "status": "completed"
+        },
+        {
+          "id": "prepare",
+          "label": "Preparing results",
+          "status": "completed"
+        }
+      ],
+      "followUps": [
+        {
+          "label": "Compare cardiologists",
+          "scenario": "compare_providers"
+        },
+        {
+          "label": "Explain my referral requirement",
+          "scenario": "explain_referral"
+        },
+        {
+          "label": "Find the earliest cardiology appointment",
+          "scenario": "earlier_appointments"
+        },
+        {
+          "label": "Help me schedule a visit",
+          "scenario": "schedule_visit"
+        }
+      ]
+    },
+    "compare_providers": {
+      "responseId": "RSP-1002",
+      "query": "Compare these cardiologists",
+      "intent": {
+        "name": "compare_providers",
+        "label": "Compare providers",
+        "entities": {
+          "specialty": "Cardiology"
+        }
+      },
+      "status": "complete",
+      "presentation": {
+        "recommended": "comparison_table",
+        "allowed": [
+          "provider_cards",
+          "comparison_table"
+        ]
+      },
+      "summary": {
+        "text": "Here is a side-by-side view. Dr. Vikram Menon has the earliest opening (Monday 9:00 AM). Dr. Sarah Thomas is out of network, so the estimated cost is higher.",
+        "citationIds": [
+          "CIT-CPS-4"
+        ]
+      },
+      "blocks": [
+        "providers"
+      ],
+      "benefitIds": [],
+      "providerIds": [
+        "PRV-001",
+        "PRV-002",
+        "PRV-003"
+      ],
+      "toolRuns": [
+        {
+          "id": "understand",
+          "label": "Understanding request",
+          "status": "completed"
+        },
+        {
+          "id": "coverage",
+          "label": "Checking coverage",
+          "status": "completed"
+        },
+        {
+          "id": "directory",
+          "label": "Searching provider directory",
+          "status": "completed"
+        },
+        {
+          "id": "availability",
+          "label": "Checking appointment availability",
+          "status": "completed"
+        },
+        {
+          "id": "prepare",
+          "label": "Preparing results",
+          "status": "completed"
+        }
+      ],
+      "followUps": [
+        {
+          "label": "Find the earliest cardiology appointment",
+          "scenario": "earlier_appointments"
+        },
+        {
+          "label": "Explain my referral requirement",
+          "scenario": "explain_referral"
+        },
+        {
+          "label": "Help me schedule a visit",
+          "scenario": "schedule_visit"
+        }
+      ]
+    },
+    "coverage_check": {
+      "responseId": "RSP-1003",
+      "query": "Does my insurance cover cardiology consultations?",
+      "intent": {
+        "name": "check_coverage",
+        "label": "Check coverage",
+        "entities": {
+          "service": "Cardiology consultation"
+        }
+      },
+      "status": "complete",
+      "presentation": {
+        "recommended": "benefit_summary",
+        "allowed": [
+          "benefit_summary"
+        ]
+      },
+      "summary": {
+        "text": "Yes. Your plan covers cardiology consultations with in-network specialists. You'll pay an estimated ₹500 per visit, and you need a referral from your primary care physician before the first visit.",
+        "citationIds": [
+          "CIT-MBG-12",
+          "CIT-CPS-4",
+          "CIT-RG-8"
+        ]
+      },
+      "blocks": [
+        "benefits"
+      ],
+      "benefitIds": [
+        "BEN-COVERAGE",
+        "BEN-COPAY",
+        "BEN-REFERRAL"
+      ],
+      "providerIds": [],
+      "toolRuns": [
+        {
+          "id": "understand",
+          "label": "Understanding request",
+          "status": "completed"
+        },
+        {
+          "id": "coverage",
+          "label": "Checking coverage",
+          "status": "completed"
+        },
+        {
+          "id": "prepare",
+          "label": "Preparing results",
+          "status": "completed"
+        }
+      ],
+      "followUps": [
+        {
+          "label": "Find a cardiologist",
+          "scenario": "find_cardiologist"
+        },
+        {
+          "label": "Explain my referral requirement",
+          "scenario": "explain_referral"
+        }
+      ]
+    },
+    "explain_referral": {
+      "responseId": "RSP-1004",
+      "query": "Explain my referral requirement",
+      "intent": {
+        "name": "explain_benefit",
+        "label": "Explain a benefit rule",
+        "entities": {
+          "rule": "Referral"
+        }
+      },
+      "status": "complete",
+      "presentation": {
+        "recommended": "benefit_summary",
+        "allowed": [
+          "benefit_summary"
+        ]
+      },
+      "summary": {
+        "text": "Before your first cardiology visit, your primary care physician needs to send a referral. It stays valid for 90 days, so one referral can cover follow-up visits in that period.",
+        "citationIds": [
+          "CIT-RG-8"
+        ]
+      },
+      "steps": [
+        "Book or message your primary care physician and ask for a cardiology referral.",
+        "Your physician submits the referral to your plan. You'll get a reference number.",
+        "Arrange your cardiology visit within 90 days and bring the referral reference number."
+      ],
+      "blocks": [
+        "steps",
+        "benefits"
+      ],
+      "benefitIds": [
+        "BEN-REFERRAL"
+      ],
+      "providerIds": [],
+      "toolRuns": [
+        {
+          "id": "understand",
+          "label": "Understanding request",
+          "status": "completed"
+        },
+        {
+          "id": "coverage",
+          "label": "Checking coverage",
+          "status": "completed"
+        },
+        {
+          "id": "prepare",
+          "label": "Preparing results",
+          "status": "completed"
+        }
+      ],
+      "followUps": [
+        {
+          "label": "Help me schedule a visit",
+          "scenario": "schedule_visit"
+        },
+        {
+          "label": "Compare cardiologists",
+          "scenario": "compare_providers"
+        }
+      ]
+    },
+    "earlier_appointments": {
+      "responseId": "RSP-1005",
+      "query": "Show earlier appointments",
+      "intent": {
+        "name": "find_availability",
+        "label": "Find availability",
+        "entities": {
+          "sort": "Earliest first"
+        }
+      },
+      "status": "complete",
+      "presentation": {
+        "recommended": "provider_cards",
+        "allowed": [
+          "provider_cards",
+          "comparison_table"
+        ],
+        "defaultSort": {
+          "key": "availability",
+          "direction": "ascending"
+        }
+      },
+      "summary": {
+        "text": "Sorted by earliest opening. The soonest in-network appointment is Monday 7 Dec at 9:00 AM with Dr. Vikram Menon.",
+        "citationIds": []
+      },
+      "blocks": [
+        "providers"
+      ],
+      "benefitIds": [],
+      "providerIds": [
+        "PRV-002",
+        "PRV-001",
+        "PRV-003"
+      ],
+      "toolRuns": [
+        {
+          "id": "understand",
+          "label": "Understanding request",
+          "status": "completed"
+        },
+        {
+          "id": "availability",
+          "label": "Checking appointment availability",
+          "status": "completed"
+        },
+        {
+          "id": "prepare",
+          "label": "Preparing results",
+          "status": "completed"
+        }
+      ],
+      "followUps": [
+        {
+          "label": "Help me schedule a visit",
+          "scenario": "schedule_visit"
+        },
+        {
+          "label": "Compare cardiologists",
+          "scenario": "compare_providers"
+        }
+      ]
+    },
+    "schedule_visit": {
+      "responseId": "RSP-1006",
+      "query": "Help me schedule a visit",
+      "intent": {
+        "name": "schedule_visit",
+        "label": "Schedule a visit",
+        "entities": {
+          "specialty": "Cardiology"
+        }
+      },
+      "status": "complete",
+      "presentation": {
+        "recommended": "provider_cards",
+        "allowed": [
+          "provider_cards",
+          "comparison_table"
+        ]
+      },
+      "summary": {
+        "text": "Choose a doctor and select Request appointment. Pick a date and time, then review the cost and referral requirement before anything is sent. Nothing is sent until you select Send request, and in this prototype no appointment is ever booked.",
+        "citationIds": [
+          "CIT-RG-8"
+        ]
+      },
+      "blocks": [
+        "providers"
+      ],
+      "benefitIds": [],
+      "providerIds": [
+        "PRV-001",
+        "PRV-002",
+        "PRV-003"
+      ],
+      "toolRuns": [
+        {
+          "id": "understand",
+          "label": "Understanding request",
+          "status": "completed"
+        },
+        {
+          "id": "availability",
+          "label": "Checking appointment availability",
+          "status": "completed"
+        },
+        {
+          "id": "prepare",
+          "label": "Preparing results",
+          "status": "completed"
+        }
+      ],
+      "followUps": [
+        {
+          "label": "Explain my referral requirement",
+          "scenario": "explain_referral"
+        },
+        {
+          "label": "Find the earliest cardiology appointment",
+          "scenario": "earlier_appointments"
+        }
+      ]
+    },
+    "unsupported": {
+      "responseId": "RSP-1099",
+      "query": "",
+      "intent": {
+        "name": "unsupported",
+        "label": "Not supported in this prototype",
+        "entities": {}
+      },
+      "status": "clarification",
+      "presentation": {
+        "recommended": "clarification",
+        "allowed": [
+          "clarification"
+        ]
+      },
+      "summary": {
+        "text": "This prototype only has fictional cardiology data, so I can't answer that yet. I can find cardiologists, compare them, check cardiology coverage, or explain referrals.",
+        "citationIds": []
+      },
+      "blocks": [],
+      "benefitIds": [],
+      "providerIds": [],
+      "toolRuns": [
+        {
+          "id": "understand",
+          "label": "Understanding request",
+          "status": "completed"
+        }
+      ],
+      "followUps": [
+        {
+          "label": "Find a cardiologist",
+          "scenario": "find_cardiologist"
+        },
+        {
+          "label": "Does my insurance cover cardiology?",
+          "scenario": "coverage_check"
+        }
+      ]
+    }
+  },
+  "scheduling": {
+    "windowStart": "2026-12-07",
+    "windowEnd": "2026-12-11",
+    "timeZone": "Asia/Kolkata",
+    "timeZoneLabel": "IST",
+    "timeZoneName": "India Standard Time (UTC+5:30)",
+    "sourceId": "TOOL-SCHED"
+  }
+}
