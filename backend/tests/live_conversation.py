@@ -62,7 +62,9 @@ def api_summary(call: dict) -> dict:
         "evidenceStatus": g.get("evidenceStatus"), "sentences": len(sentences),
         "citationCheck": {"everySentenceCited": all(s.get("sourceIds") for s in sentences),
                           "unknownSourceIds": sorted(set(cited) - known)} if sentences else None,
-        "summary": (r.get("summary") or {}).get("text"), "session": b.get("session"),
+        "summary": (r.get("summary") or {}).get("text"),
+        # The session id itself is never recorded, only whether it was new and its length
+        "session": {"new": (b.get("session") or {}).get("new"), "idLength": len((b.get("session") or {}).get("id") or "")},
     }
 
 

@@ -16,6 +16,23 @@
 
 The 22-call limit was logged at start-up ("model call limit for this process: 22"). Every answer turn finished in one draft (`attempts=1`), so no claim-check retries were needed.
 
+**Call accounting.** The full run and the re-run used the same server process, so its cap covered both. Its counter ended at `total_model_calls=19`:
+- **Successful calls:** 17.
+- **Rejected by Groq's rate limit:** 2. One was turn 7's understanding call; the other was turn 8's generation call (turn 8's understanding call succeeded).
+
+**Hidden retries.** The Groq client is configured with `max_retries=1`, so each rejected call may have been retried once inside the client library before it gave up. Groq therefore received between 19 and 21 requests, all within the 22 approved. The cap counts calls made by the app, not the library's internal retries.
+
+## Groq rate limit and recovery
+
+At about ten calls in 70 seconds, Groq rejected requests with its per-minute rate limit. Our own cap was not reached. The app recovered safely in both places it can happen:
+
+| When | What the member saw | Conversation context | Cache |
+|---|---|---|---|
+| Understanding (turn 7) | Mode `offline`: "Live answers are unavailable" and the labelled offline demonstration. No context note, no invented answer. | Unchanged, so the next question continues the conversation | Not cached |
+| Generation (turn 8) | Mode `degraded`: "The AI summary couldn't be verified". Only facts from the plan documents and directory are shown. | Updated as for an answer (topic change, no filters) | Not cached |
+
+Waiting about 25 seconds between questions avoided the limit in the re-run. There is no automatic back-off; a higher Groq tier, or waiting for Groq's `Retry-After` time, is needed for real use.
+
 ## Turn by turn
 
 Route is the graph's last node before `finalize → update_session`. A full answer runs `safety_screen → resolve_context → understand_intent → retrieve_policy → (lookup_providers) → assess_evidence → draft_answer → validate_claims → compose_answer`.
@@ -61,6 +78,7 @@ Page times (question sent to answer rendered, including about 1 s of driver wait
 1. **A reference with no earlier results now gets a question** (`backend/app/context.py`). Before, "Compare these doctors" after New Search went to the model as a fresh question. Now a clear reference ("these doctors", "which of them", "the first one", "that doctor") with no doctors in the conversation gets a clarification, with no model call. Safety still runs first. Tests: `test_reference_without_context_asks_but_plain_questions_pass`, plus updated isolation and reset tests.
 2. **The "no openings" alert now follows the requested dates** (`scripts/results.js`, wording only). On turn 5 it said "No openings this week" although the question was about Friday and Dr. Menon has a Monday opening. It now says "No openings for your dates" when the member asked for specific dates, matching the range line above it. Checked with the scripted model; the live screenshot `p4-live-04` was captured before this fix.
 3. **Driver and stub:** `backend/tests/live_conversation.py` (new) and Friday/distance parsing in the scripted stub (`e2e_stub_server.py`), test-only.
+4. **Session IDs removed from the saved results** (final checkpoint). The first versions of `live_conversation_results.json` and `live_conversation_rerun.json` recorded the browser's session IDs. They are now replaced by `idLength`, and the driver no longer records them. Those sessions existed only in the stopped server's memory and had expired.
 
 ## Screenshots (`design/reviews/phase-4/live/`)
 
@@ -79,7 +97,12 @@ Page times (question sent to answer rendered, including about 1 s of driver wait
 
 - **Groq rate limit.** On the current account, about ten calls in 70 seconds triggered Groq's per-minute limit. The app degraded correctly (offline notice, or verified facts only), but a member asking quick follow-ups would see it. A higher Groq tier, or a short back-off on Groq's 429, is needed before wider use.
 - **Which dates a refinement keeps.** After the named-doctor Friday question, "Only show ones within 2 km" kept Friday (the latest dates the member gave). That is defensible, but the note says only "your earlier dates"; the actual date is in the range line below it.
-- **Offline demonstration chips.** The labelled offline demonstration keeps its scripted follow-up chips, including "Compare these doctors". No context note is shown; clicking a chip sends a normal live question.
+- **Offline follow-up wording.** When a live conversation turn falls back to offline, two things still read as conversational:
+  - The labelled offline demonstration shows its scripted follow-up chips, including "Compare these doctors".
+  - The composer keeps "Ask a follow-up or start a new search" and the note that follow-ups can refer to earlier doctors.
+
+  No context note is shown and the offline demonstration doesn't use the conversation. A chip or follow-up sends a normal live question, which does use the conversation if the session is still active. The wording is accurate for the live conversation, but not for the offline demonstration itself. It was left unchanged because AI feature work is frozen.
+- **Call cap and client retries.** The cap counts the app's calls, not the Groq client's single internal retry on a failed request (see Call accounting).
 - **Pattern-based references.** Unusual phrasings aren't recognised as references and are answered as new questions, or, with no context, asked about.
 - **Dental answer status.** The re-run answer was "complete" rather than "partial", because retrieval returned passages above the threshold; the sentence correctly says the guide doesn't describe dental care, and no exclusion is claimed.
 - **One run.** Each question ran once (turns 7–8 twice); this is a demonstration, not a benchmark.

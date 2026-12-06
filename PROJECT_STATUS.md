@@ -11,7 +11,7 @@ Last updated: 6 December 2026 (Stage 3.5)
 | **3.3 Structured lookup and grounded generation (Groq)** | **Complete: 84 automated tests pass; live validation passed on all 10 questions after the approved corrections (28 Groq calls in total). Checkpoint committed locally; not pushed.** |
 | **3.4 FastAPI and frontend integration** | **Complete (commit `43c98fc`): 111 automated tests pass; live browser validation passed on all 4 questions (8 Groq calls, the approved maximum). Not pushed. Not ready for public deployment: see [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md).** |
 | **3.5 End-to-end UX evaluation** | **Complete: desktop and mobile journey evaluated with the scripted model (0 Groq calls) plus the Stage 3.4 live results; 2 critical demonstration issues fixed; 112 automated tests pass. See [design/UX_EVALUATION.md](design/UX_EVALUATION.md). Checkpoint committed locally; not pushed.** |
-| **4. LangGraph orchestration and conversation context** | **Complete: 141 automated tests pass; live 10-turn browser conversation passed every acceptance criterion (19 of 22 approved Groq calls). Report: [design/PHASE4_EVALUATION.md](design/PHASE4_EVALUATION.md)** |
+| **4. LangGraph orchestration and conversation context** | **Complete: 141 automated tests pass; live 10-turn browser conversation passed every acceptance criterion (19 of 22 approved Groq calls). Report: [design/PHASE4_EVALUATION.md](design/PHASE4_EVALUATION.md). Approved; AI feature development frozen** |
 
 ## Architecture (live flow; since Phase 4 run as a LangGraph graph in `backend/app/graph.py`, see Phase 4 below)
 
@@ -498,7 +498,12 @@ No console errors. Limitation: the scripted model doesn't read "Friday", so date
 ### Live validation (6 Dec 2026, real server and Groq, headless Chrome)
 Driver: `backend/tests/live_conversation.py`. Results: `backend/eval/live_conversation_results.json` and `live_conversation_rerun.json`; sanitized server log `live_conversation_server.log` (kept locally; `*.log` is gitignored); screenshots `design/reviews/phase-4/live/`.
 
-- **Budget:** `CARECOMPASS_LLM_CALL_LIMIT=22`. 19 calls used: 13 in the full run and 6 in a re-run of turns 1, 7 and 8. A second server with the limit set to 0 refused before calling Groq (`model_calls=0`, offline).
+- **Budget: cap respected.** `CARECOMPASS_LLM_CALL_LIMIT=22`, one server process for both runs.
+  - 19 calls counted: 13 in the full run and 6 in a re-run of turns 1, 7 and 8.
+  - Of these, 17 succeeded and 2 were rejected by Groq's rate limit.
+  - The Groq client allows one internal retry on a failed request (`max_retries=1`), so Groq received between 19 and 21 requests, all within 22.
+  - A second server with the limit set to 0 refused before calling Groq (`model_calls=0`, offline).
+  - No further Groq calls are approved.
 - **Passed:**
   - doctors carried through comparison, earliest and ordinal follow-ups
   - matches kept apart from the out-of-network alternative
@@ -513,7 +518,11 @@ Driver: `backend/tests/live_conversation.py`. Results: `backend/eval/live_conver
   - citation click opened the evidence panel
   - no console errors and no mobile overflow
   - the log contains no questions, symptoms, names, session IDs or key
-- **Groq rate limit:** in the first run, turns 7 and 8 hit Groq's per-minute limit (11 calls used, not our cap). Turn 7 showed the labelled offline notice with no context note and left the context unchanged; turn 8 fell back to verified facts only. Both passed when re-run with 25-second pauses.
+- **Groq rate limit and recovery:** in the first run, turns 7 and 8 hit Groq's per-minute limit (11 calls used, not our cap).
+  - Turn 7: rejected during understanding. The member saw the labelled offline notice, with no context note and no invented answer. The context was left unchanged and nothing was cached.
+  - Turn 8: rejected during generation. The member got verified facts only, labelled "Live · limited".
+  - Both turns passed when re-run with 25-second pauses. There is no automatic back-off yet.
+- **Session IDs:** the saved live results no longer contain session IDs (replaced by `idLength`; the driver no longer records them).
 - **Fixed during validation:**
   1. A reference with no earlier results now gets a clarification (above).
   2. The "no openings" alert says "No openings for your dates" when the member asked for specific dates. Before, it said "this week" even for a Friday question. Wording only, checked with the scripted model.
@@ -534,7 +543,13 @@ Driver: `backend/tests/live_conversation.py`. Results: `backend/eval/live_conver
 - **Temperature.** It is 0.2 for consistency, which is below Groq's recommended 0.5–0.7 for reasoning models. It is configurable (`GROQ_TEMPERATURE`).
 - **No offline understanding.** Without the LLM, questions can't be understood, so the pipeline returns `offline` and the API will show the labelled demonstration.
 - **Stage 3.4 items resolved.** Tool sources get per-response IDs, new `CIT-*` passages get citation numbers, an unavailable estimate shows "Estimate unavailable", and every response is labelled with its mode.
-- **Conversation memory (Phase 4).** Live answers now keep a small, deterministic per-session context (see Phase 4). It lives in one server process, is lost on restart and isn't tied to a signed-in member. It was validated live in one 10-turn conversation (see Phase 4). Groq's per-minute rate limit on the current account was reached at about ten calls in 70 seconds; quick follow-ups then degrade to the offline notice or to verified facts. After a named-doctor question, a refinement keeps that question's dates, and the note says only "your earlier dates". Reference resolution is pattern-based, so unusual phrasings ("the cheaper of the two hospitals' doctors") may not be recognised; those questions are answered on their own rather than guessed.
+- **Conversation memory (Phase 4).** Live answers now keep a small, deterministic per-session context (see Phase 4). It lives in one server process, is lost on restart and isn't tied to a signed-in member. It was validated live in one 10-turn conversation (see Phase 4). Groq's per-minute rate limit on the current account was reached at about ten calls in 70 seconds; quick follow-ups then degrade to the offline notice or to verified facts. After a named-doctor question, a refinement keeps that question's dates, and the note says only "your earlier dates".
+- **Offline follow-up wording (Phase 4, not fixed: AI feature work frozen).** When a live conversation turn falls back to offline, two things still read as conversational:
+  - the labelled offline demonstration's scripted follow-up chips (including "Compare these doctors")
+  - the composer's "Ask a follow-up" wording and its note about referring to earlier doctors
+
+  No context note is shown and the demonstration doesn't use the conversation; the next live question still does.
+- **Call cap and client retries (Phase 4).** `CARECOMPASS_LLM_CALL_LIMIT` counts the app's model calls, not the Groq client's single internal retry on a failed request. In the worst case Groq receives one extra request per failed call. Reference resolution is pattern-based, so unusual phrasings ("the cheaper of the two hospitals' doctors") may not be recognised; those questions are answered on their own rather than guessed.
 - **In-memory limits (Stage 3.4).** The rate limit and answer cache live in one server process and reset on restart. The rate limit is keyed by client IP, without trusted proxy headers. That is enough for a local demonstration, not for a multi-user or public deployment.
 - **Not deployable yet (Stage 3.4).** HTTPS, a shared rate limiter, a spending cap, a per-member cache, authentication, secrets management, monitoring and data-protection review are all required first. See [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md).
 - **Latency (Stage 3.4).** Live answers take about 3.5–7.5 s on the server (two model calls), with no streaming. The page shows a skeleton with no progress steps until the answer arrives.
