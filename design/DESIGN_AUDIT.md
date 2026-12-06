@@ -1,7 +1,7 @@
 # CareCompass AI — Design Consistency and UX Audit
 
 **Scope:** Screen 01 (homepage, `index.html`) and Screen 02 (generative results, `results.html`).
-**Baseline:** commit `423a0f0` on `main` (local only, not published).
+**Baseline:** commit `1c622b6` on `main` (local only, not published).
 **Date:** 5 December 2026
 **Status:** audit approved (sections 1–9, kept as written for the record). The refinement pass that followed is in **sections 10–15**: approved decisions, resolved and deferred findings, test results and screenshots. Awaiting final visual approval.
 

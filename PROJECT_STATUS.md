@@ -4,14 +4,14 @@ Last updated: 6 December 2026 (Phase 5.1)
 
 | Phase | State |
 |---|---|
-| 1–2. Frontend prototype (Screens 01–02) | Approved, committed (`c055771`) |
+| 1–2. Frontend prototype (Screens 01–02) | Approved, committed (`33a44fe`) |
 | Figma synchronization and prototype | Done; see [design/FIGMA_SYNC_STATUS.md](design/FIGMA_SYNC_STATUS.md) |
-| **3.1 Environment and synthetic knowledge base** | **Done** (commit `607c18e`) |
-| **3.2 Document ingestion and retrieval** | **Done** (commit `607c18e`) |
+| **3.1 Environment and synthetic knowledge base** | **Done** (commit `e00a3e2`) |
+| **3.2 Document ingestion and retrieval** | **Done** (commit `e00a3e2`) |
 | **3.3 Structured lookup and grounded generation (Groq)** | **Complete: 84 automated tests pass; live validation passed on all 10 questions after the approved corrections (28 Groq calls in total). Checkpoint committed locally; not pushed.** |
-| **3.4 FastAPI and frontend integration** | **Complete (commit `43c98fc`): 111 automated tests pass; live browser validation passed on all 4 questions (8 Groq calls, the approved maximum). Not pushed. Not ready for public deployment: see [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md).** |
+| **3.4 FastAPI and frontend integration** | **Complete (commit `36da167`): 111 automated tests pass; live browser validation passed on all 4 questions (8 Groq calls, the approved maximum). Not pushed. Not ready for public deployment: see [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md).** |
 | **3.5 End-to-end UX evaluation** | **Complete: desktop and mobile journey evaluated with the scripted model (0 Groq calls) plus the Stage 3.4 live results; 2 critical demonstration issues fixed; 112 automated tests pass. See [design/UX_EVALUATION.md](design/UX_EVALUATION.md). Checkpoint committed locally; not pushed.** |
-| **4. LangGraph orchestration and conversation context** | **Complete: 141 automated tests pass; live 10-turn browser conversation passed every acceptance criterion (19 of 22 approved Groq calls). Report: [design/PHASE4_EVALUATION.md](design/PHASE4_EVALUATION.md). Approved; AI feature development frozen. Commits `24e765f`, `6ab9b39` (history sanitized in Phase 5.1)** |
+| **4. LangGraph orchestration and conversation context** | **Complete: 141 automated tests pass; live 10-turn browser conversation passed every acceptance criterion (19 of 22 approved Groq calls). Report: [design/PHASE4_EVALUATION.md](design/PHASE4_EVALUATION.md). Approved; AI feature development frozen. Commits `4b6048d`, `ab8c157` (history sanitized in Phase 5.1)** |
 | **5.1 Portfolio publishing preparation** | **Approved: static GitHub Pages build, README, sanitized history, recoverable backup. 0 Groq calls** |
 | **5.2 Final publishing preparation** | **Ready, awaiting approval to push: static emergency guidance, GitHub no-reply email throughout history, README copyright and disclaimer, 145 automated tests pass. 0 Groq calls. Not pushed or deployed** |
 
@@ -542,7 +542,7 @@ Driver: `backend/tests/live_conversation.py`. Results: `backend/eval/live_conver
 
   The bundle still contains the expired session IDs, so it must stay local.
 - **History sanitized.** The Phase 4 commit was the only commit containing session IDs (13 expired IDs in two live result files). It was rebuilt with the redacted files, keeping its authors, dates and messages. The final checkpoint commit has exactly the same files as before.
-  - New hashes: `0b406ce` → `24e765f` and `d863008` → `6ab9b39`.
+  - The two Phase 4 commits got new hashes. After the Phase 5.2 email rewrite (below), they are `4b6048d` and `ab8c157`.
   - Old objects were pruned from the repository; `git fsck` passes.
   - A scan of every blob in the history (11 commits, 252 blobs) found no session IDs, API key, `gsk_` strings or private keys. The only environment file ever committed is `.env.example` (empty key).
 

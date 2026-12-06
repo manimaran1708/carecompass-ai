@@ -1,6 +1,6 @@
 # CareCompass AI: end-to-end UX evaluation (Stage 3.5)
 
-6 December 2026 · Prototype with fictional data · Evaluated at commit `43c98fc` plus the Stage 3.5 fixes below
+6 December 2026 · Prototype with fictional data · Evaluated at commit `36da167` plus the Stage 3.5 fixes below
 
 ## Scope and method
 

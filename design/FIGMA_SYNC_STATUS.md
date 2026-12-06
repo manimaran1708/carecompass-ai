@@ -2,7 +2,7 @@
 
 - **File:** https://www.figma.com/design/wx53NKxHRn82ZEF5qCjwqI (existing personal file; no new file created)
 - **Account:** verified with whoami (personal Gmail, Mani Maran's team, `team::1302565764981836388`)
-- **Source of truth:** frontend at commit `c055771`
+- **Source of truth:** frontend at commit `33a44fe`
 - **Scope:** reduced because of the usage limit. Design-system components and desktop results come first. Mobile screens, product strategy and prototype connections are deferred.
 
 ## Pages
