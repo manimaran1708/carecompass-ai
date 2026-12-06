@@ -22,8 +22,11 @@ PRESENTATION = {
     "compare_providers": ("comparison_table", ["comparison_table", "provider_cards"]),
 }
 FOLLOW_UPS = {  # existing scenario keys, so the current UI can run them
-    "provider": [("Compare these doctors", "compare_providers"), ("Explain my referral requirement", "explain_referral"),
-                 ("Show earlier appointments", "earlier_appointments")],
+    # Live answers have no conversation memory, so each label is a complete question on its own
+    # ("Compare these doctors" would imply the previous answer is remembered).
+    "provider": [("Compare in-network cardiologists", "compare_providers"),
+                 ("Explain my referral requirement", "explain_referral"),
+                 ("Find the earliest cardiology appointment", "earlier_appointments")],
     "policy": [("Find a cardiologist", "find_cardiologist"), ("Explain my referral requirement", "explain_referral")],
     "clarify": [("Find a cardiologist", "find_cardiologist"), ("Does my insurance cover cardiology?", "coverage_check")],
 }

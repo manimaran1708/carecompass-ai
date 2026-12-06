@@ -101,6 +101,13 @@ class Api(unittest.TestCase):
         self.assertIn("CIT-RG-8", body["response"]["summary"]["citationIds"])
         self.assertNotIn("contractErrors", body)
 
+    def test_follow_ups_are_standalone_questions(self):
+        # Live answers have no conversation memory, so no follow-up may lean on the previous answer.
+        from backend.app import contract
+        for kind, items in contract.FOLLOW_UPS.items():
+            for label, _ in items:
+                self.assertNotRegex(label.lower(), r"\b(these|this|those|them|earlier|more|again)\b", (kind, label))
+
     def test_emergency_needs_no_llm(self):
         r = client(fake_llm({})).post("/api/answer", json={"query": "I have chest pain right now"})
         self.assertEqual(r.json()["mode"], "emergency")

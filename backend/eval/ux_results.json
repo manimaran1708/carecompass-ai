@@ -1,0 +1,227 @@
+{
+  "answer": {
+    "modeTags": [
+      "Live",
+      "Live"
+    ],
+    "groups": [
+      [
+        "In your network",
+        2
+      ],
+      [
+        "Out-of-network alternative",
+        1
+      ]
+    ],
+    "sentences": [
+      {
+        "text": "Consultations with in-network specialists, including cardiology, are covered under the outpatient benefit when the member has a valid referral on file.",
+        "citations": [
+          "1"
+        ]
+      },
+      {
+        "text": "A referral from your primary care physician is required before your first visit to a cardiologist.",
+        "citations": [
+          "3"
+        ]
+      },
+      {
+        "text": "Dr. Ananya Rao, Cardiology (General), Lakeview Heart Clinic, Indiranagar: 1.8 km away, in network, referral required.",
+        "citations": [
+          "tool:TOOL-DIR"
+        ]
+      }
+    ],
+    "loading": [],
+    "composerNote": "Answers are generated from fictional plan documents and data. Each question is answered on its own; earlier answers aren't remembered. Always confirm coverage with your plan."
+  },
+  "composer": {
+    "placeholder": "Ask a new question",
+    "label": "Ask a new question"
+  },
+  "a11yDesktop": {
+    "focusable": 28,
+    "unnamed": [],
+    "unlabelled": [],
+    "dupIds": [],
+    "imgsWithoutAlt": 0,
+    "headingLevels": "23312344434444",
+    "headingSkips": 0,
+    "liveRegion": true,
+    "skipLink": true,
+    "lang": "en"
+  },
+  "firstTab": "Skip to results",
+  "firstTabFocusVisible": {
+    "el": "Skip to results",
+    "outline": true,
+    "boxShadow": true
+  },
+  "citationKeyboard": {
+    "focused": "Source 1: Member Benefits Guide, page 12",
+    "afterEnter": {
+      "open": true,
+      "hl": "ev-CIT-MBG-12",
+      "focus": "in panel"
+    },
+    "afterClose": {
+      "open": false,
+      "focus": "Source 1: Member Benefits Guide, page 12"
+    }
+  },
+  "table": {
+    "headers": [
+      "Select to compare",
+      "Doctor",
+      "Network",
+      "Earliest availability",
+      "Distance",
+      "Estimated member cost",
+      "Referral",
+      "Action"
+    ],
+    "rows": [
+      "In your network (2)",
+      "VMDr. Vikram MenonCardiology · Heart rhy",
+      "ARDr. Ananya RaoCardiology · GeneralClos",
+      "Out-of-network alternative (1) — Doesn't",
+      "STDr. Sarah ThomasCardiology · GeneralOu"
+    ],
+    "caption": "Comparison of 3 cardiologists, grouped by network. Sortable columns have buttons in their headers."
+  },
+  "sortedByCost": [
+    null,
+    "₹500",
+    "₹500",
+    null,
+    "₹1,800"
+  ],
+  "compare": {
+    "button": "Show all doctors",
+    "rows": 3,
+    "view": "true"
+  },
+  "costDrawer": {
+    "title": "Request an appointment with Dr. Sarah Thomas",
+    "cost": "₹1,800Out-of-network estimateAdditional estimated cost: +₹1,300 vs in-network copay",
+    "how": [
+      "Sample listed fee₹4,500",
+      "Coinsurance40% (Copayment Schedule, page 4)",
+      "DeductibleAssumed already met",
+      "Estimated member cost₹1,800 (40% × ₹4,500)"
+    ],
+    "warning": "Out of networkDr. Sarah Thomas isn't in your plan's network, so your estimated member cost is higher than the in-network copay.",
+    "focusInDrawer": true
+  },
+  "drawerEscape": {
+    "open": false,
+    "focus": "Request appointment with Dr. Sarah Thomas"
+  },
+  "appointment": {
+    "reviewDisabledBeforeChoice": null,
+    "review": "Review your appointment requestCheck the details. Nothing is sent until you select Send request. This is a simulated request: no appointment will be booked.DoctorDr. Vikram Menon · Cardiology · Heart rhythmClinicNorthside Cardiac Centre, Domlur, BengaluruDateMonday, 7 DecemberTime9:00 am ISTTime zoneIndia Standard Time (UTC+5:30)Network statusIn networkEstimated member cost₹500In-network copayRefe",
+    "done": "1 of 3 VMRequest an appointment with Dr. Vikram MenonCardiology · Heart rhythmIn network3.4 km awaySoonest Simulated request submittedPrototype only: no appointment has been booked and no one was contacted. A real service would show how the clinic responds to your request.DoctorDr. Vikram MenonClinicNorthside Cardiac Centre, DomlurDate and timeMon, 7 Dec · 9:00 am ISTEstimated member cost₹500In-network copayRequest referenceSIM-771913Next step: referralGet a referral from your primary care physi",
+    "threadRecord": "Simulated request submittedDr",
+    "bookedWording": false
+  },
+  "followUps": [
+    "Compare in-network cardiologists",
+    "Explain my referral requirement",
+    "Find the earliest cardiology appointment"
+  ],
+  "followUpTurn": {
+    "turns": 2,
+    "intent": "Explain a benefit rule",
+    "modeTags": [
+      "Live",
+      "Live"
+    ],
+    "sentences": 2,
+    "contextNote": null
+  },
+  "console1": [],
+  "dental": {
+    "alerts": [
+      {
+        "kind": "warning",
+        "title": "Partial answer",
+        "text": "Not found in your plan documents: dental cleaning."
+      }
+    ],
+    "sentences": [
+      {
+        "text": "Information about dental cleaning is not available in your plan documents.",
+        "citations": []
+      }
+    ],
+    "benefits": 0,
+    "exclusionWording": []
+  },
+  "rateLimited": {
+    "intent": "Not identified",
+    "progress": "Not answered",
+    "alerts": [
+      {
+        "kind": "error",
+        "title": "Too many questions in a short time",
+        "text": "Please wait about 60 seconds, then try again."
+      }
+    ],
+    "retry": true,
+    "demoShown": false
+  },
+  "afterRetry": {
+    "modeTags": [
+      "Live",
+      "Live"
+    ],
+    "alerts": [],
+    "doctors": 3
+  },
+  "offline": {
+    "modeTags": [
+      "Offline demo",
+      "Offline demo"
+    ],
+    "alerts": [
+      {
+        "kind": "info",
+        "title": "Live answers are unavailable",
+        "text": "The AI service didn't respond. This is a prepared demonstration answer from fictional data, not a live answer."
+      }
+    ]
+  },
+  "console2": [],
+  "mobile": {
+    "overflow": false,
+    "a11y": {
+      "focusable": 23,
+      "unnamed": [],
+      "unlabelled": [],
+      "dupIds": [],
+      "imgsWithoutAlt": 0,
+      "headingLevels": "12344434444",
+      "headingSkips": 0,
+      "liveRegion": true,
+      "skipLink": true,
+      "lang": "en"
+    },
+    "modeTags": [
+      "Live",
+      "Live"
+    ],
+    "evidence": {
+      "open": true,
+      "overflow": false
+    },
+    "evidenceAfterEscape": false,
+    "drawer": {
+      "open": true,
+      "width": 390,
+      "overflow": false
+    }
+  },
+  "console3": []
+}

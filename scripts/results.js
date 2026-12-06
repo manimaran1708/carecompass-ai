@@ -381,6 +381,7 @@
     if (out.kind === "error") {
       turn.apiError = out;
       hideSteps(turn, "Not answered");
+      turn.intentLabel.textContent = "Not identified";   // don't leave "Working…" on an unanswered question
       renderResponse(turn);
       return;
     }
@@ -390,6 +391,7 @@
       turn.apiError = { title: "This answer couldn't be displayed", retry: true,
         text: "Something went wrong while preparing this answer, so nothing is shown rather than something unchecked. Please try again." };
       hideSteps(turn, "Not answered");
+      turn.intentLabel.textContent = "Not identified";   // don't leave "Working…" on an unanswered question
       renderResponse(turn);
       return;
     }
@@ -1651,7 +1653,11 @@
     const badge = document.querySelector(".app-header__proto");
     if (badge?.lastChild?.nodeType === Node.TEXT_NODE) badge.lastChild.textContent = " Prototype · fictional data ";
     const note = document.querySelector(".composer__note");
-    if (note) note.textContent = "Answers are generated from fictional plan documents and data. Always confirm coverage with your plan.";
+    if (note) note.textContent = "Answers are generated from fictional plan documents and data. Each question is answered on its own; earlier answers aren't remembered. Always confirm coverage with your plan.";
+    // No conversation memory: don't invite follow-ups that depend on an earlier answer.
+    els.input.placeholder = "Ask a new question";
+    const inputLabel = document.querySelector('label[for="composer-input"]');
+    if (inputLabel) inputLabel.textContent = "Ask a new question";
     const simNote = document.querySelector(".sim-controls__note");
     if (simNote) simNote.textContent = "“Successful results” sends your question to the live assistant. The other options show prepared demonstration states from fictional data.";
   }

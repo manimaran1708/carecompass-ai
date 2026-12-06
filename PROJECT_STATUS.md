@@ -1,6 +1,6 @@
 # CareCompass AI: project status
 
-Last updated: 6 December 2026 (Stage 3.4)
+Last updated: 6 December 2026 (Stage 3.5)
 
 | Phase | State |
 |---|---|
@@ -9,8 +9,8 @@ Last updated: 6 December 2026 (Stage 3.4)
 | **3.1 Environment and synthetic knowledge base** | **Done** (commit `607c18e`) |
 | **3.2 Document ingestion and retrieval** | **Done** (commit `607c18e`) |
 | **3.3 Structured lookup and grounded generation (Groq)** | **Complete: 84 automated tests pass; live validation passed on all 10 questions after the approved corrections (28 Groq calls in total). Checkpoint committed locally; not pushed.** |
-| **3.4 FastAPI and frontend integration** | **Complete: 111 automated tests pass; live browser validation passed on all 4 questions (8 Groq calls, the approved maximum). Checkpoint committed locally; not pushed. Not ready for public deployment: see [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md).** |
-| 3.5 Full testing | Not started |
+| **3.4 FastAPI and frontend integration** | **Complete (commit `43c98fc`): 111 automated tests pass; live browser validation passed on all 4 questions (8 Groq calls, the approved maximum). Not pushed. Not ready for public deployment: see [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md).** |
+| **3.5 End-to-end UX evaluation** | **Complete: desktop and mobile journey evaluated with the scripted model (0 Groq calls) plus the Stage 3.4 live results; 2 critical demonstration issues fixed; 112 automated tests pass. See [design/UX_EVALUATION.md](design/UX_EVALUATION.md). Checkpoint committed locally; not pushed.** |
 | 4. LangGraph orchestration | Not started |
 
 ## Architecture (live flow, `backend/app/pipeline.py`)
@@ -372,6 +372,33 @@ In addition:
 
   On the mobile pass it re-asks a question only when the answer was cached, so it never spends extra model calls.
 
+## Stage 3.5: end-to-end UX evaluation
+
+Full report: [design/UX_EVALUATION.md](design/UX_EVALUATION.md).
+
+- **Method.** `backend/tests/ux_check.py` drove the real server, pipeline and page with the scripted model in headless Chrome, with real keyboard events, at 1440×1000 and 390×844. Results: `backend/eval/ux_results.json`. Live behaviour comes from the Stage 3.4 run. **Groq calls: 0.**
+- **Passed:**
+  - cards, table, sorting and comparison
+  - numbered and tool citations, and the evidence panel
+  - cost transparency (out-of-network estimate, deductible assumption)
+  - the simulated appointment request, with no booking language
+  - missing coverage evidence shown as "not found in your plan documents", never as an exclusion, and with no benefit cards
+  - rate-limit and outage recovery
+  - keyboard paths: skip link, citation by Enter, focus return from the panel and the drawer
+  - an automated accessibility sweep (names, labels, IDs, headings, alt text, live region)
+  - mobile layout
+  - no console errors
+- **Fixed (critical demonstration issues only):**
+  1. Live follow-up chips and the composer implied conversation memory. The chips are now standalone questions ("Compare in-network cardiologists", "Find the earliest cardiology appointment"). The composer says "Ask a new question" and that earlier answers aren't remembered. Covered by a test.
+  2. After a rate-limited or undisplayable response, the intent chip kept saying "Working…". It now says "Not identified".
+- **Not fixed (non-blocking, listed in the report):**
+  - a less specific group label in compare-only view
+  - the drawer cost-row alignment
+  - the rate-limit text ignores `Retry-After`
+  - live latency without streaming
+- **Portfolio screenshots:** 8 listed in the report, in `design/reviews/stage-3.5/`.
+- **Tests:** 112 automated tests, all passing.
+
 ## Known limitations and open items
 
 - **Symptom wording.** "I have chest pain right now" scores at most 0.196 against every passage, and the emergency section isn't in the top 5. Emergencies need a fixed safety rule in Stage 3.3 (always show the 112 guidance) and must not depend on retrieval.
@@ -387,7 +414,7 @@ In addition:
 - **Temperature.** It is 0.2 for consistency, which is below Groq's recommended 0.5–0.7 for reasoning models. It is configurable (`GROQ_TEMPERATURE`).
 - **No offline understanding.** Without the LLM, questions can't be understood, so the pipeline returns `offline` and the API will show the labelled demonstration.
 - **Stage 3.4 items resolved.** Tool sources get per-response IDs, new `CIT-*` passages get citation numbers, an unavailable estimate shows "Estimate unavailable", and every response is labelled with its mode.
-- **No conversation memory (Stage 3.4).** Each live question is answered on its own. Follow-ups such as "Compare these doctors" are sent as new questions, so they don't use the doctors selected in an earlier answer. The offline demonstration keeps its scripted context notes.
+- **No conversation memory (Stage 3.4; signposted in Stage 3.5).** Each live question is answered on its own. Since Stage 3.5, live follow-up chips are complete questions and the composer says that earlier answers aren't remembered. The offline demonstration keeps its scripted context notes. Per-session state is a Phase 4 item.
 - **In-memory limits (Stage 3.4).** The rate limit and answer cache live in one server process and reset on restart. The rate limit is keyed by client IP, without trusted proxy headers. That is enough for a local demonstration, not for a multi-user or public deployment.
 - **Not deployable yet (Stage 3.4).** HTTPS, a shared rate limiter, a spending cap, a per-member cache, authentication, secrets management, monitoring and data-protection review are all required first. See [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md).
 - **Latency (Stage 3.4).** Live answers take about 3.5–7.5 s on the server (two model calls), with no streaming. The page shows a skeleton with no progress steps until the answer arrives.
@@ -404,6 +431,7 @@ In addition:
 .venv\Scripts\python -m unittest backend.tests.test_kb backend.tests.test_retrieval backend.tests.test_safety backend.tests.test_tools backend.tests.test_generation backend.tests.test_understanding backend.tests.test_pipeline backend.tests.test_server
 .venv\Scripts\python backend\scripts\serve.py           # http://127.0.0.1:8000/  (live answers; uses Groq)
 .venv\Scripts\python backend\tests\e2e_stub_server.py   # http://127.0.0.1:8765/  (scripted model, no Groq calls)
+.venv\Scripts\python backend\tests\ux_check.py --base http://127.0.0.1:8765   # Stage 3.5 UX journey (needs the stub server)
 .venv\Scripts\python backend\tests\browser_check.py --base http://127.0.0.1:8765 --out backend\eval\browser_mock_results.json --shots design\reviews\stage-3.4\mocked --prefix mock "question" ...
 .venv\Scripts\python backend\scripts\check_groq.py   # after adding GROQ_API_KEY to .env
 .venv\Scripts\python backend\scripts\live_eval.py
