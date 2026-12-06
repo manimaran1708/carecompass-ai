@@ -68,6 +68,12 @@ def main() -> None:
     write("policy-parameters.json", {
         "notice": NOTICE,
         "parameters": {
+            "inNetworkSpecialistConsultationCovered": {
+                "value": True,
+                "documentId": "DOC-MBG-2026", "page": 12, "section": "4.2 Specialist consultations",
+                "quote": "Consultations with in-network specialists, including cardiology, are covered under the "
+                         "outpatient benefit when the member has a valid referral on file.",
+            },
             "inNetworkSpecialistCopay": {
                 "value": {"amount": 500, "currency": "INR"},
                 "documentId": "DOC-CPS-2026", "page": 4, "section": "Table 2 — Outpatient specialist visits",

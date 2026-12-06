@@ -1,6 +1,13 @@
 {
   "notice": "Synthetic, fictional data for a UX portfolio prototype. Not real providers, plans, prices or policies.",
   "parameters": {
+    "inNetworkSpecialistConsultationCovered": {
+      "value": true,
+      "documentId": "DOC-MBG-2026",
+      "page": 12,
+      "section": "4.2 Specialist consultations",
+      "quote": "Consultations with in-network specialists, including cardiology, are covered under the outpatient benefit when the member has a valid referral on file."
+    },
     "inNetworkSpecialistCopay": {
       "value": {
         "amount": 500,

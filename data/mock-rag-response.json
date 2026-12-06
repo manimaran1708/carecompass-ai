@@ -56,7 +56,7 @@
       "kind": "tool_result",
       "title": "Appointment availability",
       "tool": "scheduling.get_open_slots",
-      "excerpt": "Open consultation slots between 7 and 11 Dec 2026 (IST). Days with no open slots are shown as full. Slots are held for 10 minutes once selected.",
+      "excerpt": "Open consultation slots between 7 and 11 Dec 2026 (IST). Days with no open slots are shown as full. Selecting a time does not reserve an appointment. All appointment requests in this demonstration are simulated and are not confirmed bookings.",
       "retrievedAt": "2026-12-07T07:59:44+05:30"
     }
   ],

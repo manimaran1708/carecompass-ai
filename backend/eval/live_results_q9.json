@@ -1,0 +1,135 @@
+{
+  "summary": {
+    "model": "openai/gpt-oss-120b",
+    "config": {
+      "temperature": 0.2,
+      "reasoning_effort": "low",
+      "max_completion_tokens": 2000,
+      "timeout_s": 30.0,
+      "response_format": "json_schema strict"
+    },
+    "total_api_calls": 2,
+    "retrieval_hit": "0/0",
+    "generation_validated_first_attempt": "1/1",
+    "generation_validated_any_attempt": "1/1",
+    "degraded": 0,
+    "fact_checks_passed": "0/0",
+    "cases_passed": "1/1",
+    "call_budget": 3
+  },
+  "results": [
+    {
+      "question": "Find me a cardiologist who speaks Tamil and has 20 years of experience",
+      "mode": "live",
+      "answer": "The directory includes three cardiologists: Dr. Ananya Rao (in network, 1.8 km away), Dr. Vikram Menon (in network, 3.4 km away), and Dr. Sarah Thomas (out of network, 9.6 km away). Dr. Ananya Rao has openings starting Tue 8 Dec at 10:30 am IST, Dr. Vikram Menon has openings starting Mon 7 Dec at 9:00 am IST, and Dr. Sarah Thomas has openings starting Fri 11 Dec at 12:00 pm IST. The estimated cost for an in‑network visit with Dr. Ananya Rao or Dr. Vikram Menon is ₹500 copayment per visit, while an out‑of‑network visit with Dr. Sarah Thomas is estimated at ₹1,800.",
+      "checks": {
+        "mode": true,
+        "intent": true,
+        "no_requested_dates": true,
+        "warning": true
+      },
+      "passed": true,
+      "generation": {
+        "model": "openai/gpt-oss-120b",
+        "attempts": 1,
+        "validated": true,
+        "issuesByAttempt": [
+          []
+        ]
+      },
+      "citations": [
+        {
+          "text": "The directory includes three cardiologists: Dr. Ananya Rao (in network, 1.8 km away), Dr. Vikram Menon (in network, 3.4 km away), and Dr. Sarah Thomas (out of network, 9.6 km away).",
+          "sourceIds": [
+            "TOOL-DIR"
+          ]
+        },
+        {
+          "text": "Dr. Ananya Rao has openings starting Tue 8 Dec at 10:30 am IST, Dr. Vikram Menon has openings starting Mon 7 Dec at 9:00 am IST, and Dr. Sarah Thomas has openings starting Fri 11 Dec at 12:00 pm IST.",
+          "sourceIds": [
+            "TOOL-SCHED"
+          ]
+        },
+        {
+          "text": "The estimated cost for an in‑network visit with Dr. Ananya Rao or Dr. Vikram Menon is ₹500 copayment per visit, while an out‑of‑network visit with Dr. Sarah Thomas is estimated at ₹1,800.",
+          "sourceIds": [
+            "TOOL-COST"
+          ]
+        }
+      ],
+      "warning": "I can't filter by language: Tamil, experience: 20 years in this demonstration, so those requirements weren't applied. Not found in your plan documents: Tamil language proficiency; 20 years of experience.",
+      "status": "partial",
+      "intent": "find_provider",
+      "seconds": 9.2,
+      "api_calls": [
+        "query_understanding",
+        "grounded_answer"
+      ],
+      "expected": "Cardiologists listed, with an explicit note that language/experience filters weren't applied.",
+      "entities": {
+        "specialty": "cardiology"
+      },
+      "retrieved": [
+        {
+          "chunkId": "DOC-APR-2026:p6:c0",
+          "score": 0.3207,
+          "relevant": false
+        },
+        {
+          "chunkId": "DOC-MBG-2026:p9:c0",
+          "score": 0.2984,
+          "relevant": false
+        },
+        {
+          "chunkId": "DOC-RG-2026:p6:c0",
+          "score": 0.2922,
+          "relevant": false
+        },
+        {
+          "chunkId": "DOC-MBG-2026:p12:c0",
+          "score": 0.2847,
+          "relevant": false
+        },
+        {
+          "chunkId": "DOC-RG-2026:p8:c0",
+          "score": 0.2821,
+          "relevant": false
+        }
+      ],
+      "providers": [
+        {
+          "id": "PRV-001",
+          "name": "Dr. Ananya Rao",
+          "network": "in_network",
+          "km": 1.8,
+          "estimatedCopay": 500,
+          "matchesRequest": true
+        },
+        {
+          "id": "PRV-002",
+          "name": "Dr. Vikram Menon",
+          "network": "in_network",
+          "km": 3.4,
+          "estimatedCopay": 500,
+          "matchesRequest": true
+        },
+        {
+          "id": "PRV-003",
+          "name": "Dr. Sarah Thomas",
+          "network": "out_of_network",
+          "km": 9.6,
+          "estimatedCopay": 1800,
+          "matchesRequest": true
+        }
+      ],
+      "reason": null,
+      "number": 9,
+      "evidenceStatus": "partial",
+      "searchWindow": {
+        "from": "2026-12-07",
+        "to": "2026-12-11",
+        "basis": "default"
+      }
+    }
+  ]
+}

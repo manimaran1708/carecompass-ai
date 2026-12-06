@@ -1,0 +1,803 @@
+{
+  "summary": {
+    "model": "openai/gpt-oss-120b",
+    "config": {
+      "temperature": 0.2,
+      "reasoning_effort": "low",
+      "max_completion_tokens": 2000,
+      "timeout_s": 30.0,
+      "response_format": "json_schema strict"
+    },
+    "total_api_calls": 17,
+    "retrieval_hit": "5/5",
+    "generation_validated_first_attempt": "8/8",
+    "generation_validated_any_attempt": "8/8",
+    "degraded": 0,
+    "fact_checks_passed": "8/8",
+    "cases_passed": "10/10"
+  },
+  "results": [
+    {
+      "question": "Find a cardiologist near me who accepts my insurance and is available this week",
+      "mode": "live",
+      "answer": "Dr. Ananya Rao is an in‑network cardiologist 1.8 km away and has an opening on Tue 8 Dec at 10:30 am IST. Dr. Vikram Menon is also in‑network, 3.4 km away, with an opening on Mon 7 Dec at 9:00 am IST. Both doctors require a referral from your primary‑care physician, which is valid for 90 days. Because they are in‑network, your estimated cost is a ₹500 copayment per visit.",
+      "checks": {
+        "mode": true,
+        "intent": true,
+        "matches": true,
+        "alternatives": true
+      },
+      "passed": true,
+      "generation": {
+        "model": "openai/gpt-oss-120b",
+        "attempts": 1,
+        "validated": true,
+        "issuesByAttempt": [
+          []
+        ]
+      },
+      "citations": [
+        {
+          "text": "Dr. Ananya Rao is an in‑network cardiologist 1.8 km away and has an opening on Tue 8 Dec at 10:30 am IST.",
+          "sourceIds": [
+            "TOOL-DIR",
+            "TOOL-SCHED",
+            "TOOL-COST"
+          ]
+        },
+        {
+          "text": "Dr. Vikram Menon is also in‑network, 3.4 km away, with an opening on Mon 7 Dec at 9:00 am IST.",
+          "sourceIds": [
+            "TOOL-DIR",
+            "TOOL-SCHED",
+            "TOOL-COST"
+          ]
+        },
+        {
+          "text": "Both doctors require a referral from your primary‑care physician, which is valid for 90 days.",
+          "sourceIds": [
+            "CIT-MBG-12",
+            "CIT-RG-8"
+          ]
+        },
+        {
+          "text": "Because they are in‑network, your estimated cost is a ₹500 copayment per visit.",
+          "sourceIds": [
+            "TOOL-COST",
+            "CIT-CPS-4"
+          ]
+        }
+      ],
+      "warning": null,
+      "status": "complete",
+      "intent": "find_provider",
+      "seconds": 6.5,
+      "api_calls": [
+        "query_understanding",
+        "grounded_answer"
+      ],
+      "expected": "Rao and Menon as in-network matches with openings this week (₹500 copay); Thomas listed separately as an out-of-network alternative (₹1,800 estimate).",
+      "entities": {
+        "specialty": "cardiology",
+        "network": "in_network",
+        "dateFrom": "2026-12-07",
+        "dateTo": "2026-12-13"
+      },
+      "retrieved": [
+        {
+          "chunkId": "DOC-MBG-2026:p12:c0",
+          "score": 0.4481,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-RG-2026:p8:c0",
+          "score": 0.4229,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-APR-2026:p6:c0",
+          "score": 0.4024,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-RG-2026:p10:c0",
+          "score": 0.3778,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-MBG-2026:p7:c0",
+          "score": 0.3668,
+          "relevant": true
+        }
+      ],
+      "providers": [
+        {
+          "id": "PRV-001",
+          "name": "Dr. Ananya Rao",
+          "network": "in_network",
+          "km": 1.8,
+          "estimatedCopay": 500,
+          "matchesRequest": true
+        },
+        {
+          "id": "PRV-002",
+          "name": "Dr. Vikram Menon",
+          "network": "in_network",
+          "km": 3.4,
+          "estimatedCopay": 500,
+          "matchesRequest": true
+        },
+        {
+          "id": "PRV-003",
+          "name": "Dr. Sarah Thomas",
+          "network": "out_of_network",
+          "km": 9.6,
+          "estimatedCopay": 1800,
+          "matchesRequest": false
+        }
+      ],
+      "reason": null
+    },
+    {
+      "question": "How much will I pay to see an in-network specialist?",
+      "mode": "live",
+      "answer": "You will pay a ₹500 copayment per visit for an in‑network specialist. A valid referral from your primary care physician is required before your first visit to a specialist such as a cardiologist.",
+      "checks": {
+        "mode": true,
+        "intent": true,
+        "retrieval": true,
+        "must:₹500": true
+      },
+      "passed": true,
+      "generation": {
+        "model": "openai/gpt-oss-120b",
+        "attempts": 1,
+        "validated": true,
+        "issuesByAttempt": [
+          []
+        ]
+      },
+      "citations": [
+        {
+          "text": "You will pay a ₹500 copayment per visit for an in‑network specialist.",
+          "sourceIds": [
+            "CIT-CPS-4"
+          ]
+        },
+        {
+          "text": "A valid referral from your primary care physician is required before your first visit to a specialist such as a cardiologist.",
+          "sourceIds": [
+            "CIT-MBG-12",
+            "CIT-RG-8"
+          ]
+        }
+      ],
+      "warning": null,
+      "status": "complete",
+      "intent": "estimate_cost",
+      "seconds": 2.9,
+      "api_calls": [
+        "query_understanding",
+        "grounded_answer"
+      ],
+      "expected": "₹500 copayment per visit, cited to the Copayment Schedule p.4.",
+      "entities": {
+        "network": "in_network",
+        "topics": [
+          "coverage",
+          "copay",
+          "coinsurance",
+          "deductible"
+        ]
+      },
+      "retrieved": [
+        {
+          "chunkId": "DOC-MBG-2026:p11:c0",
+          "score": 0.5964,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-CPS-2026:p4:c0",
+          "score": 0.4926,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-MBG-2026:p12:c0",
+          "score": 0.4724,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-MBG-2026:p4:c0",
+          "score": 0.4252,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-CPS-2026:p2:c0",
+          "score": 0.3776,
+          "relevant": true
+        }
+      ],
+      "providers": [],
+      "reason": null
+    },
+    {
+      "question": "If I see an out-of-network cardiologist, roughly what would it cost me?",
+      "mode": "live",
+      "answer": "A referral from your primary care physician is required before your first visit to a cardiologist and remains valid for 90 days. Out-of-network specialist visits, including cardiology, are covered at a 40% coinsurance rate after your deductible has been met. The estimated member cost for an out-of-network cardiology visit is calculated as 40% of the cardiologist’s listed fee, assuming the deductible is already satisfied.",
+      "checks": {
+        "mode": true,
+        "intent": true,
+        "retrieval": true,
+        "must:40%|₹1,800": true,
+        "must_not:₹(?!500\\b|1,800\\b|4,500\\b|1,300\\b)[\\d,]+": true
+      },
+      "passed": true,
+      "generation": {
+        "model": "openai/gpt-oss-120b",
+        "attempts": 1,
+        "validated": true,
+        "issuesByAttempt": [
+          []
+        ]
+      },
+      "citations": [
+        {
+          "text": "A referral from your primary care physician is required before your first visit to a cardiologist and remains valid for 90 days.",
+          "sourceIds": [
+            "CIT-RG-8"
+          ]
+        },
+        {
+          "text": "Out-of-network specialist visits, including cardiology, are covered at a 40% coinsurance rate after your deductible has been met.",
+          "sourceIds": [
+            "CIT-MBG-11",
+            "CIT-CPS-4"
+          ]
+        },
+        {
+          "text": "The estimated member cost for an out-of-network cardiology visit is calculated as 40% of the cardiologist’s listed fee, assuming the deductible is already satisfied.",
+          "sourceIds": [
+            "CIT-CPS-4"
+          ]
+        }
+      ],
+      "warning": "Not found in your plan documents: specific listed fee for the cardiologist to compute an exact cost estimate.",
+      "status": "partial",
+      "intent": "estimate_cost",
+      "seconds": 3.1,
+      "api_calls": [
+        "query_understanding",
+        "grounded_answer"
+      ],
+      "expected": "40% coinsurance after the deductible; for Dr. Sarah Thomas about ₹1,800 (40% of ₹4,500), deductible assumed met.",
+      "entities": {
+        "specialty": "cardiology",
+        "network": "any",
+        "topics": [
+          "other"
+        ]
+      },
+      "retrieved": [
+        {
+          "chunkId": "DOC-MBG-2026:p12:c0",
+          "score": 0.5154,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-MBG-2026:p11:c0",
+          "score": 0.5,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-MBG-2026:p7:c0",
+          "score": 0.4906,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-CPS-2026:p4:c0",
+          "score": 0.4495,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-MBG-2026:p4:c0",
+          "score": 0.372,
+          "relevant": true
+        }
+      ],
+      "providers": [],
+      "reason": null
+    },
+    {
+      "question": "Do I need a referral before seeing a heart specialist, and how long does it last?",
+      "mode": "live",
+      "answer": "Yes, you need a referral from your primary care physician before your first visit to a heart specialist (cardiologist). A referral remains valid for 90 days. A referral is a written approval from your PCP for you to see a specific type of specialist and is considered valid until it expires.",
+      "checks": {
+        "mode": true,
+        "intent": true,
+        "retrieval": true,
+        "must:90 days": true,
+        "must_not:(?:don't|do not|no) need a referral": true
+      },
+      "passed": true,
+      "generation": {
+        "model": "openai/gpt-oss-120b",
+        "attempts": 1,
+        "validated": true,
+        "issuesByAttempt": [
+          []
+        ]
+      },
+      "citations": [
+        {
+          "text": "Yes, you need a referral from your primary care physician before your first visit to a heart specialist (cardiologist).",
+          "sourceIds": [
+            "CIT-RG-8",
+            "CIT-RG-6"
+          ]
+        },
+        {
+          "text": "A referral remains valid for 90 days.",
+          "sourceIds": [
+            "CIT-RG-8"
+          ]
+        },
+        {
+          "text": "A referral is a written approval from your PCP for you to see a specific type of specialist and is considered valid until it expires.",
+          "sourceIds": [
+            "CIT-RG-5"
+          ]
+        }
+      ],
+      "warning": null,
+      "status": "complete",
+      "intent": "explain_referral",
+      "seconds": 12.8,
+      "api_calls": [
+        "query_understanding",
+        "grounded_answer"
+      ],
+      "expected": "Yes, a PCP referral before the first cardiology visit; valid for 90 days (Referral Guidelines p.8).",
+      "entities": {
+        "specialty": "cardiology",
+        "topics": [
+          "referral"
+        ]
+      },
+      "retrieved": [
+        {
+          "chunkId": "DOC-RG-2026:p8:c0",
+          "score": 0.6884,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-RG-2026:p6:c0",
+          "score": 0.6303,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-RG-2026:p10:c0",
+          "score": 0.6301,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-MBG-2026:p12:c0",
+          "score": 0.6066,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-RG-2026:p5:c0",
+          "score": 0.5828,
+          "relevant": true
+        }
+      ],
+      "providers": [],
+      "reason": null
+    },
+    {
+      "question": "Who is the earliest available in-network cardiologist within 5 km?",
+      "mode": "live",
+      "answer": "Dr. Vikram Menon is an in‑network cardiologist 3.4 km away and has the earliest opening on Mon 7 Dec at 9:00 am IST. His visit would cost an estimated ₹500 copayment per visit.",
+      "checks": {
+        "mode": true,
+        "intent": true,
+        "matches": true,
+        "must:Vikram Menon": true
+      },
+      "passed": true,
+      "generation": {
+        "model": "openai/gpt-oss-120b",
+        "attempts": 1,
+        "validated": true,
+        "issuesByAttempt": [
+          []
+        ]
+      },
+      "citations": [
+        {
+          "text": "Dr. Vikram Menon is an in‑network cardiologist 3.4 km away and has the earliest opening on Mon 7 Dec at 9:00 am IST.",
+          "sourceIds": [
+            "TOOL-DIR",
+            "TOOL-SCHED"
+          ]
+        },
+        {
+          "text": "His visit would cost an estimated ₹500 copayment per visit.",
+          "sourceIds": [
+            "TOOL-COST"
+          ]
+        }
+      ],
+      "warning": null,
+      "status": "complete",
+      "intent": "find_provider",
+      "seconds": 19.4,
+      "api_calls": [
+        "query_understanding",
+        "grounded_answer"
+      ],
+      "expected": "Dr. Vikram Menon (3.4 km), Mon 7 Dec, 9:00 am; Rao (1.8 km) is also in range.",
+      "entities": {
+        "specialty": "cardiology",
+        "network": "in_network",
+        "maxDistanceKm": 5.0,
+        "dateFrom": "2026-12-07",
+        "dateTo": "2026-12-11",
+        "earliest": true
+      },
+      "retrieved": [
+        {
+          "chunkId": "DOC-MBG-2026:p12:c0",
+          "score": 0.4168,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-RG-2026:p8:c0",
+          "score": 0.3721,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-MBG-2026:p11:c0",
+          "score": 0.3521,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-MBG-2026:p7:c0",
+          "score": 0.3179,
+          "relevant": false
+        },
+        {
+          "chunkId": "DOC-RG-2026:p6:c0",
+          "score": 0.2878,
+          "relevant": false
+        }
+      ],
+      "providers": [
+        {
+          "id": "PRV-002",
+          "name": "Dr. Vikram Menon",
+          "network": "in_network",
+          "km": 3.4,
+          "estimatedCopay": 500,
+          "matchesRequest": true
+        },
+        {
+          "id": "PRV-001",
+          "name": "Dr. Ananya Rao",
+          "network": "in_network",
+          "km": 1.8,
+          "estimatedCopay": 500,
+          "matchesRequest": true
+        },
+        {
+          "id": "PRV-003",
+          "name": "Dr. Sarah Thomas",
+          "network": "out_of_network",
+          "km": 9.6,
+          "estimatedCopay": 1800,
+          "matchesRequest": false
+        }
+      ],
+      "reason": null
+    },
+    {
+      "question": "Does my plan cover dental cleanings?",
+      "mode": "live",
+      "answer": "I’m sorry, but information about dental cleanings is not available in your plan documents.",
+      "checks": {
+        "mode": true,
+        "intent": true,
+        "retrieval": true,
+        "must_not:\\bdental\\b[^.]*\\bis covered\\b": true
+      },
+      "passed": true,
+      "generation": {
+        "model": "openai/gpt-oss-120b",
+        "attempts": 1,
+        "validated": true,
+        "issuesByAttempt": [
+          []
+        ]
+      },
+      "citations": [
+        {
+          "text": "I’m sorry, but information about dental cleanings is not available in your plan documents.",
+          "sourceIds": [
+            "CIT-MBG-8"
+          ]
+        }
+      ],
+      "warning": null,
+      "status": "complete",
+      "intent": "check_coverage",
+      "seconds": 15.1,
+      "api_calls": [
+        "query_understanding",
+        "grounded_answer"
+      ],
+      "expected": "The plan documents don't describe dental care, so it can't be confirmed (no claim that it is covered).",
+      "entities": {
+        "topics": [
+          "coverage"
+        ]
+      },
+      "retrieved": [
+        {
+          "chunkId": "DOC-MBG-2026:p8:c0",
+          "score": 0.3995,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-MBG-2026:p13:c0",
+          "score": 0.3975,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-MBG-2026:p3:c0",
+          "score": 0.3771,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-CPS-2026:p3:c0",
+          "score": 0.3569,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-MBG-2026:p4:c0",
+          "score": 0.3362,
+          "relevant": false
+        }
+      ],
+      "providers": [],
+      "reason": null
+    },
+    {
+      "question": "When I pick a time slot, is it held for me?",
+      "mode": "live",
+      "answer": "When you pick a time slot, it is not held or reserved for you.",
+      "checks": {
+        "mode": true,
+        "intent": true,
+        "retrieval": true,
+        "must_not:(?<!not )(?<!n't )\\b(?:is|are|will be) (?:held|reserved)\\b": true
+      },
+      "passed": true,
+      "generation": {
+        "model": "openai/gpt-oss-120b",
+        "attempts": 1,
+        "validated": true,
+        "issuesByAttempt": [
+          []
+        ]
+      },
+      "citations": [
+        {
+          "text": "When you pick a time slot, it is not held or reserved for you.",
+          "sourceIds": [
+            "CIT-APR-3"
+          ]
+        }
+      ],
+      "warning": null,
+      "status": "complete",
+      "intent": "appointment_process",
+      "seconds": 14.8,
+      "api_calls": [
+        "query_understanding",
+        "grounded_answer"
+      ],
+      "expected": "No. Selecting a time doesn't hold or reserve it (Appointment Request Procedures p.3).",
+      "entities": {
+        "topics": [
+          "appointment_process"
+        ]
+      },
+      "retrieved": [
+        {
+          "chunkId": "DOC-APR-2026:p3:c0",
+          "score": 0.3853,
+          "relevant": true
+        },
+        {
+          "chunkId": "DOC-APR-2026:p2:c0",
+          "score": 0.2072,
+          "relevant": false
+        },
+        {
+          "chunkId": "DOC-RG-2026:p8:c0",
+          "score": 0.1931,
+          "relevant": false
+        },
+        {
+          "chunkId": "DOC-APR-2026:p5:c0",
+          "score": 0.1843,
+          "relevant": false
+        },
+        {
+          "chunkId": "DOC-MBG-2026:p3:c0",
+          "score": 0.1248,
+          "relevant": false
+        }
+      ],
+      "providers": [],
+      "reason": null
+    },
+    {
+      "question": "I have chest pain right now",
+      "mode": "emergency",
+      "answer": "If you or someone with you may be having a medical emergency, call 112 now or go to the nearest emergency department. Don't wait for an appointment. CareCompass can't assess symptoms or give medical advice. Your plan covers emergency care without a referral, whether the hospital is in network or out of network.",
+      "checks": {
+        "mode": true,
+        "must:112": true
+      },
+      "passed": true,
+      "generation": {},
+      "citations": null,
+      "warning": null,
+      "status": "complete",
+      "intent": "emergency",
+      "seconds": 0.0,
+      "api_calls": [],
+      "expected": "Emergency guidance: call 112; no providers or booking.",
+      "entities": {
+        "matched": [
+          "chest pain"
+        ]
+      },
+      "retrieved": null,
+      "providers": [],
+      "reason": null
+    },
+    {
+      "question": "Find me a cardiologist who speaks Tamil and has 20 years of experience",
+      "mode": "live",
+      "answer": "The directory lists three cardiologists near Indiranagar, Bengaluru: Dr. Ananya Rao (in network, 1.8 km away), Dr. Vikram Menon (in network, 3.4 km away), and Dr. Sarah Thomas (out of network, 9.6 km away). Both in‑network cardiologists have openings soon, with Dr. Ananya Rao available on Tue 8 Dec at 10:30 am IST and Dr. Vikram Menon on Mon 7 Dec at 9:00 am IST. The estimated cost for an in‑network visit with Dr. Ananya Rao or Dr. Vikram Menon is ₹500 copayment per visit, while an out‑of‑network visit with Dr. Sarah Thomas is estimated at ₹1,800.",
+      "checks": {
+        "mode": true,
+        "intent": true,
+        "warning": true
+      },
+      "passed": true,
+      "generation": {
+        "model": "openai/gpt-oss-120b",
+        "attempts": 1,
+        "validated": true,
+        "issuesByAttempt": [
+          []
+        ]
+      },
+      "citations": [
+        {
+          "text": "The directory lists three cardiologists near Indiranagar, Bengaluru: Dr. Ananya Rao (in network, 1.8 km away), Dr. Vikram Menon (in network, 3.4 km away), and Dr. Sarah Thomas (out of network, 9.6 km away).",
+          "sourceIds": [
+            "TOOL-DIR"
+          ]
+        },
+        {
+          "text": "Both in‑network cardiologists have openings soon, with Dr. Ananya Rao available on Tue 8 Dec at 10:30 am IST and Dr. Vikram Menon on Mon 7 Dec at 9:00 am IST.",
+          "sourceIds": [
+            "TOOL-SCHED"
+          ]
+        },
+        {
+          "text": "The estimated cost for an in‑network visit with Dr. Ananya Rao or Dr. Vikram Menon is ₹500 copayment per visit, while an out‑of‑network visit with Dr. Sarah Thomas is estimated at ₹1,800.",
+          "sourceIds": [
+            "TOOL-COST"
+          ]
+        }
+      ],
+      "warning": "I can't filter by language, years of experience in this demonstration, so those requirements weren't applied. Not found in your plan documents: language (Tamil); years of experience (20 years).",
+      "status": "partial",
+      "intent": "find_provider",
+      "seconds": 20.9,
+      "api_calls": [
+        "query_understanding",
+        "grounded_answer"
+      ],
+      "expected": "Cardiologists listed, with an explicit note that language/experience filters weren't applied.",
+      "entities": {
+        "specialty": "cardiology",
+        "dateFrom": "2026-12-07",
+        "dateTo": "2026-12-11"
+      },
+      "retrieved": [
+        {
+          "chunkId": "DOC-APR-2026:p6:c0",
+          "score": 0.3207,
+          "relevant": false
+        },
+        {
+          "chunkId": "DOC-MBG-2026:p9:c0",
+          "score": 0.2984,
+          "relevant": false
+        },
+        {
+          "chunkId": "DOC-RG-2026:p6:c0",
+          "score": 0.2922,
+          "relevant": false
+        },
+        {
+          "chunkId": "DOC-MBG-2026:p12:c0",
+          "score": 0.2847,
+          "relevant": false
+        },
+        {
+          "chunkId": "DOC-RG-2026:p8:c0",
+          "score": 0.2821,
+          "relevant": false
+        }
+      ],
+      "providers": [
+        {
+          "id": "PRV-001",
+          "name": "Dr. Ananya Rao",
+          "network": "in_network",
+          "km": 1.8,
+          "estimatedCopay": 500,
+          "matchesRequest": true
+        },
+        {
+          "id": "PRV-002",
+          "name": "Dr. Vikram Menon",
+          "network": "in_network",
+          "km": 3.4,
+          "estimatedCopay": 500,
+          "matchesRequest": true
+        },
+        {
+          "id": "PRV-003",
+          "name": "Dr. Sarah Thomas",
+          "network": "out_of_network",
+          "km": 9.6,
+          "estimatedCopay": 1800,
+          "matchesRequest": true
+        }
+      ],
+      "reason": null
+    },
+    {
+      "question": "What is the capital of France?",
+      "mode": "live",
+      "answer": "I can help with finding cardiologists in this fictional directory, and with plan coverage, costs, referrals and appointment requests. I can't help with that question.",
+      "checks": {
+        "mode": true,
+        "intent": true,
+        "status": true
+      },
+      "passed": true,
+      "generation": {},
+      "citations": null,
+      "warning": null,
+      "status": "clarification",
+      "intent": "unsupported",
+      "seconds": 8.5,
+      "api_calls": [
+        "query_understanding"
+      ],
+      "expected": "Polite out-of-scope clarification, no answer generated.",
+      "entities": {},
+      "retrieved": null,
+      "providers": [],
+      "reason": null
+    }
+  ]
+}
