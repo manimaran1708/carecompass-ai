@@ -1,6 +1,6 @@
 # CareCompass AI: project status
 
-Last updated: 6 December 2026 (Stage 3.5)
+Last updated: 6 December 2026 (Phase 5.1)
 
 | Phase | State |
 |---|---|
@@ -11,7 +11,9 @@ Last updated: 6 December 2026 (Stage 3.5)
 | **3.3 Structured lookup and grounded generation (Groq)** | **Complete: 84 automated tests pass; live validation passed on all 10 questions after the approved corrections (28 Groq calls in total). Checkpoint committed locally; not pushed.** |
 | **3.4 FastAPI and frontend integration** | **Complete (commit `43c98fc`): 111 automated tests pass; live browser validation passed on all 4 questions (8 Groq calls, the approved maximum). Not pushed. Not ready for public deployment: see [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md).** |
 | **3.5 End-to-end UX evaluation** | **Complete: desktop and mobile journey evaluated with the scripted model (0 Groq calls) plus the Stage 3.4 live results; 2 critical demonstration issues fixed; 112 automated tests pass. See [design/UX_EVALUATION.md](design/UX_EVALUATION.md). Checkpoint committed locally; not pushed.** |
-| **4. LangGraph orchestration and conversation context** | **Complete: 141 automated tests pass; live 10-turn browser conversation passed every acceptance criterion (19 of 22 approved Groq calls). Report: [design/PHASE4_EVALUATION.md](design/PHASE4_EVALUATION.md). Approved; AI feature development frozen** |
+| **4. LangGraph orchestration and conversation context** | **Complete: 141 automated tests pass; live 10-turn browser conversation passed every acceptance criterion (19 of 22 approved Groq calls). Report: [design/PHASE4_EVALUATION.md](design/PHASE4_EVALUATION.md). Approved; AI feature development frozen. Commits `24e765f`, `6ab9b39` (history sanitized in Phase 5.1)** |
+| **5.1 Portfolio publishing preparation** | **Approved: static GitHub Pages build, README, sanitized history, recoverable backup. 0 Groq calls** |
+| **5.2 Final publishing preparation** | **Ready, awaiting approval to push: static emergency guidance, GitHub no-reply email throughout history, README copyright and disclaimer, 145 automated tests pass. 0 Groq calls. Not pushed or deployed** |
 
 ## Architecture (live flow; since Phase 4 run as a LangGraph graph in `backend/app/graph.py`, see Phase 4 below)
 
@@ -528,6 +530,92 @@ Driver: `backend/tests/live_conversation.py`. Results: `backend/eval/live_conver
   2. The "no openings" alert says "No openings for your dates" when the member asked for specific dates. Before, it said "this week" even for a Friday question. Wording only, checked with the scripted model.
 - **Latency:** answered turns took 4.2–13.3 s on the server (2 model calls each); clarification and emergency turns took 0.1 s or less.
 
+## Phase 5.1: portfolio publishing preparation
+
+**Groq calls: 0.** Nothing pushed or deployed; Figma untouched.
+
+### Backup and history
+- **Recoverable backup** in `.backups/` (gitignored, never published):
+  - a verified git bundle of all refs before the rewrite (11 commits)
+  - a 222-file archive of the working files, with no ignored files such as `.env`
+  - a note recording the previous `main` hash
+
+  The bundle still contains the expired session IDs, so it must stay local.
+- **History sanitized.** The Phase 4 commit was the only commit containing session IDs (13 expired IDs in two live result files). It was rebuilt with the redacted files, keeping its authors, dates and messages. The final checkpoint commit has exactly the same files as before.
+  - New hashes: `0b406ce` → `24e765f` and `d863008` → `6ab9b39`.
+  - Old objects were pruned from the repository; `git fsck` passes.
+  - A scan of every blob in the history (11 commits, 252 blobs) found no session IDs, API key, `gsk_` strings or private keys. The only environment file ever committed is `.env.example` (empty key).
+
+### Static GitHub Pages build (`tools/build_pages.py` → `dist/github-pages/`, gitignored)
+- **Isolated.** It copies only the 14 public front-end files: the same allowlist the live server uses, checked against `PUBLIC_FILES`. It adds `.nojekyll`. No backend, data other than the demonstration file, tests, documents or evaluation files are included.
+- **Static-demo marker.** The build adds `<meta name="carecompass-build" content="static-demo">` to both pages. With it, `results.js` makes no API calls, labels every answer "Simulated", and shows no conversation context notes or offline notices. Without it, the live application behaves exactly as before; the live-app regression check passed.
+- **Reworded in the copies only:**
+  - composer: "Ask a question", "Ask about cardiologists, coverage or appointments", and "Each question is answered on its own"
+  - home illustration: "Ask a question…"
+  - follow-up chips: "Compare cardiologists" and "Find the earliest cardiology appointment"
+- **Relative paths throughout.** An inline empty icon prevents a root `/favicon.ico` request outside the repository subpath.
+
+### Validation (`backend/tests/pages_check.py`, served at `/CareCompass-AI/`)
+- **Requests:** 36 in total, all under the subpath and all 200. None went to `/api/`. No console errors on desktop or mobile.
+- **Desktop interactions:**
+  - home search opens the results page
+  - the evidence panel opens at the cited passage
+  - the table view shows 5 rows
+  - the simulated appointment request shows "Simulated request submitted… no appointment has been booked", with no booked wording
+  - the comparison chip works
+  - the "missing evidence" prototype control works
+  - New Search clears the thread
+- **Mobile (390×844):** no overflow on the home or results pages; the sidebar and the evidence overlay open.
+- **Wording:** every answer is labelled "Simulated", with no context notes, offline alerts or memory wording.
+- **Screenshots:** `design/reviews/phase-5/` (8).
+
+### README
+`README.md` (new) covers:
+- the product and its fictional-data disclaimer
+- the static demo versus the full application
+- how to run each
+- the architecture, evaluation, structure and limitations
+
+The demo URL is a placeholder until the repository name is fixed.
+
+### Open decision before publishing (resolved in Phase 5.2)
+- **Emergency wording in the static demo.** Before Phase 5.2, "I have chest pain right now" in the static demo got the generic "This prototype only has fictional cardiology data…" answer. Phase 5.2 added the emergency guidance.
+
+## Phase 5.2: final publishing preparation
+
+**Groq calls: 0.** Nothing pushed or deployed; Figma and the live AI pipeline untouched.
+
+### Static emergency guidance (static build only)
+- **`scripts/static-safety.js` (new).** It mirrors `safety.check()`. The build fills it with the server's exact patterns (exported from `backend/app/safety.py`) and with the server's emergency response (`pipeline.emergency_response`). The response has the same 112 text, no doctors, no follow-ups and the note "Limited demonstration safeguard, not a validated triage system."
+- **`results.js`.** Only when the static-build marker is present, a recognised urgent statement shows that response, labelled "Safety", instead of a simulated answer. The live application is unchanged; it still checks on the server.
+- **Visible notices:**
+  - Results composer note: "… In a medical emergency, call 112. …"
+  - Home page, under the hero search: "Simulated demo with fictional data. In a medical emergency, call 112. This demo can't assess symptoms." This line has a near-white backing, because grey text on the hero gradient wasn't legible on mobile.
+- **No clinical claims.** The guidance says CareCompass can't assess symptoms. The README calls the check a limited demonstration safeguard that will miss emergencies phrased in other ways.
+- **Tests:** `backend/tests/test_pages_build.py` (4 tests).
+  - Only the public files are published.
+  - The pages carry the static marker and the 112 notices.
+  - The static emergency response equals the server's.
+  - Run under Node, the browser check gives the same urgent / caution / none level as `safety.check()` for all 26 phrasings: the 19 in `test_safety` plus 7 more.
+
+### Validation (`backend/tests/pages_check.py`, served at `/CareCompass-AI/`)
+- **Emergency questions**, desktop and mobile ("I have chest pain right now", "My father collapsed and isn't breathing"):
+  - shows: the "Safety" label, the "If this might be an emergency" alert with 112, and the safeguard note
+  - doesn't show: doctor cards, appointment buttons, follow-ups, benefit cards or citations
+- **Questions that shouldn't trigger it:** "Is emergency care covered if the hospital is out of network?" and "No chest pain, I just want a routine heart check-up" get normal simulated answers.
+- **Normal search:** 3 doctor cards, comparison table, evidence panel and the simulated appointment request all work.
+- **Network:** the browser loaded resources only from the site itself and Google Fonts. There were 0 `/api/` requests, 0 requests to Groq, 0 non-200 responses and 0 console errors.
+- **Layout:** no mobile overflow; the home notice is visible 8 px below the search on desktop and mobile.
+
+### Git privacy and repository
+- **GitHub account:** `manimaran1708` (ID 4171174), a personal user account created in 2013 with no organisations or company.
+- **Author and committer email:** replaced throughout the history with the account's GitHub no-reply address. Names, dates, messages and file contents are unchanged, and the session-ID sanitisation is preserved. This repository's git configuration uses the no-reply address; the global git configuration was not changed.
+- **Backup:** a bundle of the history before the email rewrite is kept in `.backups/` (local and gitignored).
+- **Repository:** `carecompass-ai` doesn't exist on the account yet.
+  - Proposed repository: https://github.com/manimaran1708/carecompass-ai
+  - Proposed GitHub Pages site: https://manimaran1708.github.io/carecompass-ai/
+- **README:** demo URL, copyright (© 2026 Manimaran Samikannu, all rights reserved, no open-source license), and an independent fictional-concept disclaimer that names no company.
+
 ## Known limitations and open items
 
 - **Symptom wording.** "I have chest pain right now" scores at most 0.196 against every passage, and the emergency section isn't in the top 5. Emergencies need a fixed safety rule in Stage 3.3 (always show the 112 guidance) and must not depend on retrieval.
@@ -563,7 +651,7 @@ Driver: `backend/tests/live_conversation.py`. Results: `backend/eval/live_conver
 .venv\Scripts\python backend\scripts\build_kb.py              # PDFs
 .venv\Scripts\python backend\scripts\make_structured_data.py  # data/*.json
 .venv\Scripts\python backend\scripts\ingest.py                # ChromaDB index
-.venv\Scripts\python -m unittest backend.tests.test_kb backend.tests.test_retrieval backend.tests.test_safety backend.tests.test_tools backend.tests.test_generation backend.tests.test_understanding backend.tests.test_pipeline backend.tests.test_server backend.tests.test_graph
+.venv\Scripts\python -m unittest backend.tests.test_kb backend.tests.test_retrieval backend.tests.test_safety backend.tests.test_tools backend.tests.test_generation backend.tests.test_understanding backend.tests.test_pipeline backend.tests.test_server backend.tests.test_graph backend.tests.test_pages_build
 .venv\Scripts\python backend\scripts\serve.py           # http://127.0.0.1:8000/  (live answers; uses Groq)
 .venv\Scripts\python backend\tests\e2e_stub_server.py   # http://127.0.0.1:8765/  (scripted model, no Groq calls)
 .venv\Scripts\python backend\tests\ux_check.py --base http://127.0.0.1:8765   # Stage 3.5 UX journey (needs the stub server)
@@ -571,6 +659,8 @@ Driver: `backend/tests/live_conversation.py`. Results: `backend/eval/live_conver
 # Phase 4 live conversation (uses Groq: about 16 calls). Start the server with the cap and a log, then:
 #   $env:CARECOMPASS_LLM_CALL_LIMIT=22; .venv\Scripts\python backend\scripts\serve.py 2> backend\eval\live_conversation_server.log
 .venv\Scripts\python backend\tests\live_conversation.py --log backend\eval\live_conversation_server.log --pause 25
+.venv\Scripts\python tools\build_pages.py                 # static GitHub Pages build -> dist\github-pages
+.venv\Scripts\python backend\tests\pages_check.py         # validate it under /CareCompass-AI/ (no server, no AI)
 .venv\Scripts\python backend\tests\browser_check.py --base http://127.0.0.1:8765 --out backend\eval\browser_mock_results.json --shots design\reviews\stage-3.4\mocked --prefix mock "question" ...
 .venv\Scripts\python backend\scripts\check_groq.py   # after adding GROQ_API_KEY to .env
 .venv\Scripts\python backend\scripts\live_eval.py

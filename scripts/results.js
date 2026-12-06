@@ -20,6 +20,9 @@
   "use strict";
 
   const DATA_URL = "data/mock-rag-response.json";
+  // Static portfolio build (GitHub Pages): no server, so no API calls, and every answer is a
+  // labelled simulation answered on its own. Set only by tools/build_pages.py; absent in the live app.
+  const STATIC_DEMO = document.querySelector('meta[name="carecompass-build"]')?.content === "static-demo";
   const API = { health: "api/health", answer: "api/answer", session: "api/session" };
   const API_TIMEOUT_MS = 60000;
   const MODE_TAG = { live: "Live", degraded: "Live · limited", emergency: "Safety", offline: "Offline demo", simulated: "Simulated" };
@@ -300,6 +303,9 @@
     const query = queryText.trim();
     if (!query) { els.input.focus(); return; }
     const m = mode || simMode();
+    // Static build: recognised urgent-symptom statements get emergency guidance only (same rules
+    // and wording as the server's safety check). The live app does this on the server instead.
+    if (STATIC_DEMO && globalThis.CareCompassStaticSafety?.check(query).level === "urgent") return showStaticEmergency(query);
     // Normal requests get a live answer when the API is up. The prototype controls
     // (empty, partial, missing evidence, tool failure) always show a simulated state.
     if (state.api.live && m === "normal") return runLive(query, scenario);
@@ -330,13 +336,27 @@
     turn.sort = p.defaultSort ? { ...p.defaultSort } : { key: null, direction: "ascending" };
   }
 
+  /* ---------- Static build: emergency guidance (no providers, booking or follow-ups) ---------- */
+  function showStaticEmergency(query) {
+    const resp = structuredClone(globalThis.CareCompassStaticSafety.response);
+    Object.assign(resp, { query, responseId: `STATIC-${state.seq + 1}` });
+    const turn = newTurn(query, resp, { mode: "emergency" });
+    pushTurn(turn);
+    resetShell(turn);
+    const items = [...turn.activity.querySelectorAll(".activity__item")];
+    resp.toolRuns.forEach((t, i) => setStep(items[i], t.status, t.note));
+    turn.activity.querySelector(".activity__progress").textContent = `${resp.toolRuns.length} of ${resp.toolRuns.length} steps complete`;
+    turn.activity.open = false;
+    renderResponse(turn);
+  }
+
   /* ---------- Demonstration answers (offline fallback and prototype controls) ---------- */
   async function runDemo(query, { scenario, mode, turnMode, reason = null, turn = null }) {
     const scenarioId = scenario && state.data.responses[scenario] ? scenario : routeQuery(query);
     const resp = applyMode(state.data.responses[scenarioId], mode);
 
     // Conversational context: "compare these" uses the doctors selected in the last provider result
-    const ctx = state.lastProviderTurn;
+    const ctx = STATIC_DEMO ? null : state.lastProviderTurn;   // the static build doesn't imply memory
     let contextNote = null;
     if (scenarioId === "compare_providers" && ctx && ctx.selected.size >= 2 && resp.status !== "no_results") {
       resp.providerIds = resp.providerIds.filter((id) => ctx.selected.has(id));
@@ -1731,7 +1751,8 @@
     $("plan-meta").textContent = `Member ${state.data.member.memberIdMasked} · ${state.data.member.searchArea}`;
     renderExamples();
     renderEvidence();
-    await checkApi();
+    if (STATIC_DEMO) state.api = { checked: true, live: false };   // no server to ask
+    else await checkApi();
 
     const params = new URLSearchParams(location.search);
     const scenario = params.get("scenario");

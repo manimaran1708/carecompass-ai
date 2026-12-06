@@ -42,3 +42,6 @@ coverage/
 
 # --- CareCompass backend (generated) ---
 backend/.chroma/
+
+# Local recovery backups (never published)
+.backups/

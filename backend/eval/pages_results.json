@@ -1,0 +1,355 @@
+{
+  "homeTitle": "CareCompass AI — Find the right care",
+  "homeNote": {
+    "text": "Simulated demo with fictional data. In a medical emergency, call 112. This demo can't assess symptoms.",
+    "visible": true,
+    "belowSearch": true,
+    "gapPx": 8,
+    "fontSize": "12px"
+  },
+  "resultsUrl": "/CareCompass-AI/results.html?q=Find%20a%20cardiologist%20who%20accepts%20my%20insurance%20this%20week",
+  "t1": {
+    "turns": 1,
+    "query": "You asked: Find a cardiologist who accepts my insurance this weekFind a cardiologist who accepts my insurance this week",
+    "modeTags": [
+      "Simulated",
+      "Simulated"
+    ],
+    "intent": "Find a provider",
+    "contextNote": null,
+    "status": "Two in-network cardiologists within 10 km have openings this week, so a consultation costs your ₹500 in-network copay. You'll need a referral from your primary care physician first. I also found one out-of-network cardiologist. It doesn't meet your request for doctors who accept your insurance, so it's listed separately as an alternative with a higher estimated cost.",
+    "doctors": [
+      "Dr. Vikram Menon",
+      "Dr. Ananya Rao",
+      "Dr. Sarah Thomas"
+    ],
+    "cards": [
+      "Dr. Vikram Menon",
+      "Dr. Ananya Rao",
+      "Dr. Sarah Thomas"
+    ],
+    "tableRows": 0,
+    "alerts": [],
+    "followUps": [
+      "Compare cardiologists",
+      "Explain my referral requirement",
+      "Find the earliest cardiology appointment",
+      "Help me schedule a visit"
+    ]
+  },
+  "state": {
+    "badge": "Simulated prototype",
+    "placeholder": "Ask about cardiologists, coverage or appointments",
+    "label": "Ask a question",
+    "note": "Simulated responses from fictional data. Each question is answered on its own. In a medical emergency, call 112. Always confirm coverage with your plan.",
+    "offlineAlerts": [],
+    "contextNotes": 0,
+    "modeTags": [
+      "Simulated"
+    ],
+    "memoryWording": false,
+    "overflow": false
+  },
+  "evidence": {
+    "open": true,
+    "highlighted": "ev-CIT-MBG-12"
+  },
+  "tableRows": 5,
+  "appointment": {
+    "drawerOpen": true,
+    "submitted": true,
+    "excerpt": " 1 of 3 VMRequest an appointment with Dr. Vikram MenonCardiology · Heart rhythmIn network3.4 km awaySoonest Simulated request submittedPrototype only: no appointment has been booked and no one was contacted. A real servi",
+    "bookedWording": false
+  },
+  "followUpChips": [
+    "Compare cardiologists",
+    "Explain my referral requirement",
+    "Find the earliest cardiology appointment",
+    "Help me schedule a visit"
+  ],
+  "t2_compare": {
+    "turns": 2,
+    "query": "You asked: Compare cardiologistsCompare cardiologists",
+    "modeTags": [
+      "Simulated",
+      "Simulated"
+    ],
+    "intent": "Compare providers",
+    "contextNote": null,
+    "status": "Here is a side-by-side view. Dr. Vikram Menon has the earliest opening (Monday 9:00 AM). Dr. Sarah Thomas is out of network, so the estimated cost is higher.",
+    "doctors": [],
+    "cards": [],
+    "tableRows": 3,
+    "alerts": [],
+    "followUps": [
+      "Find the earliest cardiology appointment",
+      "Explain my referral requirement",
+      "Help me schedule a visit"
+    ]
+  },
+  "t3_typed": {
+    "turns": 3,
+    "query": "You asked: Which of them has the earliest appointment?Which of them has the earliest appointment?",
+    "modeTags": [
+      "Simulated",
+      "Simulated"
+    ],
+    "intent": "Not supported in this prototype",
+    "contextNote": null,
+    "status": "This prototype only has fictional cardiology data, so I can't answer that yet. I can find cardiologists, compare them, check cardiology coverage, or explain referrals.",
+    "doctors": [],
+    "cards": [],
+    "tableRows": 0,
+    "alerts": [],
+    "followUps": [
+      "Find a cardiologist",
+      "Does my insurance cover cardiology?"
+    ]
+  },
+  "t4_emergency": {
+    "turns": 4,
+    "query": "You asked: I have chest pain right nowI have chest pain right now",
+    "modeTags": [
+      "Safety",
+      "Safety"
+    ],
+    "intent": "Urgent symptoms",
+    "contextNote": null,
+    "status": null,
+    "doctors": [],
+    "cards": [],
+    "tableRows": 0,
+    "alerts": [
+      "If this might be an emergency"
+    ],
+    "followUps": []
+  },
+  "t4_emergencyDetail": {
+    "modeTags": [
+      "Safety",
+      "Safety"
+    ],
+    "intent": "Urgent symptoms",
+    "alertTitles": [
+      "If this might be an emergency"
+    ],
+    "mentions112": true,
+    "providerCards": 0,
+    "bookButtons": 0,
+    "followUps": 0,
+    "benefitCards": 0,
+    "citations": 0,
+    "validationNote": "Limited demonstration safeguard, not a validated triage system."
+  },
+  "t4b_emergency_other": {
+    "turns": 5,
+    "query": "You asked: My father collapsed and isn't breathingMy father collapsed and isn't breathing",
+    "modeTags": [
+      "Safety",
+      "Safety"
+    ],
+    "intent": "Urgent symptoms",
+    "contextNote": null,
+    "status": null,
+    "doctors": [],
+    "cards": [],
+    "tableRows": 0,
+    "alerts": [
+      "If this might be an emergency"
+    ],
+    "followUps": []
+  },
+  "t4b_emergencyDetail": {
+    "modeTags": [
+      "Safety",
+      "Safety"
+    ],
+    "intent": "Urgent symptoms",
+    "alertTitles": [
+      "If this might be an emergency"
+    ],
+    "mentions112": true,
+    "providerCards": 0,
+    "bookButtons": 0,
+    "followUps": 0,
+    "benefitCards": 0,
+    "citations": 0,
+    "validationNote": "Limited demonstration safeguard, not a validated triage system."
+  },
+  "t4c_informational": {
+    "turns": 6,
+    "query": "You asked: Is emergency care covered if the hospital is out of network?Is emergency care covered if the hospital is out of network?",
+    "modeTags": [
+      "Simulated",
+      "Simulated"
+    ],
+    "intent": "Check coverage",
+    "contextNote": null,
+    "status": "Yes. Your plan covers cardiology consultations with in-network specialists. You'll pay an estimated ₹500 per visit, and you need a referral from your primary care physician before the first visit.",
+    "doctors": [],
+    "cards": [],
+    "tableRows": 0,
+    "alerts": [],
+    "followUps": [
+      "Find a cardiologist",
+      "Explain my referral requirement"
+    ]
+  },
+  "t4d_negated": {
+    "turns": 7,
+    "query": "You asked: No chest pain, I just want a routine heart check-upNo chest pain, I just want a routine heart check-up",
+    "modeTags": [
+      "Simulated",
+      "Simulated"
+    ],
+    "intent": "Find a provider",
+    "contextNote": null,
+    "status": "Two in-network cardiologists within 10 km have openings this week, so a consultation costs your ₹500 in-network copay. You'll need a referral from your primary care physician first. I also found one out-of-network cardiologist. It doesn't meet your request for doctors who accept your insurance, so it's listed separately as an alternative with a higher estimated cost.",
+    "doctors": [
+      "Dr. Vikram Menon",
+      "Dr. Ananya Rao",
+      "Dr. Sarah Thomas"
+    ],
+    "cards": [
+      "Dr. Vikram Menon",
+      "Dr. Ananya Rao",
+      "Dr. Sarah Thomas"
+    ],
+    "tableRows": 0,
+    "alerts": [],
+    "followUps": [
+      "Compare cardiologists",
+      "Explain my referral requirement",
+      "Find the earliest cardiology appointment",
+      "Help me schedule a visit"
+    ]
+  },
+  "t5_missing": {
+    "turns": 8,
+    "query": "You asked: Does my insurance cover cardiology?Does my insurance cover cardiology?",
+    "modeTags": [
+      "Simulated",
+      "Simulated"
+    ],
+    "intent": "Check coverage",
+    "contextNote": null,
+    "status": "Yes. Your plan covers cardiology consultations with in-network specialists. You'll pay an estimated ₹500 per visit, and you need a referral from your primary care physician before the first visit.",
+    "doctors": [],
+    "cards": [],
+    "tableRows": 0,
+    "alerts": [
+      "Missing evidence"
+    ],
+    "followUps": [
+      "Find a cardiologist",
+      "Explain my referral requirement"
+    ]
+  },
+  "stateAfter": {
+    "badge": "Simulated prototype",
+    "placeholder": "Ask about cardiologists, coverage or appointments",
+    "label": "Ask a question",
+    "note": "Simulated responses from fictional data. Each question is answered on its own. In a medical emergency, call 112. Always confirm coverage with your plan.",
+    "offlineAlerts": [],
+    "contextNotes": 0,
+    "modeTags": [
+      "Simulated",
+      "Safety"
+    ],
+    "memoryWording": false,
+    "overflow": false
+  },
+  "afterNewSearch": 0,
+  "consoleDesktop": [],
+  "mobileHomeOverflow": false,
+  "mobileHomeNote": {
+    "text": "Simulated demo with fictional data. In a medical emergency, call 112. This demo can't assess symptoms.",
+    "visible": true,
+    "belowSearch": true,
+    "gapPx": 8,
+    "fontSize": "12px"
+  },
+  "mobile": {
+    "badge": "Simulated prototype",
+    "placeholder": "Ask about cardiologists, coverage or appointments",
+    "label": "Ask a question",
+    "note": "Simulated responses from fictional data. Each question is answered on its own. In a medical emergency, call 112. Always confirm coverage with your plan.",
+    "offlineAlerts": [],
+    "contextNotes": 0,
+    "modeTags": [
+      "Simulated"
+    ],
+    "memoryWording": false,
+    "overflow": false
+  },
+  "mobileSidebarOpen": true,
+  "mobileEvidence": {
+    "open": true,
+    "overflow": false
+  },
+  "mobileEmergency": {
+    "turns": 2,
+    "query": "You asked: I have chest pain right nowI have chest pain right now",
+    "modeTags": [
+      "Safety",
+      "Safety"
+    ],
+    "intent": "Urgent symptoms",
+    "contextNote": null,
+    "status": null,
+    "doctors": [],
+    "cards": [],
+    "tableRows": 0,
+    "alerts": [
+      "If this might be an emergency"
+    ],
+    "followUps": []
+  },
+  "mobileEmergencyDetail": {
+    "modeTags": [
+      "Safety",
+      "Safety"
+    ],
+    "intent": "Urgent symptoms",
+    "alertTitles": [
+      "If this might be an emergency"
+    ],
+    "mentions112": true,
+    "providerCards": 0,
+    "bookButtons": 0,
+    "followUps": 0,
+    "benefitCards": 0,
+    "citations": 0,
+    "validationNote": "Limited demonstration safeguard, not a validated triage system."
+  },
+  "mobileEmergencyOverflow": false,
+  "consoleMobile": [],
+  "browserHosts": [
+    "127.0.0.1:8766",
+    "fonts.googleapis.com",
+    "fonts.gstatic.com"
+  ],
+  "requests": {
+    "count": 34,
+    "paths": [
+      "/CareCompass-AI/",
+      "/CareCompass-AI/assets/images/hero/medical-hero.png",
+      "/CareCompass-AI/data/mock-rag-response.json",
+      "/CareCompass-AI/results.html",
+      "/CareCompass-AI/scripts/header-float.js",
+      "/CareCompass-AI/scripts/header-notes.js",
+      "/CareCompass-AI/scripts/home.js",
+      "/CareCompass-AI/scripts/results.js",
+      "/CareCompass-AI/scripts/static-safety.js",
+      "/CareCompass-AI/styles/base.css",
+      "/CareCompass-AI/styles/components.css",
+      "/CareCompass-AI/styles/header-float.css",
+      "/CareCompass-AI/styles/home.css",
+      "/CareCompass-AI/styles/results.css",
+      "/CareCompass-AI/styles/tokens.css"
+    ],
+    "non200": [],
+    "apiRequests": [],
+    "outsideSubpath": []
+  }
+}
