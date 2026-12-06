@@ -36,7 +36,9 @@ def js_validate(result):
             "providers": merge(mock["providers"], result["providers"]),
             "benefits": merge(mock["benefits"], result["benefits"]),
             "responses": {**mock["responses"], "live": result["response"]}}
-    out = subprocess.run([NODE, str(ROOT / "backend/tests/js_contract_check.mjs")], input=json.dumps({"data": data, "key": "live"}),
+    live = {k: result[k] for k in ("mode", "response", "sources", "providers", "benefits")}
+    out = subprocess.run([NODE, str(ROOT / "backend/tests/js_contract_check.mjs")],
+                         input=json.dumps({"data": data, "key": "live", "live": live}),
                          capture_output=True, text=True, encoding="utf-8", check=True)
     return json.loads(out.stdout)
 
@@ -46,7 +48,7 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(result["contractErrors"], [])
         if NODE:
             errs = js_validate(result)
-            self.assertEqual(errs, {"data": [], "response": []})
+            self.assertEqual(errs, {"data": [], "response": [], "live": []})
 
     # --- combined provider + policy question --------------------------------
     def test_combined_question(self):
@@ -147,7 +149,20 @@ class Pipeline(unittest.TestCase):
         self.assertIn("dental cleanings", r["warning"])
         self.assertEqual(r["summary"]["sentences"][0]["sourceIds"], [])
         self.assertEqual(r["summary"]["citationIds"], [])
+        # cardiology benefit cards would read as an answer to the dental question (live finding, Stage 3.4)
+        self.assertEqual((r["benefitIds"], res["benefits"]), ([], []))
+        self.assertNotIn("benefits", r["blocks"])
         self.assertFrontendCompatible(res)
+
+    def test_unanswered_cardiology_question_keeps_benefit_cards(self):
+        llm = fake_llm({
+            "query_understanding": U(intent="check_coverage", specialty="cardiology", provider_lookup_needed=False,
+                                     policy_topics=["coverage"]),
+            "grounded_answer": A(("Information about cardiac rehabilitation is not available in your plan "
+                                  "documents.", ["CIT-MBG-8"]))})
+        res = pipeline.answer("Does my plan cover cardiac rehabilitation?", llm=llm)
+        self.assertEqual(res["response"]["grounding"]["evidenceStatus"], "missing")
+        self.assertTrue(res["benefits"])
 
     def test_absence_detection(self):
         yes = ["Information about dental cleanings is not available in your plan documents.",

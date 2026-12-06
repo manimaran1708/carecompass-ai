@@ -1,13 +1,18 @@
 /* ==========================================================================
-   CareCompass AI — Screen 02: Generative UI results (simulated)
+   CareCompass AI — Screen 02: Generative UI results
 
    Architecture
-   1. Data      data/mock-rag-response.json — structured responses, sources,
-                providers, benefits. Stand-in for a future Python/RAG/LangGraph
-                endpoint that returns the same shape.
-   2. Validate  validateResponse() checks shape + references before render.
-   3. Route     routeQuery() maps text to a mock scenario (simulated intent).
-   4. Render    A registry of renderers for predefined component types.
+   1. Live      POST api/answer (FastAPI, same origin) returns a grounded,
+                validated response in the same shape as the demonstration data.
+                Every live response says which mode produced it: live, degraded
+                (facts without an AI summary) or emergency (safety guidance).
+   2. Offline   data/mock-rag-response.json — prepared demonstration answers.
+                Used only when the API isn't reachable or can't answer, or when
+                a prototype control asks for a simulated state, and always
+                labelled as such: a demonstration answer is never shown as live.
+   3. Validate  validateResponse() checks shape + references before render.
+   4. Route     routeQuery() maps text to a demonstration scenario (offline only).
+   5. Render    A registry of renderers for predefined component types.
                 Everything is built with DOM APIs and textContent; model text
                 is never parsed as HTML.
    ========================================================================== */
@@ -15,6 +20,19 @@
   "use strict";
 
   const DATA_URL = "data/mock-rag-response.json";
+  const API = { health: "api/health", answer: "api/answer" };
+  const API_TIMEOUT_MS = 60000;
+  const MODE_TAG = { live: "Live", degraded: "Live · limited", emergency: "Safety", offline: "Offline demo", simulated: "Simulated" };
+  const UNMET_TEXT = { out_of_network: "not in your plan's network", beyond_distance: "farther than your maximum distance", no_openings: "no openings in the requested dates" };
+  const OFFLINE_REASON = {
+    not_configured: "The AI model isn't configured on this server.",
+    api_error: "The AI service didn't respond.", timeout: "The AI service took too long to respond.",
+    rate_limited: "The AI service is busy.", invalid_output: "The AI service returned an answer that couldn't be checked.",
+    unreachable: "The CareCompass server isn't reachable.", server_error: "The CareCompass server had a problem.",
+  };
+  // The live pipeline's steps, shown while a live answer is being prepared
+  const LIVE_STEPS = [["understand", "Understanding request"], ["coverage", "Searching plan documents"],
+    ["directory", "Searching provider directory"], ["availability", "Checking appointment availability"], ["prepare", "Preparing answer"]];
   const PRESENTATIONS = ["provider_cards", "comparison_table", "benefit_summary", "clarification"];
   const STATUSES = ["complete", "partial", "no_results", "clarification", "error"];
   const RUN_STATUSES = ["pending", "loading", "completed", "partial", "failed"];
@@ -32,6 +50,7 @@
 
   const state = {
     data: null,
+    api: { live: false, checked: false },   // set from api/health at boot
     sources: new Map(), providers: new Map(), benefits: new Map(),
     citationNumber: new Map(),
     turns: [],
@@ -107,8 +126,16 @@
   }
   // "This week" = Monday–Sunday containing the reference date (data.generatedAt),
   // so relative labels and the requested range come from one fictional "now".
+  // Live responses carry the dates the member asked for (entities.dateFrom/dateTo);
+  // with no requested dates there is no range, and openings are shown for the whole window.
   function requestedWeek(turn) {
-    if (!/this week/i.test(turn.resp.intent?.entities?.timeframe || "")) return null;
+    const e = turn.resp.intent?.entities || {};
+    if (e.dateFrom) {
+      const end = e.dateTo || e.dateFrom;
+      return { start: e.dateFrom, end, requested: true,
+        label: e.dateFrom === end ? dateFmt.format(dateAt(end)) : `${dateFmt.format(dateAt(e.dateFrom))} – ${dateFmt.format(dateAt(end))}` };
+    }
+    if (!/this week/i.test(e.timeframe || "")) return null;
     const ref = keyUTC(dayKey(state.data.generatedAt));
     const dow = (new Date(ref).getUTCDay() + 6) % 7;            // Monday = 0
     const start = ref - dow * 864e5, end = start + 6 * 864e5;
@@ -129,6 +156,10 @@
      --------------------------------------------------------------------- */
   const isStr = (v) => typeof v === "string" && v.trim().length > 0;
   const isArr = Array.isArray;
+  // Providers and benefits that came with a live response belong to that turn, so a later
+  // response (live or demonstration) never changes what an earlier turn shows.
+  const getProvider = (turn, id) => turn?.providers?.get(id) || state.providers.get(id);
+  const getBenefit = (turn, id) => turn?.benefits?.get(id) || state.benefits.get(id);
 
   function validateData(d) {
     const errs = [];
@@ -137,32 +168,58 @@
     if (!isArr(d.providers)) errs.push("providers must be an array");
     if (!isArr(d.benefits)) errs.push("benefits must be an array");
     if (!d.responses || typeof d.responses !== "object") errs.push("responses must be an object");
-    (d.providers || []).forEach((p, i) => {
-      for (const f of ["id", "name", "initials", "specialty", "clinic", "area", "network"]) if (!isStr(p[f])) errs.push(`providers[${i}].${f} missing`);
-      if (!["in_network", "out_of_network"].includes(p.network)) errs.push(`providers[${i}].network invalid`);
-      if (!p.estimatedCopay || typeof p.estimatedCopay.amount !== "number") errs.push(`providers[${i}].estimatedCopay invalid`);
-      // A coinsurance estimate must add up: rate × listed fee = the amount shown
-      const ce = p.costEstimate;
-      if (ce && (typeof ce.rate !== "number" || typeof ce.listedFee?.amount !== "number" ||
-          Math.round(ce.rate * ce.listedFee.amount) !== p.estimatedCopay?.amount)) errs.push(`providers[${i}].costEstimate does not match estimatedCopay`);
-      if (!isArr(p.availability)) errs.push(`providers[${i}].availability must be an array`);
-      else if (p.availability.some((iso) => !isStr(iso) || Number.isNaN(Date.parse(iso)))) errs.push(`providers[${i}].availability has an invalid time`);
-      if (p.focusAreas != null && (!isArr(p.focusAreas) || !p.focusAreas.every(isStr))) errs.push(`providers[${i}].focusAreas invalid`);
-      if (p.mapPosition != null && (typeof p.mapPosition.x !== "number" || typeof p.mapPosition.y !== "number")) errs.push(`providers[${i}].mapPosition invalid`);
-    });
+    (d.providers || []).forEach((p, i) => errs.push(...validateProvider(p, i)));
     const sc = d.scheduling;
     if (!sc || !/^\d{4}-\d{2}-\d{2}$/.test(sc.windowStart || "") || !/^\d{4}-\d{2}-\d{2}$/.test(sc.windowEnd || "") || !isStr(sc.timeZoneLabel)) errs.push("scheduling window invalid");
     if (!d.member || !isStr(d.member.planShortName)) errs.push("member.planShortName missing");
-    (d.sources || []).forEach((s, i) => {
-      if (!isStr(s.id) || !isStr(s.title) || !isStr(s.excerpt)) errs.push(`sources[${i}] incomplete`);
-      if (!["policy_document", "tool_result"].includes(s.kind)) errs.push(`sources[${i}].kind invalid`);
-    });
+    (d.sources || []).forEach((s, i) => errs.push(...validateSource(s, i)));
     return errs;
   }
 
-  function validateResponse(r) {
+  function validateSource(s, i) {
+    const errs = [];
+    if (!isStr(s.id) || !isStr(s.title) || !isStr(s.excerpt)) errs.push(`sources[${i}] incomplete`);
+    if (!["policy_document", "tool_result"].includes(s.kind)) errs.push(`sources[${i}].kind invalid`);
+    return errs;
+  }
+
+  function validateProvider(p, i) {
+    const errs = [];
+    for (const f of ["id", "name", "initials", "specialty", "clinic", "area", "network"]) if (!isStr(p[f])) errs.push(`providers[${i}].${f} missing`);
+    if (!["in_network", "out_of_network"].includes(p.network)) errs.push(`providers[${i}].network invalid`);
+    // A live estimate can be unavailable, but only with an explanation
+    if (p.estimatedCopay == null) { if (!isStr(p.costUnavailable)) errs.push(`providers[${i}].estimatedCopay invalid`); }
+    else if (typeof p.estimatedCopay.amount !== "number") errs.push(`providers[${i}].estimatedCopay invalid`);
+    // A coinsurance estimate must add up: rate × listed fee = the amount shown
+    const ce = p.costEstimate;
+    if (ce && (typeof ce.rate !== "number" || typeof ce.listedFee?.amount !== "number" ||
+        Math.round(ce.rate * ce.listedFee.amount) !== p.estimatedCopay?.amount)) errs.push(`providers[${i}].costEstimate does not match estimatedCopay`);
+    if (!isArr(p.availability)) errs.push(`providers[${i}].availability must be an array`);
+    else if (p.availability.some((iso) => !isStr(iso) || Number.isNaN(Date.parse(iso)))) errs.push(`providers[${i}].availability has an invalid time`);
+    if (p.focusAreas != null && (!isArr(p.focusAreas) || !p.focusAreas.every(isStr))) errs.push(`providers[${i}].focusAreas invalid`);
+    if (p.mapPosition != null && (typeof p.mapPosition.x !== "number" || typeof p.mapPosition.y !== "number")) errs.push(`providers[${i}].mapPosition invalid`);
+    return errs;
+  }
+
+  // A live API result: { mode, response, sources, providers, benefits }
+  function validateLive(res) {
+    const errs = [];
+    if (!res || typeof res !== "object") return ["Live result is not an object"];
+    if (!["live", "degraded", "emergency"].includes(res.mode)) errs.push(`mode "${res.mode}" not supported`);
+    for (const k of ["sources", "providers", "benefits"]) if (!isArr(res[k])) errs.push(`${k} must be an array`);
+    if (errs.length) return errs;
+    res.sources.forEach((s, i) => errs.push(...validateSource(s, i)));
+    res.providers.forEach((p, i) => errs.push(...validateProvider(p, i)));
+    res.benefits.forEach((b, i) => { if (!isStr(b.id) || !isStr(b.label) || !isArr(b.citationIds)) errs.push(`benefits[${i}] incomplete`); });
+    for (const s of res.response?.summary?.sentences || []) if (typeof s.text !== "string" || !isArr(s.sourceIds)) errs.push("summary sentence invalid");
+    return errs;
+  }
+
+  // `turn` (optional) supplies the providers and benefits that came with a live response.
+  function validateResponse(r, turn) {
     const errs = [];
     if (!r || typeof r !== "object") return ["Response missing"];
+    const hasBenefit = (id) => !!getBenefit(turn, id), hasProvider = (id) => !!getProvider(turn, id);
     if (!isStr(r.responseId)) errs.push("responseId missing");
     if (!STATUSES.includes(r.status)) errs.push(`status "${r.status}" not supported`);
     if (!r.intent || !isStr(r.intent.name) || !isStr(r.intent.label)) errs.push("intent incomplete");
@@ -170,8 +227,8 @@
     if (r.presentation && !isArr(r.presentation.allowed)) errs.push("presentation.allowed must be an array");
     if (!r.summary || typeof r.summary.text !== "string") errs.push("summary.text missing");
     for (const id of r.summary?.citationIds || []) if (!state.sources.has(id)) errs.push(`unknown citation ${id}`);
-    for (const id of r.benefitIds || []) if (!state.benefits.has(id)) errs.push(`unknown benefit ${id}`);
-    for (const id of r.providerIds || []) if (!state.providers.has(id)) errs.push(`unknown provider ${id}`);
+    for (const id of r.benefitIds || []) if (!hasBenefit(id)) errs.push(`unknown benefit ${id}`);
+    for (const id of r.providerIds || []) if (!hasProvider(id)) errs.push(`unknown provider ${id}`);
     if (!isArr(r.toolRuns)) errs.push("toolRuns must be an array");
     for (const t of r.toolRuns || []) if (!isStr(t.label) || !RUN_STATUSES.includes(t.status)) errs.push(`toolRun "${t.id}" invalid`);
     for (const f of r.followUps || []) if (!isStr(f.label) || !state.data.responses[f.scenario]) errs.push(`follow-up "${f.label}" has unknown scenario`);
@@ -242,9 +299,41 @@
     if (!state.data) return;
     const query = queryText.trim();
     if (!query) { els.input.focus(); return; }
-    const scenarioId = scenario || routeQuery(query);
-    let resp = state.data.responses[scenarioId];
-    resp = applyMode(resp, mode || simMode());
+    const m = mode || simMode();
+    // Normal requests get a live answer when the API is up. The prototype controls
+    // (empty, partial, missing evidence, tool failure) always show a simulated state.
+    if (state.api.live && m === "normal") return runLive(query, scenario);
+    return runDemo(query, { scenario, mode: m, turnMode: "simulated" });
+  }
+
+  function newTurn(query, resp, extra = {}) {
+    return {
+      id: `t${++state.seq}`, query, resp, scenarioId: null, contextNote: null, mode: "simulated",
+      view: "cards", sort: { key: null, direction: "ascending" },
+      selected: new Set(), onlySelected: false,
+      selections: new Map(),   // providerId -> chosen slot (only after the member picks one)
+      requests: new Map(),     // providerId -> { iso, ref } simulated requests
+      networkPreference: null, providers: null, benefits: null, live: false, apiError: null, offlineReason: null,
+      ...extra,
+    };
+  }
+  function pushTurn(turn) {
+    state.turns.push(turn);
+    state.latestTurn = turn;
+    addHistory(turn);
+    renderTurnShell(turn);
+  }
+  // The table is the recommended view for comparisons, but on narrow screens cards stay the default.
+  function setView(turn) {
+    const p = turn.resp.presentation || {};
+    turn.view = p.recommended === "comparison_table" && !matchMedia("(max-width: 640px)").matches ? "table" : "cards";
+    turn.sort = p.defaultSort ? { ...p.defaultSort } : { key: null, direction: "ascending" };
+  }
+
+  /* ---------- Demonstration answers (offline fallback and prototype controls) ---------- */
+  async function runDemo(query, { scenario, mode, turnMode, reason = null, turn = null }) {
+    const scenarioId = scenario && state.data.responses[scenario] ? scenario : routeQuery(query);
+    const resp = applyMode(state.data.responses[scenarioId], mode);
 
     // Conversational context: "compare these" uses the doctors selected in the last provider result
     const ctx = state.lastProviderTurn;
@@ -256,22 +345,123 @@
       contextNote = "Using the cardiologists from your previous search near Indiranagar.";
     }
 
-    const turn = {
-      id: `t${++state.seq}`, query, scenarioId, resp, contextNote,
-      // The table is the recommended view for comparisons, but on narrow screens cards stay the default.
-      view: resp.presentation.recommended === "comparison_table" && !matchMedia("(max-width: 640px)").matches ? "table" : "cards",
-      sort: resp.presentation.defaultSort ? { ...resp.presentation.defaultSort } : { key: null, direction: "ascending" },
-      selected: new Set(), onlySelected: false,
-      selections: new Map(),   // providerId → chosen slot (only after the member picks one)
-      requests: new Map(),     // providerId → { iso, ref } simulated requests
-      // "accepts my insurance" / "in network" → keep out-of-network doctors in a separate group
-      networkPreference: /insurance|in[\s-]?network|my plan|accepts?|covered by/i.test(query) ? "in_network" : null,
+    const fields = {
+      scenarioId, resp, contextNote, mode: turnMode, offlineReason: reason, live: false, apiError: null,
+      providers: null, benefits: null,
+      // "accepts my insurance" / "in network" -> keep out-of-network doctors in a separate group
+      networkPreference: /insurance|in[\s-]?network|my plan|accepts?|covered by/i.test(query) ? "in_network" : null,
     };
-    state.turns.push(turn);
-    state.latestTurn = turn;
-    addHistory(turn);
-    renderTurnShell(turn);
+    if (turn) { Object.assign(turn, fields); setView(turn); resetShell(turn); }
+    else { turn = newTurn(query, resp, fields); setView(turn); pushTurn(turn); }
+    if (turnMode === "offline") {   // no live step ran, so none is shown as completed
+      hideSteps(turn, "Live steps didn't run");
+      renderResponse(turn);
+      return;
+    }
     await playActivity(turn);
+  }
+
+  /* ---------- Live answers (api/answer) ---------- */
+  const pendingResponse = () => ({ intent: { label: "Working…" }, toolRuns: LIVE_STEPS.map(([id, label]) => ({ id, label, status: "pending" })) });
+
+  async function runLive(query, scenarioHint, turn = null) {
+    if (turn) { Object.assign(turn, { resp: pendingResponse(), mode: "live", apiError: null }); resetShell(turn); }
+    else { turn = newTurn(query, pendingResponse(), { mode: "live", scenarioHint }); pushTurn(turn); }
+    // The steps run on the server and the page can't see which one is under way, so none is
+    // shown as in progress: only that the answer is being prepared. Real statuses come with the answer.
+    hideSteps(turn, "Working on your answer…");
+    announce(`Working on: ${turn.query}`);
+
+    const out = await callAnswer(query);
+    if (out.kind === "offline") {
+      // Never shown as live: the demonstration answer is labelled with the reason.
+      await runDemo(query, { scenario: turn.scenarioHint, mode: "normal", turnMode: "offline", reason: out.reason, turn });
+      return;
+    }
+    if (out.kind === "error") {
+      turn.apiError = out;
+      hideSteps(turn, "Not answered");
+      renderResponse(turn);
+      return;
+    }
+    const problems = validateLive(out.result);
+    if (problems.length) {
+      console.warn("CareCompass: live response failed validation", problems);   // local debugging only
+      turn.apiError = { title: "This answer couldn't be displayed", retry: true,
+        text: "Something went wrong while preparing this answer, so nothing is shown rather than something unchecked. Please try again." };
+      hideSteps(turn, "Not answered");
+      renderResponse(turn);
+      return;
+    }
+    adoptLive(turn, out.result);
+    resetShell(turn);
+    const runs = turn.resp.toolRuns || [];
+    const done = [...turn.activity.querySelectorAll(".activity__item")];
+    runs.forEach((t, i) => setStep(done[i], t.status, t.note));
+    const ok = runs.filter((t) => t.status === "completed" || t.status === "partial").length;
+    turn.activity.querySelector(".activity__progress").textContent = `${ok} of ${runs.length} steps complete`;
+    turn.activity.open = false;
+    renderResponse(turn);
+  }
+
+  async function callAnswer(query) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), API_TIMEOUT_MS);
+    try {
+      const res = await fetch(API.answer, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query }), cache: "no-store", signal: ctl.signal });
+      let body = null;
+      try { body = await res.json(); } catch {}
+      if (res.status === 429) return { kind: "error", title: "Too many questions in a short time", retry: true,
+        text: `Please wait about ${Number(body?.retryAfter) || 60} seconds, then try again.` };
+      if (res.status === 422 || res.status === 413) return { kind: "error", title: "Question not accepted",
+        text: `Please ask a question of up to ${Number(body?.maxQueryChars) || 500} characters.` };
+      if (!res.ok || !body) return { kind: "offline", reason: res.status >= 500 ? "server_error" : "unreachable" };
+      if (body.mode === "offline") return { kind: "offline", reason: body.reason };
+      return { kind: "live", result: body };
+    } catch {
+      return { kind: "offline", reason: ctl.signal.aborted ? "timeout" : "unreachable" };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // Keep the live result with its turn. Tool results (directory, availability, cost)
+  // are specific to one response, so their ids are made unique per response.
+  function adoptLive(turn, res) {
+    const r = res.response;
+    const toolIds = {};
+    for (const s of res.sources) {
+      if (s.kind === "tool_result") {
+        const id = `${s.id}@${r.responseId}`;
+        toolIds[s.id] = id;
+        state.sources.set(id, { ...s, id, baseId: s.id });
+      } else {
+        state.sources.set(s.id, s);
+        if (!state.citationNumber.has(s.id)) state.citationNumber.set(s.id, state.citationNumber.size + 1);
+      }
+    }
+    const mapIds = (ids) => (ids || []).map((x) => toolIds[x] || x);
+    for (const s of r.summary?.sentences || []) s.sourceIds = mapIds(s.sourceIds);
+    r.toolIds = toolIds;
+    Object.assign(turn, {
+      resp: r, mode: res.mode, live: true, cached: !!res.cached, apiError: null, offlineReason: null,
+      providers: new Map(res.providers.map((p) => [p.id, { ...p, sourceIds: mapIds(p.sourceIds) }])),
+      benefits: new Map(res.benefits.map((b) => [b.id, b])),
+      networkPreference: r.intent?.entities?.network === "in_network" ? "in_network" : null,
+    });
+    setView(turn);
+  }
+  const toolId = (turn, base) => turn?.resp?.toolIds?.[base] || base;
+
+  /* ---------- Turn shell ---------- */
+  const intentNote = (turn) => ({ live: " (detected by the AI model)", degraded: " (detected by the AI model)",
+    emergency: " (detected by a safety rule)" }[turn.mode] || " (simulated)");
+
+  function activityItems(turn) {
+    return turn.resp.toolRuns.map((t) => h("li", { class: "activity__item", dataset: { step: t.id } },
+      h("span", { class: "agent-status agent-status--pending" }, h("span", { class: "agent-status__dot", "aria-hidden": "true" }), h("span", { class: "agent-status__label", text: t.label })),
+      h("span", { class: "activity__state", text: "Waiting" })));
   }
 
   function renderTurnShell(turn) {
@@ -281,26 +471,53 @@
       h("h2", { class: "visually-hidden", id: qId, text: `You asked: ${turn.query}` }),
       h("p", { class: "query-bubble", "aria-hidden": "true", text: turn.query }));
 
+    turn.modeTags = [h("span", { class: "sim-tag" }), h("span", { class: "sim-tag", "aria-hidden": "true" })];
+    turn.activityList = h("ol", { class: "activity__list", role: "list" }, activityItems(turn));
     turn.activity = h("details", { class: "activity", open: true },
       h("summary", { class: "activity__summary" },
-        h("span", { class: "activity__title" }, "Activity ", h("span", { class: "sim-tag", text: "Simulated" })),
+        h("span", { class: "activity__title" }, "Activity ", turn.modeTags[0]),
         h("span", { class: "activity__progress", text: "Starting…" }),
         icon("chevron", "activity__chevron")),
-      h("ol", { class: "activity__list", role: "list" },
-        turn.resp.toolRuns.map((t) => h("li", { class: "activity__item", dataset: { step: t.id } },
-          h("span", { class: "agent-status agent-status--pending" }, h("span", { class: "agent-status__dot", "aria-hidden": "true" }), h("span", { class: "agent-status__label", text: t.label })),
-          h("span", { class: "activity__state", text: "Waiting" })))));
+      turn.activityList);
 
+    turn.intentLabel = h("strong");
+    turn.intentNote = vh("");
     turn.body = h("div", { class: "response__body", "aria-busy": "true" }, skeleton());
     const response = h("section", { class: "response", "aria-label": `Response to: ${turn.query}` },
       h("div", { class: "response__meta" },
         h("span", { class: "response__from" }, icon("flask"), "CareCompass AI"),
-        h("span", { class: "intent-chip" }, "Detected intent: ", h("strong", { text: turn.resp.intent.label }), vh(" (simulated)"), h("span", { class: "sim-tag", "aria-hidden": "true", text: "Simulated" }))),
+        h("span", { class: "intent-chip" }, "Detected intent: ", turn.intentLabel, turn.intentNote, turn.modeTags[1])),
       turn.activity, turn.body);
+    updateShellLabels(turn);
 
     turn.el.append(query, response);
     els.thread.append(turn.el);
     turn.el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }
+
+  function updateShellLabels(turn) {
+    for (const t of turn.modeTags) t.textContent = MODE_TAG[turn.mode] || MODE_TAG.simulated;
+    turn.intentLabel.textContent = turn.resp.intent.label;
+    turn.intentNote.textContent = intentNote(turn);
+  }
+
+  // Activity without step details: used while a live answer is pending, when it fails,
+  // and for an offline fallback (where no live step ran).
+  function hideSteps(turn, progress) {
+    turn.activityList.hidden = true;
+    turn.activity.open = false;
+    turn.activity.querySelector(".activity__progress").textContent = progress;
+  }
+
+  // Rebuild the activity list and labels for a new response in an existing turn.
+  function resetShell(turn) {
+    turn.activityList.hidden = false;
+    turn.activityList.replaceChildren(...activityItems(turn));
+    turn.activity.open = true;
+    turn.activity.querySelector(".activity__progress").textContent = "Starting…";
+    updateShellLabels(turn);
+    turn.body.replaceChildren(skeleton());
+    turn.body.setAttribute("aria-busy", "true");
   }
 
   function skeleton() {
@@ -346,9 +563,19 @@
     body.replaceChildren();
     body.removeAttribute("aria-busy");
 
-    const errors = validateResponse(r);
+    // Live request that wasn't answered (rate limit, rejected question, unreadable response)
+    if (turn.apiError) {
+      const e = turn.apiError;
+      const retry = e.retry ? h("button", { class: "btn btn--secondary btn--sm", type: "button", onclick: () => retryTurn(turn) }, icon("retry"), "Retry") : null;
+      body.append(alertBox("error", e.title, e.text, retry));
+      announce(`${e.title}.${retry ? " Retry is available." : ""}`);
+      return;
+    }
+
+    const errors = validateResponse(r, turn);
     if (errors.length) {
-      body.append(alertBox("error", "This response couldn't be displayed", "The response didn't match the expected structure, so nothing was shown. " + errors.slice(0, 3).join("; ")));
+      console.warn("CareCompass: response failed validation", errors);   // local debugging only
+      body.append(alertBox("error", "This answer couldn't be displayed", "Something went wrong while preparing this answer, so nothing is shown rather than something unchecked. Please try again."));
       announce("The response couldn't be displayed.");
       return;
     }
@@ -361,31 +588,64 @@
       return;
     }
 
+    // Emergency guidance replaces the answer: no providers, booking or follow-ups.
+    if (turn.mode === "emergency") {
+      body.append(alertBox("error", "If this might be an emergency", r.summary.text));
+      if (r.safety?.note) body.append(h("p", { class: "prototype-note" }, icon("info"), r.safety.note));
+      renderEvidence();
+      announce("Emergency guidance shown. If this might be an emergency, call 112 now.");
+      return;
+    }
+
+    if (turn.mode === "offline") body.append(alertBox("info", "Live answers are unavailable",
+      `${OFFLINE_REASON[turn.offlineReason] || OFFLINE_REASON.unreachable} This is a prepared demonstration answer from fictional data, not a live answer.`));
     if (turn.contextNote) body.append(h("p", { class: "context-note" }, icon("history"), turn.contextNote));
-    if (r.warning) body.append(alertBox("warning", "Partial results", r.warning));
+    if (r.warning) body.append(alertBox("warning", turn.live ? (r.status === "partial" ? "Partial answer" : "Please note") : "Partial results", r.warning));
     if (r.evidenceMissing) body.append(alertBox("warning", "Missing evidence",
       "Some statements below have no supporting plan document. Treat them as unverified and confirm with your plan."));
 
-    body.append(h("div", { class: "answer" },
-      h("p", { class: "answer__text", text: r.summary.text }),
-      citationList(r.summary.citationIds, r.evidenceMissing)));
+    // Degraded: the AI summary failed validation, so only the grounded facts are shown.
+    if (turn.mode === "degraded") body.append(alertBox("warning", "The AI summary couldn't be verified",
+      "The written summary for this question didn't pass our checks against your plan documents, so it isn't shown. " +
+      "The plan benefits and doctor details below are not AI-written: they come directly from your plan documents and the fictional directory."));
+    else body.append(answerBlock(turn));
 
     for (const block of r.blocks) {
       const render = BLOCKS[block];
       if (render) body.append(render(turn));
     }
 
-    if (r.status === "clarification") body.append(h("p", { class: "prototype-note" }, icon("info"),
+    if (r.status === "clarification" && !turn.live) body.append(h("p", { class: "prototype-note" }, icon("info"),
       "Prototype limitation: only fictional cardiology scenarios are available."));
 
     if (r.followUps?.length) body.append(followUps(turn));
     renderEvidence();
     const count = r.providerIds.length;
     announce(r.status === "no_results" ? "No results found." :
-      `Results ready.${count ? ` ${count} ${count === 1 ? "doctor" : "doctors"}.` : ""}${r.status === "partial" ? " Some information is incomplete." : ""}`);
+      `${turn.mode === "offline" ? "Demonstration answer shown." : "Results ready."}${count ? ` ${count} ${count === 1 ? "doctor" : "doctors"}.` : ""}${r.status === "partial" ? " Some information is incomplete." : ""}`);
+  }
+
+  // Live answers cite sources sentence by sentence; demonstration answers cite once.
+  function answerBlock(turn) {
+    const r = turn.resp;
+    const sentences = r.summary.sentences;
+    if (!sentences?.length) return h("div", { class: "answer" },
+      h("p", { class: "answer__text", text: r.summary.text }),
+      citationList(r.summary.citationIds, r.evidenceMissing));
+    const p = h("p", { class: "answer__text" });
+    sentences.forEach((s, i) => {
+      if (i) p.append(" ");
+      p.append(s.text);
+      const cites = s.sourceIds.filter((id) => state.sources.get(id)?.kind === "policy_document");
+      const tools = s.sourceIds.filter((id) => state.sources.get(id)?.kind === "tool_result");
+      if (cites.length || tools.length) p.append(" ", h("span", { class: "citation-list" }, vh("Sources:"),
+        cites.map(citationChip), tools.map(toolChip)));
+    });
+    return h("div", { class: "answer" }, p);
   }
 
   function retryTurn(turn) {
+    if (turn.live || turn.apiError || turn.mode === "live") { runLive(turn.query, turn.scenarioHint, turn); return; }
     const original = state.data.responses[turn.scenarioId];
     turn.resp = applyMode(original, "normal");
     turn.resp.toolRuns.forEach((t, i) => {
@@ -420,6 +680,18 @@
       onclick: (e) => openEvidence(id, e.currentTarget),
     }, String(n));
   }
+  // A sentence backed by a lookup (directory, schedule, cost calculation): same chip,
+  // marked with the tool icon used for tool results in the evidence panel.
+  function toolChip(id) {
+    const s = state.sources.get(id);
+    return h("button", {
+      class: "citation citation--tool", type: "button",
+      "aria-label": `Source: ${s.title} (fictional data)`,
+      "aria-controls": "evidence",
+      dataset: { source: id },
+      onclick: (e) => openEvidence(id, e.currentTarget),
+    }, icon("tool"));
+  }
   function citationList(ids, missing) {
     if (missing) return h("span", { class: "badge badge--out-network" }, icon("alert"), "No source found");
     if (!ids?.length) return null;
@@ -438,7 +710,7 @@
       return section;
     }
     section.append(h("ul", { class: "benefit-grid", role: "list" }, r.benefitIds.map((id) => {
-      const b = state.benefits.get(id);
+      const b = getBenefit(turn, id);
       const [badgeCls, badgeIcon] = TONE_BADGE[b.tone] || TONE_BADGE.info;
       return h("li", { class: `card benefit-card benefit-card--${b.tone}` },
         h("div", { class: "benefit-card__head" },
@@ -467,7 +739,7 @@
     name: (p) => p.name.replace(/^Dr\.\s*/, ""),
     distance: (p) => p.distanceKm,
     availability: (p) => (p.availability?.length ? Date.parse(p.availability[0]) : Infinity),
-    copay: (p) => p.estimatedCopay.amount,
+    copay: (p) => (p.estimatedCopay ? p.estimatedCopay.amount : Infinity),
   };
   const SORT_LABEL = { name: "Doctor", distance: "Distance", availability: "Earliest availability", copay: "Estimated member cost" };
   const HIGHLIGHTS = {
@@ -476,7 +748,7 @@
   };
 
   function providerList(turn) {
-    let list = turn.resp.providerIds.map((id) => ({ ...state.providers.get(id), ...(turn.resp.providerOverrides?.[id] || {}) }));
+    let list = turn.resp.providerIds.map((id) => ({ ...getProvider(turn, id), ...(turn.resp.providerOverrides?.[id] || {}) }));
     if (turn.onlySelected) list = list.filter((p) => turn.selected.has(p.id));
     const { key, direction } = turn.sort;
     if (!key) {
@@ -494,6 +766,21 @@
   // kept in their own group instead of being mixed into the matches.
   function providerGroups(turn) {
     const list = providerList(turn);
+    const groups = turn.live && turn.resp.grounding?.providerGroups;
+    if (groups) {
+      // Live: the server says which doctors match and why the others don't.
+      const unmet = new Map((groups.alternatives || []).map((a) => [a.id, a.unmet || []]));
+      if (!unmet.size) return [{ key: "all", items: list }];
+      const other = list.filter((p) => unmet.has(p.id));
+      const reasons = [...new Set(other.flatMap((p) => unmet.get(p.id)))];
+      const networkOnly = reasons.length === 1 && reasons[0] === "out_of_network";
+      return [
+        { key: "match", title: networkOnly ? "In your network" : "Matches your request", items: list.filter((p) => !unmet.has(p.id)) },
+        { key: "other", title: networkOnly ? "Out-of-network alternative" : "Other options", items: other,
+          note: networkOnly ? "Doesn't meet your request for doctors who accept your insurance. Estimated member costs are higher."
+            : `These don't meet everything you asked for: ${reasons.map((u) => UNMET_TEXT[u] || u).join("; ")}.` },
+      ].filter((g) => g.items.length);
+    }
     if (turn.networkPreference !== "in_network") return [{ key: "all", items: list }];
     const match = list.filter((p) => p.network === "in_network");
     const other = list.filter((p) => p.network !== "in_network");
@@ -587,15 +874,17 @@
     const ref = new Date(state.data.generatedAt);
     turn.region.replaceChildren(...[
       wk ? h("p", { class: "range-note" }, icon("calendar"),
-        `Openings this week (${wk.label}) · as of ${dateFmt.format(ref)}, ${timeFmt.format(ref)} ${state.data.scheduling.timeZoneLabel}`) : null,
+        `${wk.requested ? "Openings for your dates" : "Openings this week"} (${wk.label}) · as of ${dateFmt.format(ref)}, ${timeFmt.format(ref)} ${state.data.scheduling.timeZoneLabel}`) : null,
       none ? alertBox("info", "No openings this week", "None of these doctors has an opening this week. The next available times are shown instead.") : null,
       turn.sort.key ? null : h("p", { class: "sort-note" }, icon("info"),
         h("span", {}, h("strong", { text: "Recommended order: " }),
-          turn.networkPreference === "in_network" ? "doctors who accept your insurance first, then earliest opening, then shortest distance. " : "earliest opening, then shortest distance. ",
+          groups.some((g) => g.title === "Other options") ? "doctors who match your request first, then earliest opening, then shortest distance. "
+            : turn.networkPreference === "in_network" || groups.some((g) => g.title === "Out-of-network alternative") ? "doctors who accept your insurance first, then earliest opening, then shortest distance. " : "earliest opening, then shortest distance. ",
           "It's a sorting rule, not a medical recommendation.")),
       table ? providerTable(turn, groups, marks) : providerCardGroups(turn, groups, marks)].filter(Boolean));
-    turn.region.append(h("p", { class: "tool-source" }, icon("tool"), "Directory and availability from simulated tools. ",
-      h("button", { type: "button", class: "link-btn", "aria-controls": "evidence", onclick: (e) => openEvidence("TOOL-DIR", e.currentTarget) }, "View tool results")));
+    turn.region.append(h("p", { class: "tool-source" }, icon("tool"),
+      turn.live ? "Directory, availability and cost estimates calculated from fictional data. " : "Directory and availability from simulated tools. ",
+      h("button", { type: "button", class: "link-btn", "aria-controls": "evidence", onclick: (e) => openEvidence(toolId(turn, "TOOL-DIR"), e.currentTarget) }, "View tool results")));
   }
 
   function compareCheckbox(turn, p, idSuffix) {
@@ -622,9 +911,11 @@
     return h("span", { class: `badge ${inNet ? "badge--in-network" : "badge--out-network"}` }, icon(inNet ? "check" : "alert"), networkLabel(p.network));
   }
   const distanceChip = (p) => h("span", { class: "badge badge--neutral" }, icon("pin"), `${p.distanceKm} km`, vh(" away"));
+  // A live estimate can be unavailable (for example, no listed fee): say so instead of a number.
+  const costText = (p) => (p.estimatedCopay ? money(p.estimatedCopay) : "Estimate unavailable");
   function costExtra(p) {
     const base = state.data.member.inNetworkCopay;
-    return p.network !== "in_network" && base && p.estimatedCopay.amount > base.amount
+    return p.network !== "in_network" && base && p.estimatedCopay && p.estimatedCopay.amount > base.amount
       ? money({ amount: p.estimatedCopay.amount - base.amount, currency: base.currency }) : null;
   }
   // M1: one vocabulary for cost. In-network visits have a fixed copay;
@@ -653,7 +944,7 @@
       h("span", { class: "date-chip", "aria-hidden": "true" },
         h("span", { class: "date-chip__mon", text: monFmt.format(d) }), h("span", { class: "date-chip__day", text: dayNumFmt.format(d) })),
       h("div", {},
-        h("p", { class: "opening__label", text: openThisWeek(p, requestedWeek(turn)) ? "Earliest opening" : "Next available · not this week" }),
+        h("p", { class: "opening__label", text: openThisWeek(p, requestedWeek(turn)) ? "Earliest opening" : `Next available · not ${requestedWeek(turn)?.requested ? "in your dates" : "this week"}` }),
         h("p", { class: "opening__when" }, wkFmt.format(d), vh(` ${dayNumFmt.format(d)} ${monLongFmt.format(d)}`), ` · ${timeFmt.format(d)}`),
         h("p", { class: "opening__rel", text: relDays(p.availability[0]) })));
   }
@@ -686,7 +977,7 @@
       h("dl", { class: "pc-facts" },
         h("div", { class: "pc-fact" },
           h("dt", {}, icon("wallet"), costLabel(p)),
-          h("dd", { class: p.network !== "in_network" ? "is-oon" : "" }, money(p.estimatedCopay),
+          h("dd", { class: p.network !== "in_network" ? "is-oon" : "" }, costText(p),
             extra ? h("span", { class: "pc-fact__sub", text: `+${extra} additional estimated cost` }) : null)),
         h("div", { class: "pc-fact" },
           h("dt", {}, icon("referral"), "Referral"),
@@ -705,7 +996,7 @@
         const det = h("details", { class: "provider-group provider-group--other provider-alt" },
           h("summary", { class: "provider-alt__summary" },
             h("span", { class: "provider-group__title", id: `${turn.id}-g-${g.key}` }, g.title, h("span", { class: "result-count", text: String(g.items.length) })),
-            h("span", { class: "provider-alt__meta", text: g.items.map((p) => `${p.name} · ${money(p.estimatedCopay)} ${costLabel(p).toLowerCase()}`).join("; ") }),
+            h("span", { class: "provider-alt__meta", text: g.items.map((p) => `${p.name} · ${costText(p)} ${costLabel(p).toLowerCase()}`).join("; ") }),
             icon("chevron", "provider-alt__chev")),
           h("p", { class: "provider-group__note" }, icon("info"), g.note),
           grid);
@@ -764,7 +1055,7 @@
             : sel ? h("span", { class: "cell-sel" }, icon("check"), `Selected: ${whenLabel(sel)}`) : null),
         h("td", { class: "col-distance" }, h("span", { class: "cell-main", text: `${p.distanceKm} km` }), h("span", { class: "cell-sub", text: p.area })),
         h("td", { class: "is-numeric col-cost" },
-          h("span", { class: `cell-main${p.network !== "in_network" ? " is-oon" : ""}`, text: money(p.estimatedCopay) }),
+          h("span", { class: `cell-main${p.network !== "in_network" ? " is-oon" : ""}`, text: costText(p) }),
           h("span", { class: "cell-sub", text: costLabel(p) }),
           extra ? h("span", { class: "cell-sub cell-extra", text: `+${extra} additional` }) : null),
         h("td", { class: "col-referral", text: p.referralRequired ? "Required" : "Not required" }),
@@ -812,11 +1103,15 @@
   /* ---------------------------------------------------------------------
      Evidence panel
      --------------------------------------------------------------------- */
-  function renderEvidence() {
-    const r = state.latestTurn?.resp;
-    const cited = new Set([...(r?.summary?.citationIds || []), ...(r?.benefitCitationsStripped ? [] : (r?.benefitIds || []).flatMap((id) => state.benefits.get(id).citationIds))]);
+  // The panel shows every plan passage seen so far, and the tool results of one turn
+  // (the latest, unless a citation in an earlier live turn was opened).
+  function renderEvidence(turn = state.latestTurn) {
+    const r = turn?.resp;
+    state.evidenceTurn = turn;
+    const cited = new Set([...(r?.summary?.citationIds || []), ...(r?.benefitCitationsStripped ? [] : (r?.benefitIds || []).flatMap((id) => getBenefit(turn, id)?.citationIds || []))]);
     const docs = [...state.sources.values()].filter((s) => s.kind === "policy_document");
-    const tools = [...state.sources.values()].filter((s) => s.kind === "tool_result");
+    const liveTools = turn?.live ? new Set(Object.values(r.toolIds || {})) : null;
+    const tools = [...state.sources.values()].filter((s) => s.kind === "tool_result" && (liveTools ? liveTools.has(s.id) : !s.baseId));
     const body = els.evidenceBody;
     body.replaceChildren();
     if (r?.evidenceMissing) body.append(alertBox("warning", "Missing evidence", "The latest answer includes statements without a matching plan document."));
@@ -835,14 +1130,16 @@
         h("p", { class: "ev-item__meta", text: `${s.id} · ${s.documentId} · effective ${s.effectiveDate}` }))))));
 
     body.append(h("section", { class: "ev-group", "aria-labelledby": "ev-tools" },
-      h("h3", { class: "ev-group__title", id: "ev-tools" }, icon("tool"), "Tool results ", h("span", { class: "sim-tag", text: "Simulated" })),
-      h("p", { class: "ev-group__desc", text: "Live-data lookups, not policy. Provider directory and scheduling are simulated." }),
+      h("h3", { class: "ev-group__title", id: "ev-tools" }, icon("tool"), "Tool results ", h("span", { class: "sim-tag", text: liveTools ? "Fictional data" : "Simulated" })),
+      h("p", { class: "ev-group__desc", text: liveTools
+        ? "Lookups for this answer, not policy: a fictional provider directory and schedule, and cost estimates calculated in code."
+        : "Live-data lookups, not policy. Provider directory and scheduling are simulated." }),
       h("ul", { class: "ev-list", role: "list" }, tools.map((s) => h("li", {
         class: "ev-item ev-item--tool", id: `ev-${s.id}`, tabindex: "-1" },
         h("p", { class: "ev-item__title", text: s.title }),
         h("p", { class: "ev-item__tool" }, h("code", { text: s.tool })),
         h("p", { class: "ev-item__quote", text: s.excerpt }),
-        h("p", { class: "ev-item__meta", text: `${s.id} · retrieved ${longFmt.format(new Date(s.retrievedAt))}` }))))));
+        h("p", { class: "ev-item__meta", text: `${s.baseId || s.id} · retrieved ${longFmt.format(new Date(s.retrievedAt))}` }))))));
   }
 
   const isOverlay = (panel) => matchMedia(panel === "evidence" ? "(max-width: 1279px)" : "(max-width: 959px)").matches;
@@ -859,6 +1156,10 @@
     state.evidenceReturnFocus = trigger || null;
     setEvidence(true, { focus: false });
     els.evidenceBody.querySelectorAll(".is-highlighted").forEach((n) => n.classList.remove("is-highlighted"));
+    if (!$(`ev-${sourceId}`)) {
+      const owner = state.turns.find((t) => Object.values(t.resp?.toolIds || {}).includes(sourceId));
+      if (owner && owner !== state.evidenceTurn) renderEvidence(owner);
+    }
     const item = $(`ev-${sourceId}`);
     if (item) {
       item.classList.add("is-highlighted");
@@ -894,7 +1195,7 @@
   function drawerProvider() {
     const d = state.drawer;
     const id = d.order[d.index];
-    return { ...state.providers.get(id), ...(d.turn.resp.providerOverrides?.[id] || {}) };
+    return { ...getProvider(d.turn, id), ...(d.turn.resp.providerOverrides?.[id] || {}) };
   }
 
   function openDrawer(turn, providerId, trigger) {
@@ -1087,7 +1388,7 @@
   function costValue(p) {
     const extra = costExtra(p);
     return h("span", { class: "cost-val" },
-      h("span", { class: "cost-val__amt", text: money(p.estimatedCopay) }),
+      h("span", { class: "cost-val__amt", text: costText(p) }),
       h("span", { class: "cost-val__basis", text: costLabel(p) }),
       extra ? h("span", { class: "cost-val__extra", text: `Additional estimated cost: +${extra} vs in-network copay` }) : null);
   }
@@ -1102,7 +1403,7 @@
         kv("Sample listed fee", money(ce.listedFee)),
         kv("Coinsurance", `${pct} (Copayment Schedule, page 4)`),
         kv("Deductible", "Assumed already met"),
-        kv("Estimated member cost", `${money(p.estimatedCopay)} (${pct} × ${money(ce.listedFee)})`)),
+        kv("Estimated member cost", `${costText(p)} (${pct} × ${money(ce.listedFee)})`)),
       h("p", { class: "cost-how__note" },
         "Fictional data for this prototype. A real cost depends on the clinic's actual fee, your deductible and any other services during the visit. Check with your plan before you go."));
   }
@@ -1142,6 +1443,7 @@
     }
 
     const ids = [inNet ? "CIT-MBG-12" : null, "CIT-CPS-4", p.referralRequired ? "CIT-RG-8" : null, "TOOL-DIR", "TOOL-SCHED"]
+      .map((id) => toolId(state.drawer.turn, id))
       .filter((id) => id && state.sources.has(id) && !(missing && state.sources.get(id).kind === "policy_document"));
     sections.push(h("section", { class: "drawer-sec", "aria-labelledby": "ds-src" },
       h("h3", { class: "drawer-sec__title", id: "ds-src", text: "Sources" }),
@@ -1182,7 +1484,7 @@
       alertBox("info", "Simulated request", "This is a prototype. Sending the request doesn't book an appointment, contact the clinic or share any information.")));
     D.foot.replaceChildren(
       h("p", { class: "foot-summary" },
-        h("span", {}, icon("wallet"), h("strong", { text: money(p.estimatedCopay) }), ` ${costLabel(p).toLowerCase()}`),
+        h("span", {}, icon("wallet"), h("strong", { text: costText(p) }), ` ${costLabel(p).toLowerCase()}`),
         h("span", {}, icon("referral"), p.referralRequired ? "Referral required before the visit" : "No referral needed")),
       h("div", { class: "foot-actions" },
       h("button", { type: "button", class: "btn btn--secondary", id: "drawer-back",
@@ -1216,7 +1518,7 @@
       h("span", { class: "alert__icon" }, icon("check")),
       h("div", {},
         h("p", { class: "alert__title", text: "Simulated request submitted" }),
-        h("p", { text: `${p.name} · ${p.clinic} · ${whenLabel(iso)} ${state.data.scheduling.timeZoneLabel} · ${money(p.estimatedCopay)} ${costLabel(p).toLowerCase()}` }),
+        h("p", { text: `${p.name} · ${p.clinic} · ${whenLabel(iso)} ${state.data.scheduling.timeZoneLabel} · ${costText(p)} ${costLabel(p).toLowerCase()}` }),
         h("p", { class: "booking-result__ref" }, "Request reference ", h("strong", { text: ref }), ". Prototype only: no appointment has been booked and no one was contacted."))));
     announce(`Simulated request submitted for ${p.name}, ${whenLabel(iso)}. No appointment has been booked.`);
   }
@@ -1257,7 +1559,7 @@
     const d = state.drawer;
     if (!d || D.el.open) return;
     state.drawer = null;
-    const p = { ...state.providers.get(d.order[d.index]) };
+    const p = { ...getProvider(d.turn, d.order[d.index]) };
     if (d.step === "review") {
       d.turn.body.append(h("p", { class: "context-note" }, icon("info"), `Appointment request with ${p.name} was not sent. Your selected time is kept.`));
       announce("Appointment request not sent.");
@@ -1286,7 +1588,9 @@
   function welcome() {
     els.thread.replaceChildren(h("div", { class: "welcome" },
       h("p", { class: "welcome__title", text: "What can we help you with today?" }),
-      h("p", { text: "Ask about cardiologists, coverage or appointments. Responses in this prototype are simulated from fictional data." })));
+      h("p", { text: state.api.live
+        ? "Ask about cardiologists, coverage or appointments. Answers come from fictional plan documents and data."
+        : "Ask about cardiologists, coverage or appointments. Responses in this prototype are simulated from fictional data." })));
   }
 
   /* ---------------------------------------------------------------------
@@ -1328,6 +1632,30 @@
   /* ---------------------------------------------------------------------
      Boot
      --------------------------------------------------------------------- */
+  // Live answers are used only when the CareCompass server answers and has an AI model
+  // configured. Opened from a plain static server, the page stays a labelled simulation.
+  async function checkApi() {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 5000);
+    try {
+      const res = await fetch(API.health, { cache: "no-store", signal: ctl.signal });
+      const body = res.ok ? await res.json() : null;
+      state.api = { checked: true, live: body?.status === "ok" && body.llm === "configured" };
+    } catch {
+      state.api = { checked: true, live: false };
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!state.api.live) return;
+    // The page's static wording describes the simulation; update it for live answers.
+    const badge = document.querySelector(".app-header__proto");
+    if (badge?.lastChild?.nodeType === Node.TEXT_NODE) badge.lastChild.textContent = " Prototype · fictional data ";
+    const note = document.querySelector(".composer__note");
+    if (note) note.textContent = "Answers are generated from fictional plan documents and data. Always confirm coverage with your plan.";
+    const simNote = document.querySelector(".sim-controls__note");
+    if (simNote) simNote.textContent = "“Successful results” sends your question to the live assistant. The other options show prepared demonstration states from fictional data.";
+  }
+
   async function boot() {
     // Initial panel state by viewport
     setSidebar(!matchMedia("(max-width: 959px)").matches);
@@ -1362,6 +1690,7 @@
     $("plan-meta").textContent = `Member ${state.data.member.memberIdMasked} · ${state.data.member.searchArea}`;
     renderExamples();
     renderEvidence();
+    await checkApi();
 
     const params = new URLSearchParams(location.search);
     const scenario = params.get("scenario");

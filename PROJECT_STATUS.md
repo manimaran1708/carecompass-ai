@@ -1,6 +1,6 @@
 # CareCompass AI: project status
 
-Last updated: 6 December 2026 (Stage 3.3)
+Last updated: 6 December 2026 (Stage 3.4)
 
 | Phase | State |
 |---|---|
@@ -9,7 +9,7 @@ Last updated: 6 December 2026 (Stage 3.3)
 | **3.1 Environment and synthetic knowledge base** | **Done** (commit `607c18e`) |
 | **3.2 Document ingestion and retrieval** | **Done** (commit `607c18e`) |
 | **3.3 Structured lookup and grounded generation (Groq)** | **Complete: 84 automated tests pass; live validation passed on all 10 questions after the approved corrections (28 Groq calls in total). Checkpoint committed locally; not pushed.** |
-| 3.4 FastAPI and frontend integration | Waiting for approval |
+| **3.4 FastAPI and frontend integration** | **Complete: 111 automated tests pass; live browser validation passed on all 4 questions (8 Groq calls, the approved maximum). Checkpoint committed locally; not pushed. Not ready for public deployment: see [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md).** |
 | 3.5 Full testing | Not started |
 | 4. LangGraph orchestration | Not started |
 
@@ -203,6 +203,175 @@ Full report: `backend/eval/live_report.md`. Results: `live_results.json` (full r
 - **Totals:** 28 Groq calls across the three runs. All 10 questions pass their latest live check.
 - **Tests:** 84 automated tests, all passing.
 
+## Stage 3.4: FastAPI and frontend integration
+
+### Server (`backend/app/server.py`, run with `backend/scripts/serve.py`)
+- **Same origin.** One FastAPI app serves the pages and the API, bound to 127.0.0.1:8000. There is no CORS, because none is needed.
+- **Explicit file allowlist (`PUBLIC_FILES`).** Only these are served, by exact path:
+  - the 2 pages
+  - 6 stylesheets and 4 scripts
+  - the hero image
+  - `data/mock-rag-response.json`, the labelled offline demonstration
+
+  Everything else returns 404. There is no static-directory mount, so traversal (plain or encoded `../`, backslashes, `//`) has nothing to escape from. That covers `.env`, `.git`, `.venv`, `backend/`, the other data files, documents and tests.
+- **Approved endpoints only.**
+  - `GET /api/health` returns status, whether the model is configured, the model name and whether the index is ready. It never includes the key.
+  - `POST /api/answer` takes `{query}` and returns `{mode, response, sources, providers, benefits}`, plus `reason` when offline.
+  - `/docs`, `/redoc` and `/openapi.json` are disabled.
+- **Security headers.**
+  - CSP: scripts from self only; inline styles allowed for existing style attributes; Google Fonts; `frame-ancestors 'none'`.
+  - Also nosniff, `X-Frame-Options: DENY`, `no-referrer` and a Permissions-Policy.
+  - No `Server` header. API responses are `no-store`.
+- **Errors.**
+  - Validation errors list field names only; the question isn't echoed back.
+  - Unexpected errors return `{"error": "internal_error"}` with no stack trace.
+  - Offline answers report a reason kind (`api_error`, `timeout`, `not_configured`…), never an upstream message.
+- **Limits.**
+  - 4 KB request body; 500-character question.
+  - 12 answers per minute per client (HTTP 429 with `Retry-After`).
+  - At most 2 concurrent pipeline runs.
+- **Cache.** Identical questions are served from an in-memory cache of 64 entries. This is valid because the data and reference time are fixed. Only live and emergency answers are cached; degraded and offline answers are retried.
+- **Privacy.** The access log is off, because page URLs can contain the question. The server logs only mode, status and latency.
+- **Warm-up.** The embedding model and index are loaded at startup, so the first question isn't slow.
+
+### Frontend (`scripts/results.js`; HTML unchanged; one CSS rule sizes the tool icon in a citation chip)
+- **Live answers.** Questions go to `POST api/answer` when `api/health` reports a configured model. Each response is labelled:
+  - **Live**
+  - **Live · limited** (degraded: facts shown, AI summary withheld)
+  - **Safety** (emergency guidance only: no doctors, booking or follow-ups)
+  - **Offline demo**
+  - **Simulated** (the prototype controls)
+- **Never presented as live.** The demonstration answer is used only when:
+  - the server or model is unavailable (with an explicit "Live answers are unavailable" notice and the reason), or
+  - a prototype control other than "Successful results" is chosen.
+
+  Opened from a plain static server, the page behaves exactly as before.
+- **Live content.**
+  - Citations are shown sentence by sentence.
+  - "Not in your documents" sentences have no citation.
+  - Doctors are grouped by the server's match and unmet reasons: network, distance or no openings.
+  - Requested dates are shown as "Openings for your dates".
+  - An unavailable estimate shows "Estimate unavailable".
+- **Per-turn data.** Providers and benefits belong to their turn. Tool sources get per-response IDs (`TOOL-DIR@<responseId>`), so a later answer never changes an earlier one. The evidence panel shows the viewed turn's tool results.
+- **Errors in the page.**
+  - A rate-limited or rejected question shows an error with Retry (or the length limit), not a demonstration answer.
+  - A live response that fails `validateLive` is not displayed.
+- **Static wording.** When live, the header badge, composer note and prototype-controls note are updated in script to stop saying that no AI is connected.
+- **Tool citations.** A sentence backed by a lookup (directory, schedule or cost calculation) gets a citation chip with the tool icon. It opens that answer's tool result in the evidence panel, in the same style the panel already uses for tool results.
+- **Pre-existing bug fixed in passing.** The in-network detection regex in the committed file contained a literal backspace character (`accepts?\x08`), so "accepts" never matched. The demonstration path now matches it.
+
+### User-facing errors and internal diagnostics
+- **What the API returns.** Internal validation details never reach the browser. Removed from every response:
+  - the generation record (attempts and issues per attempt)
+  - retrieval scores and chunk IDs
+  - model names
+
+  `grounding` keeps only what the page needs:
+  - evidence status
+  - provider groups
+  - the search window
+  - source ID lists
+
+  Sources keep only their display fields.
+- **What the page says.**
+  - **Degraded answer:** a warning titled "The AI summary couldn't be verified". The written summary is withheld. The page says plainly that the benefit cards and doctor details below are not AI-written: they come directly from the plan documents and the fictional directory.
+  - **Missing evidence:** "Partial answer — Not found in your plan documents: …". The gap sentence has no citation.
+  - **Live response the page can't display:** a plain message. The validation details go to the browser console as a warning only.
+- **What the server logs** (one line per answer, for local debugging):
+  - mode, status, model calls (this answer and the process total), latency, attempts
+  - the generation error kind
+  - the category names of failed checks, e.g. `issues=unknown_source|uncited_sentence`
+  - never the question, answer text, doctor names, source IDs, prompts or the key
+- **Call budget.** `CARECOMPASS_LLM_CALL_LIMIT` caps the model calls a server process may make. Once it's spent, answers degrade, then go offline with reason `rate_limited`. It was used to hold the live check to 8 calls.
+- **Favicon.** `/favicon.ico` returns an empty 204, so the browser's automatic request isn't a 404 console error. No file is served.
+
+### Live browser validation (6 Dec 2026, real server, real Groq, headless Chrome)
+How it was run:
+- `serve.py` was started with `CARECOMPASS_LLM_CALL_LIMIT=8`.
+- `backend/tests/browser_check.py` asked each question in the real page at 1440×1000, then at 390×844. The mobile pass is served from the cache: no model call.
+- Results: `backend/eval/browser_live_results.json`.
+- Screenshots: `design/reviews/stage-3.4/live-*.png`.
+
+| # | Question | Mode | Status | Groq calls | Server time | Browser (API / page) |
+|---|---|---|---|---|---|---|
+| 1 | Find a cardiologist near me who accepts my insurance and is available this week. | Live | complete | 2 | 7.6 s | 7.6 s / 8.9 s |
+| 2 | How much does an out-of-network cardiology consultation cost? | Live | complete | 2 | 5.7 s | 5.7 s / 6.7 s |
+| 3 | Do I need a referral to see a cardiologist? | Live | complete | 2 | 5.1 s | 5.1 s / 6.2 s |
+| 4 | Does my plan cover dental cleaning? | Live | partial (missing evidence) | 2 | 3.6 s | 3.6 s / 4.5 s |
+
+**Groq calls: 8 of the approved 8.** Every answer passed validation on the first attempt. Mean server time was 5.5 s. A repeat of any question was answered from the cache in milliseconds.
+
+Verified:
+- **Mode labels.** Every answer showed "Live" (header and activity). The header badge read "Prototype · fictional data".
+- **Provider grouping (Q1).**
+  - "In your network": Dr. Vikram Menon (Mon 7 Dec, 9:00 am) and Dr. Ananya Rao (Tue 8 Dec, 10:30 am), both ₹500 copay.
+  - "Out-of-network alternative": Dr. Sarah Thomas, with the reason "Doesn't meet your request for doctors who accept your insurance".
+  - "Openings for your dates (Mon, 7 Dec – Sun, 13 Dec)".
+  - The sort note says it is a sorting rule, not a medical recommendation.
+- **Costs and deductible (Q2).** "An out-of-network cardiology consultation has an estimated member cost of ₹1,800", citing the cost calculation and Copayment Schedule p. 4. The doctor card shows the figures below. The drawer's breakdown was checked in the mocked run (same code and data), because the live run opened the in-network doctor's drawer:
+  - ₹1,800, labelled "Out-of-network estimate", +₹1,300 vs the in-network copay
+  - "How we estimated this": sample listed fee ₹4,500, 40% coinsurance, "Deductible: Assumed already met"
+  - a note that the real cost depends on the actual fee and the member's deductible
+- **Referral (Q3).** Required from the primary care physician before the first visit; valid for 90 days; same-concern follow-ups need no new referral. Each sentence cites Referral Guidelines p. 6 or p. 8.
+- **Citations.** Citations are attached sentence by sentence. Clicking a citation opens the evidence panel and highlights the cited passage. "View tool results" highlights this answer's own tool results (`TOOL-DIR@<responseId>`), tagged "Fictional data".
+- **Missing evidence (Q4).** A "Partial answer" warning names the gap ("dental cleaning benefits"). The answer sentence has no citation.
+- **Loading.** During each request the page showed "Working on your answer…" with a skeleton. The step list was hidden, and no step was ever shown as running or completed before the response arrived. Steps appeared only from the server's actual `toolRuns`.
+- **Appointment requests.** The flow says "simulated request: no appointment will be booked". It ends with "Simulated request submitted — Prototype only: no appointment has been booked and no one was contacted."
+- **Console and layout.** No console errors or warnings on desktop or mobile, and no horizontal overflow at 390 px.
+
+Two display problems were found, fixed and re-checked with the scripted model (no further Groq calls):
+1. **Tool-backed sentences showed no citation.** In Q1 the doctor sentences cite the directory, schedule and cost calculation, but only plan documents had chips. So the four sentences read as one block with a single citation [3]. The API data was correct. Tool-backed sentences now carry a tool chip that opens the matching tool result.
+2. **Dental question showed the cardiology benefit cards.** "Your cardiology benefits" with "Covered" appeared under an answer saying dental cleaning isn't in the plan documents. The cards are now omitted when nothing in the answer is supported, the question isn't about cardiology and no doctors were looked up (`pipeline.py`, with 2 tests).
+
+The live screenshots show the pages before these two fixes. The mocked screenshots (`design/reviews/stage-3.4/mocked/`) show them after.
+
+**Mocked regression** (`browser_mock_results.json`, scripted model, 5 questions) covered:
+- live search with tool chips and the out-of-network cost drawer
+- degraded ("Live · limited", facts shown, summary withheld)
+- offline ("Offline demo" with the reason)
+- emergency ("Safety")
+- dental (no benefit cards)
+
+All showed no console errors and no mobile overflow.
+
+**Security check on the running server.** These returned 404:
+- 29 private paths and traversal variants, covering `.env`, `.git`, `.venv`, `.claude`, backend code, data files, evaluation reports, the vector store, docs, the schema, and encoded or backslash `../`
+
+In addition:
+- The API key value appeared in none of the 17 public responses or 4 API answers.
+- No internal diagnostic fields appeared in any answer.
+- API responses were `no-store`.
+- An oversized question returned 422 without echoing it; an oversized body returned 413.
+
+### Cache review
+- **Today: safe.** Answers depend only on the question: there is one fictional member, fixed data and reference time, and no sign-in. A cache hit returns the current visitor's own wording and a fresh `responseId`, never another request's.
+- **With real members: unsafe as built.** An answer would include that member's plan, deductible status and location, so a shared cache could hand one member's answer to another. The cache must be keyed per member and plan version, or disabled. See [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md).
+
+### Test results (111 automated tests, all passing, no Groq calls)
+- **`test_server` (26 tests).**
+  - Pages and asset types; every listed file exists.
+  - 26 private paths and 8 traversal variants return 404.
+  - Favicon returns 204; docs are disabled; pages reject write methods; security headers are present.
+  - Health returns no secrets; live and emergency answers work.
+  - Offline reports a kind, not a message.
+  - Invalid bodies return 422 without echoing the question; oversized bodies return 413.
+  - Rate limit returns 429.
+  - The cache never echoes another request's wording, and skips degraded and offline answers.
+  - An internal error returns no details.
+  - No internal diagnostics in responses; degraded answers still return verified facts.
+  - The log is sanitized; the call budget is enforced; index warm-up is reported.
+- **`test_pipeline`.** Adds the dental case (no benefit cards) and an unanswered cardiology question (cards kept).
+- **Node contract check.** It runs the frontend's `validateLive` on every live-shaped pipeline result.
+- **Browser driver (`backend/tests/browser_check.py`).** Chrome DevTools Protocol, no extra dependencies. It records:
+  - loading states
+  - rendered sentences and citations
+  - provider groups, benefits and alerts
+  - citation, tool-chip and tool-result clicks
+  - the out-of-network cost drawer and the simulated appointment flow
+  - console messages, mobile overflow and screenshots
+
+  On the mobile pass it re-asks a question only when the answer was cached, so it never spends extra model calls.
+
 ## Known limitations and open items
 
 - **Symptom wording.** "I have chest pain right now" scores at most 0.196 against every passage, and the emergency section isn't in the top 5. Emergencies need a fixed safety rule in Stage 3.3 (always show the 112 guidance) and must not depend on retrieval.
@@ -217,12 +386,12 @@ Full report: `backend/eval/live_report.md`. Results: `live_results.json` (full r
   - A sentence that a passage doesn't actually support can still pass. In the live run, Q6 cited a list of covered services to say that dental cover isn't described.
 - **Temperature.** It is 0.2 for consistency, which is below Groq's recommended 0.5–0.7 for reasoning models. It is configurable (`GROQ_TEMPERATURE`).
 - **No offline understanding.** Without the LLM, questions can't be understood, so the pipeline returns `offline` and the API will show the labelled demonstration.
-- **For Stage 3.4:**
-  - Live tool sources reuse the IDs `TOOL-DIR` and `TOOL-SCHED`, so the frontend must replace them for each response.
-  - New `CIT-*` IDs need citation numbers.
-  - `estimatedCopay: null` with `costUnavailable` must render as "estimate unavailable".
-  - The "Simulated" tags need live, degraded and offline labels.
-  - Follow-ups currently point to the existing scenario keys.
+- **Stage 3.4 items resolved.** Tool sources get per-response IDs, new `CIT-*` passages get citation numbers, an unavailable estimate shows "Estimate unavailable", and every response is labelled with its mode.
+- **No conversation memory (Stage 3.4).** Each live question is answered on its own. Follow-ups such as "Compare these doctors" are sent as new questions, so they don't use the doctors selected in an earlier answer. The offline demonstration keeps its scripted context notes.
+- **In-memory limits (Stage 3.4).** The rate limit and answer cache live in one server process and reset on restart. The rate limit is keyed by client IP, without trusted proxy headers. That is enough for a local demonstration, not for a multi-user or public deployment.
+- **Not deployable yet (Stage 3.4).** HTTPS, a shared rate limiter, a spending cap, a per-member cache, authentication, secrets management, monitoring and data-protection review are all required first. See [DEPLOYMENT_READINESS.md](DEPLOYMENT_READINESS.md).
+- **Latency (Stage 3.4).** Live answers take about 3.5–7.5 s on the server (two model calls), with no streaming. The page shows a skeleton with no progress steps until the answer arrives.
+- **Live check size (Stage 3.4).** 4 questions, 1 run each. The degraded and offline paths were exercised only with the scripted model in the browser, because none occurred live.
 - **Font dependency.** The PDF build uses the Windows font Segoe UI, for the ₹ glyph. The generated PDFs are portable, but rebuilding them needs Windows or a font path change.
 - **Model download.** The first ingestion downloaded the ONNX MiniLM model (about 80 MB) into ChromaDB's user cache.
 
@@ -232,7 +401,10 @@ Full report: `backend/eval/live_report.md`. Results: `live_results.json` (full r
 .venv\Scripts\python backend\scripts\build_kb.py              # PDFs
 .venv\Scripts\python backend\scripts\make_structured_data.py  # data/*.json
 .venv\Scripts\python backend\scripts\ingest.py                # ChromaDB index
-.venv\Scripts\python -m unittest backend.tests.test_kb backend.tests.test_retrieval backend.tests.test_safety backend.tests.test_tools backend.tests.test_generation backend.tests.test_pipeline
+.venv\Scripts\python -m unittest backend.tests.test_kb backend.tests.test_retrieval backend.tests.test_safety backend.tests.test_tools backend.tests.test_generation backend.tests.test_understanding backend.tests.test_pipeline backend.tests.test_server
+.venv\Scripts\python backend\scripts\serve.py           # http://127.0.0.1:8000/  (live answers; uses Groq)
+.venv\Scripts\python backend\tests\e2e_stub_server.py   # http://127.0.0.1:8765/  (scripted model, no Groq calls)
+.venv\Scripts\python backend\tests\browser_check.py --base http://127.0.0.1:8765 --out backend\eval\browser_mock_results.json --shots design\reviews\stage-3.4\mocked --prefix mock "question" ...
 .venv\Scripts\python backend\scripts\check_groq.py   # after adding GROQ_API_KEY to .env
 .venv\Scripts\python backend\scripts\live_eval.py
 ```

@@ -265,6 +265,11 @@ def answer(query: str, llm: Callable | None = None,
          "evidenceGaps": gaps, "generation": gen_meta,
          "grounding": {**grounding, "evidenceStatus": "missing" if absent and len(absent) == len(sentences)
                        else "partial" if gaps else ("complete" if relevant else "tools_only")}}
+    # Nothing in the answer is supported and the question wasn't about cardiology (e.g. dental
+    # cleaning): don't show the cardiology benefit cards, which would look like an answer to it.
+    if r["grounding"]["evidenceStatus"] == "missing" and u.specialty != "cardiology" and not lookup:
+        benefits = []
+        r["blocks"], r["benefitIds"] = [b for b in r["blocks"] if b != "benefits"], []
     return _finish({"mode": "live", "response": r, "sources": all_sources, "providers": providers,
                     "benefits": benefits})
 

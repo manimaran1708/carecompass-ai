@@ -1,0 +1,1051 @@
+{
+  "base": "http://127.0.0.1:8000",
+  "results": [
+    {
+      "question": "Find a cardiologist near me who accepts my insurance and is available this week.",
+      "pageSeconds": 8.9,
+      "loadingSamples": [
+        {
+          "modeTags": [
+            "Live",
+            "Live"
+          ],
+          "intent": "Working…",
+          "progress": "Working on your answer…",
+          "stepsHidden": true,
+          "skeleton": true,
+          "steps": [
+            {
+              "label": "Understanding request",
+              "state": "pending"
+            },
+            {
+              "label": "Searching plan documents",
+              "state": "pending"
+            },
+            {
+              "label": "Searching provider directory",
+              "state": "pending"
+            },
+            {
+              "label": "Checking appointment availability",
+              "state": "pending"
+            },
+            {
+              "label": "Preparing answer",
+              "state": "pending"
+            }
+          ],
+          "atSeconds": 0.91
+        },
+        {
+          "modeTags": [
+            "Live",
+            "Live"
+          ],
+          "intent": "Working…",
+          "progress": "Working on your answer…",
+          "stepsHidden": true,
+          "skeleton": true,
+          "steps": [
+            {
+              "label": "Understanding request",
+              "state": "pending"
+            },
+            {
+              "label": "Searching plan documents",
+              "state": "pending"
+            },
+            {
+              "label": "Searching provider directory",
+              "state": "pending"
+            },
+            {
+              "label": "Checking appointment availability",
+              "state": "pending"
+            },
+            {
+              "label": "Preparing answer",
+              "state": "pending"
+            }
+          ],
+          "atSeconds": 1.16
+        },
+        {
+          "modeTags": [
+            "Live",
+            "Live"
+          ],
+          "intent": "Working…",
+          "progress": "Working on your answer…",
+          "stepsHidden": true,
+          "skeleton": true,
+          "steps": [
+            {
+              "label": "Understanding request",
+              "state": "pending"
+            },
+            {
+              "label": "Searching plan documents",
+              "state": "pending"
+            },
+            {
+              "label": "Searching provider directory",
+              "state": "pending"
+            },
+            {
+              "label": "Checking appointment availability",
+              "state": "pending"
+            },
+            {
+              "label": "Preparing answer",
+              "state": "pending"
+            }
+          ],
+          "atSeconds": 1.42
+        },
+        {
+          "modeTags": [
+            "Live",
+            "Live"
+          ],
+          "intent": "Working…",
+          "progress": "Working on your answer…",
+          "stepsHidden": true,
+          "skeleton": true,
+          "steps": [
+            {
+              "label": "Understanding request",
+              "state": "pending"
+            },
+            {
+              "label": "Searching plan documents",
+              "state": "pending"
+            },
+            {
+              "label": "Searching provider directory",
+              "state": "pending"
+            },
+            {
+              "label": "Checking appointment availability",
+              "state": "pending"
+            },
+            {
+              "label": "Preparing answer",
+              "state": "pending"
+            }
+          ],
+          "atSeconds": 1.68
+        }
+      ],
+      "rendered": {
+        "modeTags": [
+          "Live",
+          "Live"
+        ],
+        "intent": "Find a provider",
+        "progress": "5 of 5 steps complete",
+        "steps": [
+          {
+            "label": "Understanding request",
+            "state": "completed"
+          },
+          {
+            "label": "Searching plan documents",
+            "state": "completed"
+          },
+          {
+            "label": "Searching provider directory",
+            "state": "completed"
+          },
+          {
+            "label": "Checking appointment availability",
+            "state": "completed"
+          },
+          {
+            "label": "Preparing answer",
+            "state": "completed"
+          }
+        ],
+        "stepsHidden": false,
+        "busy": false,
+        "skeleton": false,
+        "alerts": [],
+        "answer": "Dr. Ananya Rao, a general cardiologist at Lakeview Heart Clinic in Indiranagar, is in network, requires a referral, and has an opening on Tue 8 Dec at 10:30 am IST. Dr. Vikram Menon, a heart‑rhythm cardiologist at Northside Cardiac Centre in Domlur, is also in network, requires a referral, and has an opening on Mon 7 Dec at 9:00 am IST. Both in‑network visits have an estimated copayment of ₹500 per visit. A referral from your primary care physician is required before your first cardiology visit and is valid for 90 days. Sources:3",
+        "sentences": [
+          {
+            "text": "Dr. Ananya Rao, a general cardiologist at Lakeview Heart Clinic in Indiranagar, is in network, requires a referral, and has an opening on Tue 8 Dec at 10:30 am IST. Dr. Vikram Menon, a heart‑rhythm cardiologist at Northside Cardiac Centre in Domlur, is also in network, requires a referral, and has an opening on Mon 7 Dec at 9:00 am IST. Both in‑network visits have an estimated copayment of ₹500 per visit. A referral from your primary care physician is required before your first cardiology visit and is valid for 90 days.",
+            "citations": [
+              "3"
+            ]
+          }
+        ],
+        "benefits": [
+          {
+            "label": "Coverage",
+            "value": "Eligible for in-network consultation",
+            "detail": "Cardiology consultations with in-network specialists are covered when you have a valid referral."
+          },
+          {
+            "label": "In-network copay",
+            "value": "₹500",
+            "detail": "Out-of-network visits are charged at 40% coinsurance after deductible."
+          },
+          {
+            "label": "Referral",
+            "value": "Required",
+            "detail": "Ask your primary care physician for a referral before your first cardiology visit. It stays valid for 90 days."
+          }
+        ],
+        "rangeNote": "Openings for your dates (Mon, 7 Dec – Sun, 13 Dec) · as of Mon, 7 Dec, 8:00 am IST",
+        "sortNote": "Recommended order: doctors who accept your insurance first, then earliest opening, then shortest distance. It's a sorting rule, not a medical recommendation.",
+        "groups": [
+          {
+            "title": "In your network",
+            "note": null,
+            "doctors": [
+              {
+                "name": "Dr. Vikram Menon",
+                "network": "In network",
+                "cost": "₹500",
+                "costLabel": "In-network copay",
+                "opening": "Mon 7 December · 9:00 am",
+                "openingLabel": "Earliest opening"
+              },
+              {
+                "name": "Dr. Ananya Rao",
+                "network": "In network",
+                "cost": "₹500",
+                "costLabel": "In-network copay",
+                "opening": "Tue 8 December · 10:30 am",
+                "openingLabel": "Earliest opening"
+              }
+            ]
+          },
+          {
+            "title": "Out-of-network alternative",
+            "note": "Doesn't meet your request for doctors who accept your insurance. Estimated member costs are higher.",
+            "doctors": [
+              {
+                "name": "Dr. Sarah Thomas",
+                "network": "Out of network",
+                "cost": "₹1,800+₹1,300 additional estimated cost",
+                "costLabel": "Out-of-network estimate",
+                "opening": "Fri 11 December · 12:00 pm",
+                "openingLabel": "Earliest opening"
+              }
+            ]
+          }
+        ],
+        "ungroupedDoctors": [],
+        "toolSource": "Directory, availability and cost estimates calculated from fictional data. View tool results",
+        "followUps": [
+          "Compare these doctors",
+          "Explain my referral requirement",
+          "Show earlier appointments"
+        ],
+        "composerNote": "Answers are generated from fictional plan documents and data. Always confirm coverage with your plan.",
+        "headerBadge": "Prototype · fictional data",
+        "apiCalls": [
+          7584
+        ]
+      },
+      "citationClick": {
+        "clicked": true,
+        "number": "3",
+        "source": "CIT-RG-8",
+        "panelOpen": true,
+        "highlighted": "ev-CIT-RG-8",
+        "highlightedTitle": "Referral Guidelines · Page 8",
+        "highlightedNumber": "3"
+      },
+      "toolClick": {
+        "clicked": true,
+        "panelOpen": true,
+        "highlighted": "ev-TOOL-DIR@LIVE-5f88bb53",
+        "toolTag": "Fictional data",
+        "toolItems": [
+          "ev-TOOL-DIR@LIVE-5f88bb53",
+          "ev-TOOL-SCHED@LIVE-5f88bb53",
+          "ev-TOOL-COST@LIVE-5f88bb53"
+        ],
+        "excerptStart": "Provider directory (fictional) as of 7 Dec 2026, search area Indiranagar, Bengaluru:\n- Dr. Ananya Rao, Cardiology (General), Lakeview Heart Clinic, Indiranagar:"
+      },
+      "appointment": {
+        "opened": true,
+        "doctor": "Request an appointment with Dr. Vikram Menon",
+        "reviewEnabled": true,
+        "sources": [
+          "Member Benefits Guide, page 12",
+          "Copayment Schedule, page 4",
+          "Referral Guidelines, page 8",
+          "Provider directory searchSimulated",
+          "Appointment availabilitySimulated"
+        ],
+        "howEstimated": [],
+        "reviewText": "Check the details. Nothing is sent until you select Send request. This is a simulated request: no appointment will be booked.",
+        "doneTitle": "Simulated request submitted",
+        "doneText": "Prototype only: no appointment has been booked and no one was contacted. A real service would show how the clinic responds to your request.",
+        "threadRecord": "Simulated request submittedDr. Vikram Menon · Northside Cardiac Centre · Mon, 7 Dec · 9:00 am IST · ₹500 in-network copayRequest reference SIM-414728. Prototype only: no appointment has been booked and no one was contacted.",
+        "closed": true
+      },
+      "consoleDesktop": [],
+      "mobile": {
+        "modeTags": [
+          "Live",
+          "Live"
+        ],
+        "sameAnswer": true,
+        "horizontalOverflow": false,
+        "console": []
+      }
+    },
+    {
+      "question": "How much does an out-of-network cardiology consultation cost?",
+      "pageSeconds": 6.7,
+      "loadingSamples": [
+        {
+          "modeTags": [
+            "Live",
+            "Live"
+          ],
+          "intent": "Working…",
+          "progress": "Working on your answer…",
+          "stepsHidden": true,
+          "skeleton": true,
+          "steps": [
+            {
+              "label": "Understanding request",
+              "state": "pending"
+            },
+            {
+              "label": "Searching plan documents",
+              "state": "pending"
+            },
+            {
+              "label": "Searching provider directory",
+              "state": "pending"
+            },
+            {
+              "label": "Checking appointment availability",
+              "state": "pending"
+            },
+            {
+              "label": "Preparing answer",
+              "state": "pending"
+            }
+          ],
+          "atSeconds": 0.67
+        },
+        {
+          "modeTags": [
+            "Live",
+            "Live"
+          ],
+          "intent": "Working…",
+          "progress": "Working on your answer…",
+          "stepsHidden": true,
+          "skeleton": true,
+          "steps": [
+            {
+              "label": "Understanding request",
+              "state": "pending"
+            },
+            {
+              "label": "Searching plan documents",
+              "state": "pending"
+            },
+            {
+              "label": "Searching provider directory",
+              "state": "pending"
+            },
+            {
+              "label": "Checking appointment availability",
+              "state": "pending"
+            },
+            {
+              "label": "Preparing answer",
+              "state": "pending"
+            }
+          ],
+          "atSeconds": 0.93
+        },
+        {
+          "modeTags": [
+            "Live",
+            "Live"
+          ],
+          "intent": "Working…",
+          "progress": "Working on your answer…",
+          "stepsHidden": true,
+          "skeleton": true,
+          "steps": [
+            {
+              "label": "Understanding request",
+              "state": "pending"
+            },
+            {
+              "label": "Searching plan documents",
+              "state": "pending"
+            },
+            {
+              "label": "Searching provider directory",
+              "state": "pending"
+            },
+            {
+              "label": "Checking appointment availability",
+              "state": "pending"
+            },
+            {
+              "label": "Preparing answer",
+              "state": "pending"
+            }
+          ],
+          "atSeconds": 1.2
+        },
+        {
+          "modeTags": [
+            "Live",
+            "Live"
+          ],
+          "intent": "Working…",
+          "progress": "Working on your answer…",
+          "stepsHidden": true,
+          "skeleton": true,
+          "steps": [
+            {
+              "label": "Understanding request",
+              "state": "pending"
+            },
+            {
+              "label": "Searching plan documents",
+              "state": "pending"
+            },
+            {
+              "label": "Searching provider directory",
+              "state": "pending"
+            },
+            {
+              "label": "Checking appointment availability",
+              "state": "pending"
+            },
+            {
+              "label": "Preparing answer",
+              "state": "pending"
+            }
+          ],
+          "atSeconds": 1.46
+        }
+      ],
+      "rendered": {
+        "modeTags": [
+          "Live",
+          "Live"
+        ],
+        "intent": "Estimate a cost",
+        "progress": "5 of 5 steps complete",
+        "steps": [
+          {
+            "label": "Understanding request",
+            "state": "completed"
+          },
+          {
+            "label": "Searching plan documents",
+            "state": "completed"
+          },
+          {
+            "label": "Searching provider directory",
+            "state": "completed"
+          },
+          {
+            "label": "Checking appointment availability",
+            "state": "completed"
+          },
+          {
+            "label": "Preparing answer",
+            "state": "completed"
+          }
+        ],
+        "stepsHidden": false,
+        "busy": false,
+        "skeleton": false,
+        "alerts": [],
+        "answer": "An out-of-network cardiology consultation has an estimated member cost of ₹1,800. Sources:2",
+        "sentences": [
+          {
+            "text": "An out-of-network cardiology consultation has an estimated member cost of ₹1,800.",
+            "citations": [
+              "2"
+            ]
+          }
+        ],
+        "benefits": [
+          {
+            "label": "Coverage",
+            "value": "Eligible for in-network consultation",
+            "detail": "Cardiology consultations with in-network specialists are covered when you have a valid referral."
+          },
+          {
+            "label": "In-network copay",
+            "value": "₹500",
+            "detail": "Out-of-network visits are charged at 40% coinsurance after deductible."
+          },
+          {
+            "label": "Referral",
+            "value": "Required",
+            "detail": "Ask your primary care physician for a referral before your first cardiology visit. It stays valid for 90 days."
+          }
+        ],
+        "rangeNote": null,
+        "sortNote": "Recommended order: earliest opening, then shortest distance. It's a sorting rule, not a medical recommendation.",
+        "groups": [],
+        "ungroupedDoctors": [
+          {
+            "name": "Dr. Vikram Menon",
+            "network": "In network",
+            "cost": "₹500"
+          },
+          {
+            "name": "Dr. Ananya Rao",
+            "network": "In network",
+            "cost": "₹500"
+          },
+          {
+            "name": "Dr. Sarah Thomas",
+            "network": "Out of network",
+            "cost": "₹1,800+₹1,300 additional estimated cost"
+          }
+        ],
+        "toolSource": "Directory, availability and cost estimates calculated from fictional data. View tool results",
+        "followUps": [
+          "Compare these doctors",
+          "Explain my referral requirement",
+          "Show earlier appointments"
+        ],
+        "composerNote": "Answers are generated from fictional plan documents and data. Always confirm coverage with your plan.",
+        "headerBadge": "Prototype · fictional data",
+        "apiCalls": [
+          5738
+        ]
+      },
+      "citationClick": {
+        "clicked": true,
+        "number": "2",
+        "source": "CIT-CPS-4",
+        "panelOpen": true,
+        "highlighted": "ev-CIT-CPS-4",
+        "highlightedTitle": "Copayment Schedule · Page 4",
+        "highlightedNumber": "2"
+      },
+      "toolClick": {
+        "clicked": true,
+        "panelOpen": true,
+        "highlighted": "ev-TOOL-DIR@LIVE-294e4c8a",
+        "toolTag": "Fictional data",
+        "toolItems": [
+          "ev-TOOL-DIR@LIVE-294e4c8a",
+          "ev-TOOL-SCHED@LIVE-294e4c8a",
+          "ev-TOOL-COST@LIVE-294e4c8a"
+        ],
+        "excerptStart": "Provider directory (fictional) as of 7 Dec 2026, search area Indiranagar, Bengaluru:\n- Dr. Ananya Rao, Cardiology (General), Lakeview Heart Clinic, Indiranagar:"
+      },
+      "appointment": {
+        "opened": true,
+        "doctor": "Request an appointment with Dr. Vikram Menon",
+        "reviewEnabled": true,
+        "sources": [
+          "Member Benefits Guide, page 12",
+          "Copayment Schedule, page 4",
+          "Referral Guidelines, page 8",
+          "Provider directory searchSimulated",
+          "Appointment availabilitySimulated"
+        ],
+        "howEstimated": [],
+        "reviewText": "Check the details. Nothing is sent until you select Send request. This is a simulated request: no appointment will be booked.",
+        "doneTitle": "Simulated request submitted",
+        "doneText": "Prototype only: no appointment has been booked and no one was contacted. A real service would show how the clinic responds to your request.",
+        "threadRecord": "Simulated request submittedDr. Vikram Menon · Northside Cardiac Centre · Mon, 7 Dec · 9:00 am IST · ₹500 in-network copayRequest reference SIM-426567. Prototype only: no appointment has been booked and no one was contacted.",
+        "closed": true
+      },
+      "consoleDesktop": [],
+      "mobile": {
+        "modeTags": [
+          "Live",
+          "Live"
+        ],
+        "sameAnswer": true,
+        "horizontalOverflow": false,
+        "console": []
+      }
+    },
+    {
+      "question": "Do I need a referral to see a cardiologist?",
+      "pageSeconds": 6.2,
+      "loadingSamples": [
+        {
+          "modeTags": [
+            "Live",
+            "Live"
+          ],
+          "intent": "Working…",
+          "progress": "Working on your answer…",
+          "stepsHidden": true,
+          "skeleton": true,
+          "steps": [
+            {
+              "label": "Understanding request",
+              "state": "pending"
+            },
+            {
+              "label": "Searching plan documents",
+              "state": "pending"
+            },
+            {
+              "label": "Searching provider directory",
+              "state": "pending"
+            },
+            {
+              "label": "Checking appointment availability",
+              "state": "pending"
+            },
+            {
+              "label": "Preparing answer",
+              "state": "pending"
+            }
+          ],
+          "atSeconds": 0.31
+        },
+        {
+          "modeTags": [
+            "Live",
+            "Live"
+          ],
+          "intent": "Working…",
+          "progress": "Working on your answer…",
+          "stepsHidden": true,
+          "skeleton": true,
+          "steps": [
+            {
+              "label": "Understanding request",
+              "state": "pending"
+            },
+            {
+              "label": "Searching plan documents",
+              "state": "pending"
+            },
+            {
+              "label": "Searching provider directory",
+              "state": "pending"
+            },
+            {
+              "label": "Checking appointment availability",
+              "state": "pending"
+            },
+            {
+              "label": "Preparing answer",
+              "state": "pending"
+            }
+          ],
+          "atSeconds": 0.57
+        },
+        {
+          "modeTags": [
+            "Live",
+            "Live"
+          ],
+          "intent": "Working…",
+          "progress": "Working on your answer…",
+          "stepsHidden": true,
+          "skeleton": true,
+          "steps": [
+            {
+              "label": "Understanding request",
+              "state": "pending"
+            },
+            {
+              "label": "Searching plan documents",
+              "state": "pending"
+            },
+            {
+              "label": "Searching provider directory",
+              "state": "pending"
+            },
+            {
+              "label": "Checking appointment availability",
+              "state": "pending"
+            },
+            {
+              "label": "Preparing answer",
+              "state": "pending"
+            }
+          ],
+          "atSeconds": 0.84
+        },
+        {
+          "modeTags": [
+            "Live",
+            "Live"
+          ],
+          "intent": "Working…",
+          "progress": "Working on your answer…",
+          "stepsHidden": true,
+          "skeleton": true,
+          "steps": [
+            {
+              "label": "Understanding request",
+              "state": "pending"
+            },
+            {
+              "label": "Searching plan documents",
+              "state": "pending"
+            },
+            {
+              "label": "Searching provider directory",
+              "state": "pending"
+            },
+            {
+              "label": "Checking appointment availability",
+              "state": "pending"
+            },
+            {
+              "label": "Preparing answer",
+              "state": "pending"
+            }
+          ],
+          "atSeconds": 1.1
+        }
+      ],
+      "rendered": {
+        "modeTags": [
+          "Live",
+          "Live"
+        ],
+        "intent": "Explain a benefit rule",
+        "progress": "3 of 3 steps complete",
+        "steps": [
+          {
+            "label": "Understanding request",
+            "state": "completed"
+          },
+          {
+            "label": "Searching plan documents",
+            "state": "completed"
+          },
+          {
+            "label": "Preparing answer",
+            "state": "completed"
+          }
+        ],
+        "stepsHidden": false,
+        "busy": false,
+        "skeleton": false,
+        "alerts": [],
+        "answer": "Yes, you need a referral from your primary care physician before your first visit to a cardiologist. Sources:43 The referral remains valid for 90 days, and follow‑up visits with the same cardiologist for the same concern do not need a new referral while it is still valid. Sources:3",
+        "sentences": [
+          {
+            "text": "Yes, you need a referral from your primary care physician before your first visit to a cardiologist.",
+            "citations": [
+              "4",
+              "3"
+            ]
+          },
+          {
+            "text": "The referral remains valid for 90 days, and follow‑up visits with the same cardiologist for the same concern do not need a new referral while it is still valid.",
+            "citations": [
+              "3"
+            ]
+          }
+        ],
+        "benefits": [
+          {
+            "label": "Coverage",
+            "value": "Eligible for in-network consultation",
+            "detail": "Cardiology consultations with in-network specialists are covered when you have a valid referral."
+          },
+          {
+            "label": "In-network copay",
+            "value": "₹500",
+            "detail": "Out-of-network visits are charged at 40% coinsurance after deductible."
+          },
+          {
+            "label": "Referral",
+            "value": "Required",
+            "detail": "Ask your primary care physician for a referral before your first cardiology visit. It stays valid for 90 days."
+          }
+        ],
+        "rangeNote": null,
+        "sortNote": null,
+        "groups": [],
+        "ungroupedDoctors": [],
+        "toolSource": null,
+        "followUps": [
+          "Find a cardiologist",
+          "Explain my referral requirement"
+        ],
+        "composerNote": "Answers are generated from fictional plan documents and data. Always confirm coverage with your plan.",
+        "headerBadge": "Prototype · fictional data",
+        "apiCalls": [
+          5131
+        ]
+      },
+      "citationClick": {
+        "clicked": true,
+        "number": "4",
+        "source": "CIT-RG-6",
+        "panelOpen": true,
+        "highlighted": "ev-CIT-RG-6",
+        "highlightedTitle": "Referral Guidelines · Page 6",
+        "highlightedNumber": "4"
+      },
+      "toolClick": {
+        "clicked": false
+      },
+      "appointment": {
+        "opened": false
+      },
+      "consoleDesktop": [],
+      "mobile": {
+        "modeTags": [
+          "Live",
+          "Live"
+        ],
+        "sameAnswer": true,
+        "horizontalOverflow": false,
+        "console": []
+      }
+    },
+    {
+      "question": "Does my plan cover dental cleaning?",
+      "pageSeconds": 4.5,
+      "loadingSamples": [
+        {
+          "modeTags": [
+            "Live",
+            "Live"
+          ],
+          "intent": "Working…",
+          "progress": "Working on your answer…",
+          "stepsHidden": true,
+          "skeleton": true,
+          "steps": [
+            {
+              "label": "Understanding request",
+              "state": "pending"
+            },
+            {
+              "label": "Searching plan documents",
+              "state": "pending"
+            },
+            {
+              "label": "Searching provider directory",
+              "state": "pending"
+            },
+            {
+              "label": "Checking appointment availability",
+              "state": "pending"
+            },
+            {
+              "label": "Preparing answer",
+              "state": "pending"
+            }
+          ],
+          "atSeconds": 0.31
+        },
+        {
+          "modeTags": [
+            "Live",
+            "Live"
+          ],
+          "intent": "Working…",
+          "progress": "Working on your answer…",
+          "stepsHidden": true,
+          "skeleton": true,
+          "steps": [
+            {
+              "label": "Understanding request",
+              "state": "pending"
+            },
+            {
+              "label": "Searching plan documents",
+              "state": "pending"
+            },
+            {
+              "label": "Searching provider directory",
+              "state": "pending"
+            },
+            {
+              "label": "Checking appointment availability",
+              "state": "pending"
+            },
+            {
+              "label": "Preparing answer",
+              "state": "pending"
+            }
+          ],
+          "atSeconds": 0.57
+        },
+        {
+          "modeTags": [
+            "Live",
+            "Live"
+          ],
+          "intent": "Working…",
+          "progress": "Working on your answer…",
+          "stepsHidden": true,
+          "skeleton": true,
+          "steps": [
+            {
+              "label": "Understanding request",
+              "state": "pending"
+            },
+            {
+              "label": "Searching plan documents",
+              "state": "pending"
+            },
+            {
+              "label": "Searching provider directory",
+              "state": "pending"
+            },
+            {
+              "label": "Checking appointment availability",
+              "state": "pending"
+            },
+            {
+              "label": "Preparing answer",
+              "state": "pending"
+            }
+          ],
+          "atSeconds": 0.83
+        },
+        {
+          "modeTags": [
+            "Live",
+            "Live"
+          ],
+          "intent": "Working…",
+          "progress": "Working on your answer…",
+          "stepsHidden": true,
+          "skeleton": true,
+          "steps": [
+            {
+              "label": "Understanding request",
+              "state": "pending"
+            },
+            {
+              "label": "Searching plan documents",
+              "state": "pending"
+            },
+            {
+              "label": "Searching provider directory",
+              "state": "pending"
+            },
+            {
+              "label": "Checking appointment availability",
+              "state": "pending"
+            },
+            {
+              "label": "Preparing answer",
+              "state": "pending"
+            }
+          ],
+          "atSeconds": 1.08
+        }
+      ],
+      "rendered": {
+        "modeTags": [
+          "Live",
+          "Live"
+        ],
+        "intent": "Check coverage",
+        "progress": "3 of 3 steps complete",
+        "steps": [
+          {
+            "label": "Understanding request",
+            "state": "completed"
+          },
+          {
+            "label": "Searching plan documents",
+            "state": "completed"
+          },
+          {
+            "label": "Preparing answer",
+            "state": "completed"
+          }
+        ],
+        "stepsHidden": false,
+        "busy": false,
+        "skeleton": false,
+        "alerts": [
+          {
+            "kind": "warning",
+            "title": "Partial answer",
+            "text": "Not found in your plan documents: dental cleaning benefits."
+          }
+        ],
+        "answer": "Your plan does not describe dental cleaning benefits, so coverage information is not available in the plan documents.",
+        "sentences": [
+          {
+            "text": "Your plan does not describe dental cleaning benefits, so coverage information is not available in the plan documents.",
+            "citations": []
+          }
+        ],
+        "benefits": [
+          {
+            "label": "Coverage",
+            "value": "Eligible for in-network consultation",
+            "detail": "Cardiology consultations with in-network specialists are covered when you have a valid referral."
+          },
+          {
+            "label": "In-network copay",
+            "value": "₹500",
+            "detail": "Out-of-network visits are charged at 40% coinsurance after deductible."
+          },
+          {
+            "label": "Referral",
+            "value": "Required",
+            "detail": "Ask your primary care physician for a referral before your first cardiology visit. It stays valid for 90 days."
+          }
+        ],
+        "rangeNote": null,
+        "sortNote": null,
+        "groups": [],
+        "ungroupedDoctors": [],
+        "toolSource": null,
+        "followUps": [
+          "Find a cardiologist",
+          "Explain my referral requirement"
+        ],
+        "composerNote": "Answers are generated from fictional plan documents and data. Always confirm coverage with your plan.",
+        "headerBadge": "Prototype · fictional data",
+        "apiCalls": [
+          3647
+        ]
+      },
+      "citationClick": {
+        "clicked": true,
+        "number": "1",
+        "source": "CIT-MBG-12",
+        "panelOpen": true,
+        "highlighted": "ev-CIT-MBG-12",
+        "highlightedTitle": "Member Benefits Guide · Page 12",
+        "highlightedNumber": "1"
+      },
+      "toolClick": {
+        "clicked": false
+      },
+      "appointment": {
+        "opened": false
+      },
+      "consoleDesktop": [],
+      "mobile": {
+        "modeTags": [
+          "Live",
+          "Live"
+        ],
+        "sameAnswer": true,
+        "horizontalOverflow": false,
+        "console": []
+      }
+    }
+  ]
+}

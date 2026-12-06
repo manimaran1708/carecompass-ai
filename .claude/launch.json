@@ -6,6 +6,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "5173", "--bind", "127.0.0.1"],
       "port": 5173
+    },
+    {
+      "name": "carecompass-api",
+      "runtimeExecutable": ".venv\\Scripts\\python.exe",
+      "runtimeArgs": ["backend\\scripts\\serve.py", "--port", "8000"],
+      "port": 8000
     }
   ]
 }
