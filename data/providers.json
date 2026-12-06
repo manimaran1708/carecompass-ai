@@ -1,0 +1,99 @@
+{
+  "notice": "Synthetic, fictional data for a UX portfolio prototype. Not real providers, plans, prices or policies.",
+  "directoryAsOf": "2026-12-07T08:00:00+05:30",
+  "searchArea": "Indiranagar, Bengaluru",
+  "searchRadiusKm": 10,
+  "providers": [
+    {
+      "id": "PRV-001",
+      "name": "Dr. Ananya Rao",
+      "initials": "AR",
+      "avatarTone": "coverage",
+      "specialty": "Cardiology",
+      "subspecialty": "General",
+      "clinic": "Lakeview Heart Clinic",
+      "area": "Indiranagar",
+      "city": "Bengaluru",
+      "mapPosition": {
+        "x": 38,
+        "y": 44
+      },
+      "distanceKm": 1.8,
+      "network": "in_network",
+      "referralRequired": true,
+      "languages": [
+        "English",
+        "Kannada",
+        "Hindi"
+      ],
+      "focusAreas": [
+        "Preventive cardiology",
+        "Blood pressure",
+        "Cholesterol management"
+      ],
+      "listedConsultationFee": null,
+      "sourceId": "TOOL-DIR"
+    },
+    {
+      "id": "PRV-002",
+      "name": "Dr. Vikram Menon",
+      "initials": "VM",
+      "avatarTone": "doctor",
+      "specialty": "Cardiology",
+      "subspecialty": "Heart rhythm",
+      "clinic": "Northside Cardiac Centre",
+      "area": "Domlur",
+      "city": "Bengaluru",
+      "mapPosition": {
+        "x": 58,
+        "y": 62
+      },
+      "distanceKm": 3.4,
+      "network": "in_network",
+      "referralRequired": true,
+      "languages": [
+        "English",
+        "Malayalam",
+        "Tamil"
+      ],
+      "focusAreas": [
+        "Arrhythmia",
+        "Palpitations",
+        "ECG review"
+      ],
+      "listedConsultationFee": null,
+      "sourceId": "TOOL-DIR"
+    },
+    {
+      "id": "PRV-003",
+      "name": "Dr. Sarah Thomas",
+      "initials": "ST",
+      "avatarTone": "visit",
+      "specialty": "Cardiology",
+      "subspecialty": "General",
+      "clinic": "Brookfield Medical Pavilion",
+      "area": "Whitefield",
+      "city": "Bengaluru",
+      "mapPosition": {
+        "x": 80,
+        "y": 30
+      },
+      "distanceKm": 9.6,
+      "network": "out_of_network",
+      "referralRequired": true,
+      "languages": [
+        "English",
+        "Hindi"
+      ],
+      "focusAreas": [
+        "Heart failure",
+        "Echocardiography review"
+      ],
+      "listedConsultationFee": {
+        "amount": 4500,
+        "currency": "INR"
+      },
+      "sourceId": "TOOL-DIR"
+    }
+  ]
+}

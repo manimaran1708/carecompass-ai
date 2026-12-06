@@ -1,0 +1,37 @@
+{
+  "notice": "Fictional documents for a UX portfolio demonstration. Not a real insurer, plan, policy or price.",
+  "documents": [
+    {
+      "id": "DOC-MBG-2026",
+      "title": "Member Benefits Guide",
+      "source": "member-benefits-guide.md",
+      "file": "member-benefits-guide.pdf",
+      "effectiveDate": "2026-01-01",
+      "description": "Which services the plan covers and the conditions for coverage, including specialist visits, tests and emergency care."
+    },
+    {
+      "id": "DOC-CPS-2026",
+      "title": "Copayment Schedule",
+      "source": "copayment-schedule.md",
+      "file": "copayment-schedule.pdf",
+      "effectiveDate": "2026-01-01",
+      "description": "What the member pays: copayments, coinsurance, the deductible and how cost estimates are calculated."
+    },
+    {
+      "id": "DOC-RG-2026",
+      "title": "Referral Guidelines",
+      "source": "referral-guidelines.md",
+      "file": "referral-guidelines.pdf",
+      "effectiveDate": "2026-01-01",
+      "description": "When a referral from the primary care physician is needed before seeing a specialist, how long it lasts and how to get one."
+    },
+    {
+      "id": "DOC-APR-2026",
+      "title": "Appointment Request Procedures",
+      "source": "appointment-request-procedures.md",
+      "file": "appointment-request-procedures.pdf",
+      "effectiveDate": "2026-01-01",
+      "description": "How appointment requests work: choosing a time, what to check and bring, and changing or cancelling a request."
+    }
+  ]
+}

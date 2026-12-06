@@ -1,0 +1,33 @@
+{
+  "notice": "Synthetic, fictional data for a UX portfolio prototype. Not real providers, plans, prices or policies. Showing a time does not hold or reserve it; appointment requests are simulated.",
+  "asOf": "2026-12-07T08:00:00+05:30",
+  "windowStart": "2026-12-07",
+  "windowEnd": "2026-12-11",
+  "timeZone": "Asia/Kolkata",
+  "timeZoneLabel": "IST",
+  "timeZoneName": "India Standard Time (UTC+5:30)",
+  "sourceId": "TOOL-SCHED",
+  "slots": {
+    "PRV-001": [
+      "2026-12-08T10:30:00+05:30",
+      "2026-12-08T15:00:00+05:30",
+      "2026-12-10T09:30:00+05:30",
+      "2026-12-10T11:00:00+05:30",
+      "2026-12-11T14:00:00+05:30"
+    ],
+    "PRV-002": [
+      "2026-12-07T09:00:00+05:30",
+      "2026-12-07T11:30:00+05:30",
+      "2026-12-07T16:15:00+05:30",
+      "2026-12-08T14:00:00+05:30",
+      "2026-12-09T09:30:00+05:30",
+      "2026-12-09T12:00:00+05:30",
+      "2026-12-09T16:30:00+05:30",
+      "2026-12-10T10:00:00+05:30"
+    ],
+    "PRV-003": [
+      "2026-12-11T12:00:00+05:30",
+      "2026-12-11T18:00:00+05:30"
+    ]
+  }
+}

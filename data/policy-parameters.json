@@ -1,0 +1,43 @@
+{
+  "notice": "Synthetic, fictional data for a UX portfolio prototype. Not real providers, plans, prices or policies.",
+  "parameters": {
+    "inNetworkSpecialistCopay": {
+      "value": {
+        "amount": 500,
+        "currency": "INR"
+      },
+      "documentId": "DOC-CPS-2026",
+      "page": 4,
+      "section": "Table 2 — Outpatient specialist visits",
+      "quote": "In-network specialist consultation: ₹500 copayment per visit."
+    },
+    "outOfNetworkSpecialistCoinsurance": {
+      "value": 0.4,
+      "documentId": "DOC-CPS-2026",
+      "page": 4,
+      "section": "Table 2 — Outpatient specialist visits",
+      "quote": "Out-of-network specialist consultation: 40% coinsurance after deductible."
+    },
+    "deductibleAssumption": {
+      "value": "met",
+      "documentId": "DOC-CPS-2026",
+      "page": 3,
+      "section": "2. Deductible",
+      "quote": "Cost estimates in CareCompass assume that the member's deductible has already been met."
+    },
+    "cardiologyReferralRequired": {
+      "value": true,
+      "documentId": "DOC-RG-2026",
+      "page": 8,
+      "section": "2.1 When a referral is required",
+      "quote": "A referral from your primary care physician is required before your first visit to a cardiologist."
+    },
+    "referralValidityDays": {
+      "value": 90,
+      "documentId": "DOC-RG-2026",
+      "page": 8,
+      "section": "2.1 When a referral is required",
+      "quote": "Referrals remain valid for 90 days."
+    }
+  }
+}

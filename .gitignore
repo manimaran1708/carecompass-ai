@@ -39,3 +39,6 @@ node_modules/
 dist/
 build/
 coverage/
+
+# --- CareCompass backend (generated) ---
+backend/.chroma/

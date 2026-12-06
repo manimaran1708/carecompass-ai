@@ -1,0 +1,11 @@
+{
+  "notice": "Synthetic, fictional data for a UX portfolio prototype. Not real providers, plans, prices or policies.",
+  "planName": "CareCompass Silver PPO (fictional)",
+  "memberIdMasked": "•••• 4821",
+  "searchArea": "Indiranagar, Bengaluru",
+  "planShortName": "Silver PPO",
+  "inNetworkCopay": {
+    "amount": 500,
+    "currency": "INR"
+  }
+}
